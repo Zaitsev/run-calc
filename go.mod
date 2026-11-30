@@ -3,7 +3,7 @@ module calc
 go 1.26.11
 
 require (
-	github.com/expr-lang/expr v1.17.8
+	github.com/expr-lang/expr v1.18.1
 	github.com/lxn/win v0.0.0-20210218163916-a377121e959e
 	github.com/openai/openai-go v1.12.0
 	github.com/tailscale/hujson v0.0.0-20260727124030-b80ff77dac4f
