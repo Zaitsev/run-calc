@@ -1,4 +1,4 @@
-export type HelpPageKey = 'operations' | 'shortcuts' | 'new' | 'worksheets';
+export type HelpPageKey = 'basics' | 'operations' | 'shortcuts' | 'worksheets' | 'new';
 
 export type HelpContentMap = Record<HelpPageKey, string[]>;
 

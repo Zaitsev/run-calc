@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useAI, useUIState } from './contexts';
 
 export type AIDebugEntry = {
@@ -133,7 +134,7 @@ export function AIDebugDrawer() {
                     onClick={() => setShowAIDebug(false)}
                     aria-label="Close"
                 >
-                    &#8594;
+                    <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
                 <span className="settings-title">AI Debug Log</span>
                 {aiDebugLog.length > 0 && (

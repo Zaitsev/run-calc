@@ -39,7 +39,7 @@ Starts the Wails dev server on a random free port in a configurable range (avoid
 
 > Required to test sideloaded MSIX packages locally, but not needed for Store submission.
 
-Creates a self-signed code-signing certificate whose Subject matches the `Publisher` field in `build\windows\AppxManifest.xml`, then exports it to a PFX file. If a valid cert with the same Subject already exists in `Cert:\CurrentUser\My` it is reused rather than creating a duplicate.
+Creates a self-signed code-signing certificate whose Subject matches the `Publisher` field in `build\windows\msix\app_manifest.xml`, then exports it to a PFX file. If a valid cert with the same Subject already exists in `Cert:\CurrentUser\My` it is reused rather than creating a duplicate.
 
 ```powershell
 # Basic — creates build\certs\Run-Calc-Dev.pfx with no password
@@ -56,52 +56,47 @@ Creates a self-signed code-signing certificate whose Subject matches the `Publis
 |-----------|---------|-------------|
 | `-Password` | `""` | PFX password (empty = no password) |
 | `-OutPfx` | `build\certs\Run-Calc-Dev.pfx` | Where to write the PFX |
-| `-Subject` | read from `AppxManifest.xml` | Override cert Subject (`CN=...`) |
+| `-Subject` | read from `build\windows\msix\app_manifest.xml` | Override cert Subject (`CN=...`) |
 | `-Trust` | off | Import public cert into `CurrentUser\TrustedPeople` + `Root` so Windows accepts sideloaded packages |
 
 > **Security**: `build\certs\*.pfx` is in `.gitignore`. Never commit the PFX — it contains the private key.
 
 ---
 
-## pack-msix.ps1
+## MSIX Packaging (via Wails3)
 
-Builds and packages the app as an MSIX. Optionally signs it with a PFX for local test installation.
+MSIX packaging is handled by the Wails v3 Taskfile pipeline (`build/windows/Taskfile.yml`) using `wails3 tool msix` and `build/windows/msix/app_manifest.xml`.
 
 ```powershell
 # Full build + pack (no signing)
-.\scripts\pack-msix.ps1
+wails3 task windows:package FORMAT=msix
 
-# Skip wails3 build (use existing bin\Run-Calc.exe)
-.\scripts\pack-msix.ps1 -SkipBuild
+# Skip build (package existing bin\Run-Calc.exe)
+wails3 task windows:pack:msix
 
 # Pack + sign for local sideload testing
-.\scripts\pack-msix.ps1 -SkipBuild -SelfSign -PfxPath .\build\certs\Run-Calc-Dev.pfx -PfxPassword "MyPass"
-
-# Specify a version quad (required for CI/release)
-.\scripts\pack-msix.ps1 -Version 1.2.3.0 -SkipBuild -SelfSign -PfxPath .\build\certs\Run-Calc-Dev.pfx -PfxPassword "MyPass"
+wails3 task windows:pack:msix CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASSWORD="MyPass"
 ```
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `-Version` | `7.0.0.0` | Four-part version written into `AppxManifest.xml` |
-| `-SkipBuild` | off | Skip `wails3 task windows:build`; use existing executable |
-| `-SelfSign` | off | Sign the MSIX after packing |
-| `-PfxPath` | — | Path to PFX file (create with `New-MsixDevCert.ps1`) |
-| `-PfxPassword` | — | PFX password |
-| `-CertSubject` | read from manifest | Override cert Subject for store lookup (only used when `-PfxPath` is omitted) |
-
-Output: `bin\Run-Calc-<Version>-windows.msix`
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ARCH` | host arch (`amd64`) | Target architecture |
+| `MANIFEST` | `build/windows/msix/app_manifest.xml` | Path to `AppxManifest.xml` |
+| `ICON` | `build/appicon.png` | Source image for generated MSIX tile/logo assets |
+| `OUT` | `bin/Run-Calc-<ARCH>.msix` | Output `.msix` path |
+| `CERT_PATH` | — | Path to PFX file (create with `New-MsixDevCert.ps1`) |
+| `CERT_PASSWORD` | — | PFX password |
 
 **Typical local test workflow:**
 ```powershell
-# 1. One-time cert setup
+# 1. One-time cert setup (elevated PowerShell for -Trust)
 .\scripts\New-MsixDevCert.ps1 -Password "MyPass" -Trust
 
 # 2. Build and sign
-.\scripts\pack-msix.ps1 -SelfSign -PfxPath .\build\certs\Run-Calc-Dev.pfx -PfxPassword "MyPass"
+wails3 task windows:package FORMAT=msix CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASSWORD="MyPass"
 
 # 3. Install
-Add-AppxPackage .\bin\Run-Calc-7.0.0.0-windows.msix
+Add-AppxPackage .\bin\Run-Calc-amd64.msix
 ```
 
 ---

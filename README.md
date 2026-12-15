@@ -26,15 +26,16 @@ Run-Calc works like a smart text editor. Type your math, and it solves it inline
 - **Generators:** Use `uniform()` for values in `[0,1)` and `normal()` for standard normal values (mean `0`, stddev `1`). *Note: Do not pass parameters to these.*
 
 **Variables & Comments**
-- **Variables:** Type `@` on any line to open a one-character variable input in the gutter. Type a single letter (A-Z) to assign the line's result to that variable.
-- **Comments:** Use `"` to start an end-of-line comment (e.g., `total = price * qty " monthly subtotal`). 
+- **Variables:** Save values with plain names so you can reuse them later (e.g., `total = 120` or `@prices = [19, 35, 42]`).
+- **Comments:** Use `"` to add a note at the end of a line (e.g., `total = price * qty " monthly subtotal`).
 - Comment-only lines (e.g., `"todo`) are treated as notes, feature theme-aware styling, and will not throw errors when pressing `Enter`. *(Note: Double quotes are reserved strictly for comments).*
 
-**State & Window Behavior**
-- **Persistence:** Your worksheet (including latest calculations and carry-over results) is automatically restored when you restart the app.
-- **Settings (⚙):** 
-  - **Calculation:** Choose your preferred decimal delimiter: dot (`1.23`), comma (`1,23`), or system default.
-  - **Window:** Configure close behavior (minimize to tray vs. normal close) and toggle the restore shortcuts.
+**Worksheets & Window Behavior**
+- **Worksheets:** Organize separate calculations and variable scopes in independent tabs. Lock sensitive worksheets with a password, or save and load encrypted worksheet files.
+- **Persistence:** Your worksheets, variables, and settings are automatically saved and restored when you restart the app.
+- **Settings (⚙):**
+  - **Calculation:** Choose your preferred decimal delimiter — dot (`1.23`), comma (`1,23`), or system default — decimal places, scientific notation, and optional auto-calculation.
+  - **Window:** Configure close behavior (hide to system tray / menu bar on Windows and macOS vs. normal close).
 
 ---
 
@@ -70,22 +71,22 @@ Control how much of your worksheet the AI can "see" (configurable in Settings or
 ### ⌨️ Keyboard Shortcuts
 
 **Evaluation & Navigation**
-- `Enter`: Evaluate current line
-- `Ctrl/Cmd + Enter`: Insert a new line below without evaluating
-- `Ctrl/Cmd + N`: New worksheet
-- `@`: Open focused one-character variable input in the current line gutter
+- `Enter`: Calculate the current line (or move to the next line on empty/note lines)
+- `Ctrl/Cmd + Enter`: Insert a new blank line without calculating (above when cursor is at the start of a line; below otherwise)
+- `Ctrl/Cmd + N`: Open a new worksheet tab
+- `Ctrl/Cmd + L`: Lock the current worksheet
+- `Ctrl/Cmd + M`: Mark or unmark the current line
+- `Alt + Z`: Toggle word wrap
 
 **Window Management**
 - `Ctrl/Cmd + R`: Reload app window
-- `Ctrl/Cmd + Q`: Quit app
+- `Ctrl/Cmd + Q`: Quit app (your work is saved automatically)
 - `Esc`, then `Esc` quickly: Hide app window
-- `Ctrl + NumLock` (Windows/Linux): Restore hidden/minimized window
-- `Cmd + Clear` (macOS): Restore hidden/minimized window
 
 **Formatting**
-- `Ctrl/Cmd + =`: Increase font size
-- `Ctrl/Cmd + -`: Decrease font size
-- `Ctrl/Cmd + 0`: Reset font size
+- `Ctrl/Cmd + +` (or `=` / `Ctrl/Cmd + Scroll up`): Increase editor text size
+- `Ctrl/Cmd + -` (or `Ctrl/Cmd + Scroll down`): Decrease editor text size
+- `Ctrl/Cmd + 0`: Reset editor text size
 
 ---
 
@@ -108,24 +109,20 @@ Run-Calc is built using [Wails](https://wails.io/).
 
 Run live development mode:
 ```bash
-wails dev
+wails3 dev
 ```
 
 **Windows Developers:**
-For multiple concurrent dev sessions, use the dynamic-port launcher to prevent `127.0.0.1:34115` collisions:
+For multiple concurrent dev sessions, use the dynamic-port launcher to prevent port collisions:
 ```powershell
 .\scripts\dev-wails.ps1
-```
-To pass extra `wails dev` flags through the script:
-```powershell
-.\scripts\dev-wails.ps1 -WailsArgs "-loglevel","Debug"
 ```
 
 ### Build Instructions
 
 Build a redistributable package:
 ```bash
-wails build
+wails3 task build
 ```
 
 ### Contribution Guidelines: Expr Function Coercion Policy
@@ -147,18 +144,15 @@ When adding or exposing expression functions in the evaluator backend, please ad
 
 ---
 
-## 📅 What's New (Latest Updates)
+## 📅 What's New (Version 7.0.0)
 
-*Full historical updates can be found in the in-app `Settings -> Help: New` menu.*
+*Full release history is available in the in-app **Help → New** tab and on the [What's New](https://run-calc.taalgem.nl/whats-new) page.*
 
-- `Ctrl/Cmd + Enter` inserts a new line below without running evaluation.
-- Double-Escape shortcut (`Esc` twice quickly) hides the app window while keeping it running.
-- Window close behavior settings (minimize to tray vs. normal close) and global restore shortcuts (`Ctrl+NumLock` / `Cmd+Clear`).
-- Improved variable assignment: `@` opens a focused variable input directly in the gutter.
-- Worksheet persistence restores calculations after app restarts.
-- On-type line validation with red error lines and gutter `!` markers.
-- Support for scientific notation (`1e6`, `1.2e-3`) and configurable decimal delimiters (dot, comma, system).
-- Comment-only lines now behave as non-evaluating notes with theme-aware styling, using `"` as the comment starter.
+- **macOS menu bar tray support:** Closing the window can now hide Run-Calc to the menu bar on macOS just like the system tray on Windows, with quick Show and Quit actions.
+- **Faster line insertion:** Press `Ctrl/Cmd + Enter` at the start of a line to insert a blank line above (or anywhere else to insert below), or use the hover `+` buttons in the gutter.
+- **Smarter continuation lines:** Starting a new line with `+`, `-`, `*`, or `/` picks up your latest calculated result or variable more reliably.
+- **Multi-worksheet tabs & locking:** Organize calculations in independent tabs, lock worksheets with a password and auto-lock rules, and save/load encrypted worksheet files.
+- **Modern copy-paste:** Hover any result to copy it in one click, or toggle "Copy expressions only" and "Auto-calculate" in Settings or the Status Bar.
 
 ---
 

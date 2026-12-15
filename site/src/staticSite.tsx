@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BYOKPage } from './pages/BYOKPage';
 import { FunctionsPage } from './pages/FunctionsPage';
+import { GettingStartedPage } from './pages/GettingStartedPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -22,8 +23,14 @@ export const staticPages: StaticPage[] = [
     {
         fileName: 'index.html',
         title: 'Run-Calc Help Overview',
-        description: 'Run-Calc help overview with links to operations, shortcuts, function reference, themes, AI key setup, and privacy.',
+        description: 'Run-Calc — A local-first desktop calculator for Windows and macOS with variables, list pipelines, password-locked worksheets, Open VSX themes, and optional BYOK AI.',
         Component: OverviewPage,
+    },
+    {
+        fileName: 'getting-started.html',
+        title: 'Run-Calc Getting Started',
+        description: 'Get started with Run-Calc in two minutes: basic usage, precision and formatting, visual options, worksheets and secure tabs, and optional AI.',
+        Component: GettingStartedPage,
     },
     {
         fileName: 'operations.html',
@@ -51,8 +58,8 @@ export const staticPages: StaticPage[] = [
     },
     {
         fileName: 'byok.html',
-        title: 'Run-Calc AI Key Setup',
-        description: 'Set up your own AI provider key for Run-Calc with step-by-step BYOK instructions for OpenAI, Gemini, OpenRouter, and Anthropic.',
+        title: 'Run-Calc AI Assistant & Key Setup',
+        description: 'Learn how to use AI in Run-Calc with ? and ??, generate editable calculation lines with named variables, and set up your own API key (BYOK) for OpenAI, Gemini, OpenRouter, or Anthropic.',
         Component: BYOKPage,
     },
     {
@@ -93,6 +100,44 @@ function escapeHtml(value: string): string {
 export function renderPageDocument(page: StaticPage): string {
     const PageComponent = page.Component;
     const bodyMarkup = renderToStaticMarkup(<PageComponent />);
+    const functionsFilterScript = page.fileName === 'functions.html'
+        ? [
+            '    <script>',
+            '    (() => {',
+            '        const input = document.getElementById("function-filter-input");',
+            '        const emptyMsg = document.getElementById("function-filter-empty");',
+            '        if (!input) return;',
+            '        input.addEventListener("input", () => {',
+            '            const q = input.value.trim().toLowerCase();',
+            '            document.querySelectorAll(".reference-nav-group").forEach((group) => {',
+            '                let visibleCount = 0;',
+            '                group.querySelectorAll(".reference-nav-function-list li").forEach((li) => {',
+            '                    const haystack = (li.getAttribute("data-filter-text") || li.textContent || "").toLowerCase();',
+            '                    const match = !q || haystack.includes(q);',
+            '                    li.style.display = match ? "" : "none";',
+            '                    if (match) visibleCount++;',
+            '                });',
+            '                group.style.display = visibleCount > 0 ? "" : "none";',
+            '                if (q && visibleCount > 0) group.setAttribute("open", "");',
+            '                if (!q) group.removeAttribute("open");',
+            '            });',
+            '            let totalVisible = 0;',
+            '            document.querySelectorAll(".reference-group").forEach((section) => {',
+            '                let visibleCount = 0;',
+            '                section.querySelectorAll(".reference-function-item").forEach((item) => {',
+            '                    const match = !q || (item.textContent || "").toLowerCase().includes(q);',
+            '                    item.style.display = match ? "" : "none";',
+            '                    if (match) visibleCount++;',
+            '                });',
+            '                section.style.display = visibleCount > 0 ? "" : "none";',
+            '                totalVisible += visibleCount;',
+            '            });',
+            '            if (emptyMsg) emptyMsg.hidden = totalVisible > 0;',
+            '        });',
+            '    })();',
+            '    </script>',
+        ].join('\n')
+        : '';
 
     return [
         '<!doctype html>',
@@ -107,6 +152,7 @@ export function renderPageDocument(page: StaticPage): string {
         '</head>',
         '<body>',
         bodyMarkup,
+        ...(functionsFilterScript ? [functionsFilterScript] : []),
         '</body>',
         '</html>',
     ].join('\n');

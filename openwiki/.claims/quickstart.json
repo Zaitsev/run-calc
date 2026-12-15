@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:12039e7d9761cb2bcab727e03b42f96f43b77b2f93d541bd6512f7ee398b285f",
+  "claims": [
+    {
+      "id": "claim_441c9fc956bd4f3da3b8cea9776f0368",
+      "statement": "Run-Calc runs as a single-instance desktop app (default main window 1100x760, min 240x120) where launching a second instance focuses and restores the existing window.",
+      "evidence": [
+        {
+          "resource": "repo://app.go",
+          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+        },
+        {
+          "resource": "repo://main.go",
+          "version": "repo-file-v1:sha256:0081684f54da53df8967c8137cc97510de97c5985012f9800eda2b62d4dec80c"
+        }
+      ]
+    },
+    {
+      "id": "claim_34b5e98a33f04a68b9fce37716e7e3e5",
+      "statement": "Windows and macOS provide a 'Run-Calc' tray icon ('Show Run-Calc' and 'Quit (your work is saved)') and hide to tray on window close by default (Windows also enters Efficiency Mode while hidden); macOS adds native menu-bar menus and Dock reopen; Linux runs without a tray icon and quits on window close.",
+      "evidence": [
+        {
+          "resource": "repo://app.go",
+          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+        },
+        {
+          "resource": "repo://main.go",
+          "version": "repo-file-v1:sha256:0081684f54da53df8967c8137cc97510de97c5985012f9800eda2b62d4dec80c"
+        },
+        {
+          "resource": "repo://tray_stub.go",
+          "version": "repo-file-v1:sha256:8079814d191b72ae08e4408e130690bda6e3de417ed28c104ba6a9477b5498de"
+        },
+        {
+          "resource": "repo://tray_windows.go",
+          "version": "repo-file-v1:sha256:4d4cff71c397e0670f53d057a386ca5480fb80bf70c6fcd73ee28786abf110c0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a87e08e488ab48b28d0d60b9ef48d430",
+      "statement": "The detached 'Run-Calc Help' window (default 680x720, min 420x360) opens beside the main window, hides on close or Escape for instant reopen, and renders five tabs (Basics, Operations, Shortcuts, New, Worksheets) with links to the full documentation site and GitHub releases.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/HelpPanel.tsx",
+          "version": "repo-file-v1:sha256:8742603bc2fa89fac891e9f432817c8fa5fdaf7ed2446dd51cd20a415f305490"
+        },
+        {
+          "resource": "repo://frontend/src/HelpWindowApp.tsx",
+          "version": "repo-file-v1:sha256:4d4d914b177bfa6d07147c9aa1a6174f1ddeec53f8a237ddb126f81c8698e8bf"
+        },
+        {
+          "resource": "repo://help_window.go",
+          "version": "repo-file-v1:sha256:320ed69f836d40b2e9d37c44b27145b692a957a0825626f24cb21f03d14800cb"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ea64102433f4529b992b1c7e613e21a",
+      "statement": "The main workspace comprises Worksheet Tabs, a contextual Stale Banner, a Left Gutter with status icons, a plain-text syntax-highlighted Editor, a bottom Status Bar with quick-action chips/buttons, and slide-over drawers for Settings and the AI Debug Log.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+        },
+        {
+          "resource": "repo://frontend/src/components/BurgerMenu.tsx",
+          "version": "repo-file-v1:sha256:df07ceae8fb4ffc927c3df3b518934fa78953bdb98b5a1c175edb22de2bc4d32"
+        },
+        {
+          "resource": "repo://frontend/src/components/StatusBar.tsx",
+          "version": "repo-file-v1:sha256:d736df3b20bbfe5cf75624a939eb0e147d9f0673d69ca019f5f46ade0f4b4e37"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T17:21:01.201Z"
+  }
+}

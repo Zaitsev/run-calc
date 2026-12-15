@@ -56,6 +56,15 @@ export function HelpPanel({ helpSiteUrl, activeHelpPage, onActiveHelpPageChange 
                 <button
                     type="button"
                     role="tab"
+                    aria-selected={activeHelpPage === 'basics'}
+                    className={`settings-help-tab${activeHelpPage === 'basics' ? ' settings-help-tab--active' : ''}`}
+                    onClick={() => onActiveHelpPageChange('basics')}
+                >
+                    Basics
+                </button>
+                <button
+                    type="button"
+                    role="tab"
                     aria-selected={activeHelpPage === 'operations'}
                     className={`settings-help-tab${activeHelpPage === 'operations' ? ' settings-help-tab--active' : ''}`}
                     onClick={() => onActiveHelpPageChange('operations')}
@@ -74,60 +83,35 @@ export function HelpPanel({ helpSiteUrl, activeHelpPage, onActiveHelpPageChange 
                 <button
                     type="button"
                     role="tab"
-                    aria-selected={activeHelpPage === 'new'}
-                    className={`settings-help-tab${activeHelpPage === 'new' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('new')}
-                >
-                    New
-                </button>
-                <button
-                    type="button"
-                    role="tab"
                     aria-selected={activeHelpPage === 'worksheets'}
                     className={`settings-help-tab${activeHelpPage === 'worksheets' ? ' settings-help-tab--active' : ''}`}
                     onClick={() => onActiveHelpPageChange('worksheets')}
                 >
                     Worksheets
                 </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeHelpPage === 'new'}
+                    className={`settings-help-tab${activeHelpPage === 'new' ? ' settings-help-tab--active' : ''}`}
+                    onClick={() => onActiveHelpPageChange('new')}
+                >
+                    New
+                </button>
             </div>
             <div className="settings-help-content" role="tabpanel">
-                {activeHelpPage === 'operations' && (
-                    <ul>
-                        {helpContent.operations.map((item) => (
-                            item.startsWith('## ')
-                                ? <li key={item} className="help-subsection-header"><strong>{item.slice(3)}</strong></li>
-                                : <li key={item}>{item}</li>
-                        ))}
-                    </ul>
-                )}
-                {activeHelpPage === 'shortcuts' && (
-                    <ul>
-                        {helpContent.shortcuts.map((item) => (
-                            <li key={item}>{item}</li>
-                        ))}
-                    </ul>
-                )}
-                {activeHelpPage === 'new' && (
-                    toHelpSegments(helpContent.new).map((segment, index) => (
-                        <div className="settings-help-section" key={`${segment.header ?? 'section'}-${index}`}>
-                            {segment.header && <h3 className="settings-help-section-title">{segment.header}</h3>}
-                            {segment.items.length > 0 && (
-                                <ul>
-                                    {segment.items.map((item) => (
-                                        <li key={item}>{item}</li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    ))
-                )}
-                {activeHelpPage === 'worksheets' && (
-                    <ul>
-                        {helpContent.worksheets.map((item) => (
-                            <li key={item}>{item}</li>
-                        ))}
-                    </ul>
-                )}
+                {toHelpSegments(helpContent[activeHelpPage]).map((segment, index) => (
+                    <div className="settings-help-section" key={`${activeHelpPage}-${segment.header ?? 'section'}-${index}`}>
+                        {segment.header && <h3 className="settings-help-section-title">{segment.header}</h3>}
+                        {segment.items.length > 0 && (
+                            <ul>
+                                {segment.items.map((item, itemIndex) => (
+                                    <li key={`${itemIndex}-${item.slice(0, 24)}`}>{item}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                ))}
             </div>
         </div>
     );

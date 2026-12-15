@@ -5,6 +5,79 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <link href="/favicon.png" rel="icon" type="image/png"/>
     <title>Run-Calc</title>
+    <style id="startup-splash-style">
+        html {
+            --html-bg: #f9fbfc;
+            --window-bg:
+                radial-gradient(1400px 900px at -20% -30%, rgba(96, 150, 245, 0.26), rgba(96, 150, 245, 0)),
+                radial-gradient(1200px 780px at 110% 120%, rgba(56, 200, 175, 0.17), rgba(56, 200, 175, 0)),
+                linear-gradient(160deg, #eef2ff 0%, #ecf3f5 42%, #e8efee 100%);
+            --splash-logo-image: url("/hare-calc-logo-dark.png");
+            background-color: var(--html-bg);
+        }
+
+        html[data-theme="dark"] {
+            --html-bg: #141e2d;
+            --window-bg:
+                radial-gradient(1400px 900px at -20% -30%, rgba(40, 90, 200, 0.18), rgba(40, 90, 200, 0)),
+                radial-gradient(1200px 780px at 110% 120%, rgba(20, 150, 130, 0.12), rgba(20, 150, 130, 0)),
+                linear-gradient(160deg, #1a2540 0%, #161e30 42%, #13202e 100%);
+            --splash-logo-image: url("/hare-calc-logo-light.png");
+        }
+
+        html[data-theme="light-high-contrast"] {
+            --html-bg: #ffffff;
+            --window-bg: linear-gradient(160deg, #ffffff 0%, #f5f5f5 42%, #f0f0f0 100%);
+            --splash-logo-image: url("/hare-calc-logo-dark.png");
+        }
+
+        html[data-theme="dark-high-contrast"] {
+            --html-bg: #000000;
+            --window-bg: linear-gradient(160deg, #0a0a0a 0%, #0d0d0d 42%, #000000 100%);
+            --splash-logo-image: url("/hare-calc-logo-light.png");
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--html-bg);
+        }
+
+        .startup-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--window-bg, var(--html-bg));
+            opacity: 1;
+            transition: opacity 220ms ease-out;
+        }
+
+        .startup-splash--hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        html[data-window="help"] .startup-splash {
+            display: none;
+        }
+
+        .startup-splash-logo {
+            width: clamp(200px, 38vmin, 340px);
+            aspect-ratio: 1;
+            background-image: var(--splash-logo-image);
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .startup-splash {
+                transition: none;
+            }
+        }
+    </style>
     <script>
         (function () {
             var raw = localStorage.getItem('calc.theme');
@@ -32,11 +105,32 @@
                 resolved = 'dark';
             }
 
-            document.documentElement.setAttribute('data-theme', resolved);
+            var root = document.documentElement;
+            if (window.location.search.indexOf('window=help') !== -1) {
+                root.setAttribute('data-window', 'help');
+                document.title = 'Run-Calc Help';
+            }
+            root.setAttribute('data-theme', resolved);
+
+            if (theme.type === 'custom' && theme.customColors && typeof theme.customColors === 'object') {
+                var editorBg = theme.customColors['editor.background'];
+                var sideBarBg = theme.customColors['sideBar.background'];
+                if (editorBg) {
+                    root.style.setProperty('--html-bg', editorBg);
+                }
+                if (sideBarBg) {
+                    root.style.setProperty('--window-bg', sideBarBg);
+                } else if (editorBg) {
+                    root.style.setProperty('--window-bg', editorBg);
+                }
+            }
         })();
     </script>
 </head>
 <body>
+<div id="startup-splash" class="startup-splash" aria-hidden="true">
+    <div class="startup-splash-logo"></div>
+</div>
 <div id="root"></div>
 <script src="./src/main.tsx" type="module"></script>
 </body>

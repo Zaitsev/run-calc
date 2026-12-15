@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Menu, HelpCircle, Settings } from 'lucide-react';
 import {
     DEFAULT_FONT_SCALE,
     FINANCIAL_PRECISION,
@@ -22,9 +23,7 @@ export function StatusBar() {
     const {
         showSettings,
         setShowSettings,
-        showHelp,
-        setShowHelp,
-        openHelpPanel,
+        openHelpWindow,
         setShowThemeStore,
         showBurgerMenu,
         setShowBurgerMenu,
@@ -171,15 +170,14 @@ export function StatusBar() {
         setPrecision(FOUR_POINT_PRECISION);
     };
 
-    const openHelpDrawer = () => {
+    const handleOpenHelp = () => {
         setShowPrecisionMenu(false);
         setShowBurgerMenu(false);
-        openHelpPanel();
+        openHelpWindow();
     };
 
     const openThemeStore = () => {
         void restoreWindowAfterSettingsDrawer();
-        setShowHelp(false);
         setShowSettings(true);
         setShowThemeStore(true);
         void expandWindowForThemeStore();
@@ -280,7 +278,7 @@ export function StatusBar() {
                     aria-label="Menu"
                     title="Menu"
                 >
-                    ☰
+                    <Menu size={15} strokeWidth={1.9} aria-hidden="true" />
                 </button>
                 {showBurgerMenu && (
                     <BurgerMenu
@@ -291,7 +289,7 @@ export function StatusBar() {
                         onResetFontSize={() => { setShowBurgerMenu(false); resetFontSize(); }}
                         onResetWindowLayout={() => { setShowBurgerMenu(false); handleResetWindowLayout(); }}
                         onOpenThemeStore={() => { setShowBurgerMenu(false); openThemeStore(); }}
-                        onOpenHelp={() => { setShowBurgerMenu(false); openHelpDrawer(); }}
+                        onOpenHelp={() => { setShowBurgerMenu(false); handleOpenHelp(); }}
                         onOpenAIDebug={() => { setShowBurgerMenu(false); setShowAIDebug(true); }}
                     />
                 )}
@@ -300,19 +298,11 @@ export function StatusBar() {
                 type="button"
                 className="settings-btn"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                    setShowPrecisionMenu(false);
-                    setShowBurgerMenu(false);
-                    if (showHelp) {
-                        setShowHelp(false);
-                        return;
-                    }
-                    openHelpDrawer();
-                }}
+                onClick={handleOpenHelp}
                 aria-label="Help"
                 title="Help"
             >
-                ?
+                <HelpCircle size={15} strokeWidth={1.9} aria-hidden="true" />
             </button>
             <button
                 type="button"
@@ -326,14 +316,13 @@ export function StatusBar() {
                     }
                     setShowPrecisionMenu(false);
                     setShowBurgerMenu(false);
-                    setShowHelp(false);
                     setShowSettings(true);
                     closeThemeStoreInSidebar();
                 }}
                 aria-label="Settings"
                 title="Settings"
             >
-                ⚙
+                <Settings size={15} strokeWidth={1.9} aria-hidden="true" />
             </button>
         </div>
     );

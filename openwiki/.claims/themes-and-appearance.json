@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:936301a137da0d6b1d25a01af6af12103c9f923348692f97690611360407edfd",
+  "claims": [
+    {
+      "id": "claim_c884279d53d64e8cae857b3b58f48b96",
+      "statement": "Run-Calc includes five built-in themes: Light, Dark, Light (High Contrast), Dark (High Contrast), and System (default, following the OS preference).",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/SettingsPanel.tsx",
+          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+        },
+        {
+          "resource": "repo://frontend/src/useTheme.ts",
+          "version": "repo-file-v1:sha256:7ed532780ef0493e8f141d2851c694f28fac9770206b6fd68b03551958a424f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_98898b0d77e246ea99976cbcb8be113d",
+      "statement": "The OpenVSX Theme Store downloads JSON/JSONC color themes over HTTPS from open-vsx.org (up to 25 MB), rejects unsupported formats like .tmTheme/plist/XML, and provides a live Preview/Accept/Cancel flow before saving themes to Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/ThemeStore.tsx",
+          "version": "repo-file-v1:sha256:58b14cfc8bf84630eb3f1107f6aa0ee0028cbf859e26570dae710498370469eb"
+        },
+        {
+          "resource": "repo://frontend/src/useTheme.ts",
+          "version": "repo-file-v1:sha256:7ed532780ef0493e8f141d2851c694f28fac9770206b6fd68b03551958a424f6"
+        },
+        {
+          "resource": "repo://theme.go",
+          "version": "repo-file-v1:sha256:57b223352f92c7e990f3b272c10d0abbbb16909c699168953fd51716c7ed4f3d"
+        }
+      ]
+    },
+    {
+      "id": "claim_313e9dc944a345c694efba3cc1b8d8ec",
+      "statement": "The Settings slide-over drawer is resizable between 360px and 1520px (default 420px) and organizes options into UI text size, Editor, Privacy, Calculation, AI, Appearance, and Window sections.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/SettingsPanel.tsx",
+          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1977c01fec6482e85149bc66eb387ce",
+      "statement": "Both Menus & Help panel text size and Worksheet text size scale from 70% to 220% in 10% steps; Worksheet tabs position supports Top, Bottom, or Left; and Close button behavior (hide to tray on close) is shown on Windows and macOS.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/SettingsPanel.tsx",
+          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T17:21:01.201Z"
+  }
+}

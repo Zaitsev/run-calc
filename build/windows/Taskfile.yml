@@ -102,6 +102,12 @@ tasks:
       - task: '{{if eq (.FORMAT | default "nsis") "msix"}}create:msix:package{{else}}create:nsis:installer{{end}}'
         vars:
           INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
+          ARCH: '{{.ARCH | default ARCH}}'
+          MANIFEST: '{{.MANIFEST}}'
+          STORE_ASSETS: '{{.STORE_ASSETS}}'
+          OUT: '{{.OUT}}'
+          CERT_PATH: '{{.CERT_PATH}}'
+          CERT_PASSWORD: '{{.CERT_PASSWORD}}'
     vars:
       FORMAT: '{{.FORMAT | default "nsis"}}'
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
@@ -137,25 +143,62 @@ tasks:
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
 
   create:msix:package:
-    summary: Creates an MSIX package
+    summary: Builds and creates an MSIX package
     deps:
       - task: build
+        vars:
+          ARCH: '{{.ARCH}}'
+    cmds:
+      - task: pack:msix
+        vars:
+          ARCH: '{{.ARCH}}'
+          MANIFEST: '{{.MANIFEST}}'
+          STORE_ASSETS: '{{.STORE_ASSETS}}'
+          OUT: '{{.OUT}}'
+          CERT_PATH: '{{.CERT_PATH}}'
+          CERT_PASSWORD: '{{.CERT_PASSWORD}}'
+
+  pack:msix:
+    summary: Packages an already-built Windows executable as an MSIX package
     cmds:
       - |-
-        wails3 tool msix \
-          --config "{{.ROOT_DIR}}/build/config.yml" \
-          --name "{{.APP_NAME}}.exe" \
-          --executable "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" \
-          --arch "{{.ARCH}}" \
-          --out "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-{{.ARCH}}.msix" \
-          {{if .CERT_PATH}}--cert "{{.CERT_PATH}}"{{end}} \
-          {{if .PUBLISHER}}--publisher "{{.PUBLISHER}}"{{end}} \
-          {{if eq .USE_MSIX_TOOL "true"}}--use-msix-tool{{else}}--use-makeappx{{end}}
+        set -e
+        # Prepend SDK dirs first, then App Certification Kit last so ACK takes highest priority
+        # (ACK's signtool.exe bundles appxpackaging.dll + appxsip.dll for MSIX signing).
+        for kit_dir in \
+          "C:/Program Files/Windows Kits/10/bin"/10.*/x64 \
+          "C:/Program Files (x86)/Windows Kits/10/bin"/10.*/x64 \
+          "C:/Program Files (x86)/Windows Kits/10/App Certification Kit"; do
+          if [ -d "$kit_dir" ]; then
+            export PATH="${kit_dir};${PATH}"
+          fi
+        done
+
+        STAGING="{{.ROOT_DIR}}/{{.BIN_DIR}}/msix-staging"
+        rm -rf "$STAGING"
+        trap 'rm -rf "$STAGING"' EXIT
+        mkdir -p "$STAGING"
+
+        cp "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" "$STAGING/{{.APP_NAME}}.exe"
+        cp "{{.MANIFEST}}" "$STAGING/AppxManifest.xml"
+        cp -R "{{.STORE_ASSETS}}" "$STAGING/store-assets"
+
+        MakeAppx.exe pack /o /d "$STAGING" /p "{{.OUT}}"
+
+        if [ -n "{{.CERT_PATH}}" ]; then
+          if [ -n "{{.CERT_PASSWORD}}" ]; then
+            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" /p "{{.CERT_PASSWORD}}" "{{.OUT}}"
+          else
+            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" "{{.OUT}}"
+          fi
+        fi
     vars:
       ARCH: '{{.ARCH | default ARCH}}'
+      MANIFEST: '{{.MANIFEST | default (printf "%s/build/windows/msix/app_manifest.xml" .ROOT_DIR)}}'
+      STORE_ASSETS: '{{.STORE_ASSETS | default (printf "%s/build/windows/store-assets" .ROOT_DIR)}}'
+      OUT: '{{.OUT | default (printf "%s/%s/%s-%s.msix" .ROOT_DIR .BIN_DIR .APP_NAME (.ARCH | default ARCH))}}'
       CERT_PATH: '{{.CERT_PATH | default ""}}'
-      PUBLISHER: '{{.PUBLISHER | default ""}}'
-      USE_MSIX_TOOL: '{{.USE_MSIX_TOOL | default "false"}}'
+      CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
 
   install:msix:tools:
     summary: Installs tools required for MSIX packaging

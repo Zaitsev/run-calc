@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:117cf07588902ec46436a5466e0b804bec0a73c27307c4a3047984816389430f",
+  "claims": [
+    {
+      "id": "claim_28c43a96492440458b772b4018e9bdf2",
+      "statement": "Line comments start with an unquoted double quote ('\\\"') and run to end of line, strings use single quotes ('...'), and surrounding backticks ('`...`') unwrap multi-statement blocks separated by ';' or newlines.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        },
+        {
+          "resource": "repo://frontend/src/lineExpression.ts",
+          "version": "repo-file-v1:sha256:7e4020a94eb81dec298684bb7684229dc00f5ba301831d3be30d0bfae04ca43a"
+        }
+      ]
+    },
+    {
+      "id": "claim_454e21adfdfd42759f31861776f48839",
+      "statement": "Variable, function, and constant identifiers match [a-zA-Z_][a-zA-Z0-9_]*, are case-insensitive, allow an optional '@' prefix on variables, and forbid reassigning reserved built-in functions, constants, pipeline helpers, or literals.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        },
+        {
+          "resource": "repo://frontend/src/utils/identifierUtils.ts",
+          "version": "repo-file-v1:sha256:5516b7518d669d09e6ee7f0dc5bb90876895cc6f66548b3e21af4b6f715acd6b"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a8538f52af840a6b343ae6a9c2eacbb",
+      "statement": "The modulo operator '%' is rewritten to mod64(left, right), which requires integer or whole-number float operands and rejects modulo by zero.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    },
+    {
+      "id": "claim_35454b80bf4b462da1061f275f6535ac",
+      "statement": "The '#' token outside strings is rewritten to 'item' for element-wise pipeline expressions, 'count(...)' aliases 'len(...)', and 'avg(...)' aliases 'mean(...)'.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    },
+    {
+      "id": "claim_cafe7e3908834b4689fa932a7ac562e1",
+      "statement": "Top-level pipelines ('|') evaluate left-to-right across filter(), map(), each(), item-first list/aggregation functions, and bare single-argument math functions; pipes inside parentheses are rejected with an actionable error message.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    },
+    {
+      "id": "claim_723640bfb6c447dfaa39aaabb7294408",
+      "statement": "The evaluator explicitly blocks groupBy(), rejects bare function values returned without calling them, and rejects any result containing NaN or Inf.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T17:21:01.201Z"
+  }
+}

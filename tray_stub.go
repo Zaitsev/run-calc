@@ -65,5 +65,19 @@ func setProcessPriorityBackground() {
 func setProcessPriorityNormal() {
 }
 
+func initialWindowBackgroundColour() application.RGBA {
+	return windowBackgroundColourForMode("system")
+}
+
+func windowBackgroundColourForMode(mode string) application.RGBA {
+	if mode == "light" {
+		return application.NewRGBA(249, 251, 252, 255)
+	}
+	return application.NewRGBA(20, 30, 45, 255)
+}
+
+func (a *App) applyNativeThemeToWindow(win *application.WebviewWindow, mode string) {
+}
+
 func (a *App) applyNativeWindowTheme(mode string) {
 }

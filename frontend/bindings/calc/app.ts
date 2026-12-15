@@ -22,6 +22,13 @@ export function ClearAIAPIKey(input: $models.AISettings): $CancellablePromise<$m
     return $Call.ByID(4119706471, input);
 }
 
+/**
+ * CloseHelpWindow hides the dedicated Help window for instant reopen.
+ */
+export function CloseHelpWindow(): $CancellablePromise<void> {
+    return $Call.ByID(280189092);
+}
+
 export function EvaluateExprProgram(input: string, variables: { [_ in string]?: any } | null): $CancellablePromise<$models.ExprEvalResponse> {
     return $Call.ByID(186931979, input, variables);
 }
@@ -70,6 +77,13 @@ export function InstallTheme(extensionId: string, downloadURL: string): $Cancell
  */
 export function LoadWorksheetFromFile(filePath: string): $CancellablePromise<$models.LoadWorksheetResponse> {
     return $Call.ByID(4022436845, filePath);
+}
+
+/**
+ * OpenHelpWindow opens the dedicated Help window beside the main window, or focuses it if already open.
+ */
+export function OpenHelpWindow(page: string): $CancellablePromise<void> {
+    return $Call.ByID(4254863530, page);
 }
 
 /**

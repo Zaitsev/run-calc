@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:156423cfda197ed96e2d46b654028b05de8569128488c899599113a3145840e8",
+  "claims": [
+    {
+      "id": "claim_aea7482a7c914d3591a97a99b871f040",
+      "statement": "Run-Calc exposes 13 read-only, case-insensitive mathematical constants: e, pi, tau, phi, ln2, ln10, log2e, log10e, sqrt1_2, sqrt2, sqrte, sqrtpi, and sqrtphi.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf3deb9a86304e6cb1352a5f7a65d445",
+      "statement": "Built-in math and trigonometry functions include abs, ceil, floor, round, trunc, sign, sqrt, cbrt, pow, exp, log, log2, log10, hypot (variadic/list sum of squares), mod64, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, acosh, and atanh, with trig functions operating in radians.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        },
+        {
+          "resource": "repo://site/src/content/functionReference.ts",
+          "version": "repo-file-v1:sha256:1ea6339fbdfa876628d43834250ba6df6bb35048a381249a34ee8828022c3072"
+        }
+      ]
+    },
+    {
+      "id": "claim_20cfa430350d405587fc2bcb6c9e474b",
+      "statement": "Random number functions uniform() (returning [0, 1)) and normal() (standard normal distribution via Box-Muller) take no arguments.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        },
+        {
+          "resource": "repo://site/src/content/functionReference.ts",
+          "version": "repo-file-v1:sha256:1ea6339fbdfa876628d43834250ba6df6bb35048a381249a34ee8828022c3072"
+        }
+      ]
+    },
+    {
+      "id": "claim_2085c8aec15a444f840a211ee34177af",
+      "statement": "List, predicate, and aggregation functions include sum, mean, avg (alias of mean), median, min, max, len, count (rewritten to len in call form), reduce, filter, map, each (pipeline alias of map), all, any, one, none, find, findIndex, findLast, findLastIndex, first, last, take, concat, flatten, uniq, join, reverse, sort, and sortBy; groupBy is explicitly disallowed.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        },
+        {
+          "resource": "repo://site/src/content/functionReference.ts",
+          "version": "repo-file-v1:sha256:1ea6339fbdfa876628d43834250ba6df6bb35048a381249a34ee8828022c3072"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f7522f28d0c4b0a807bf144906afce1",
+      "statement": "take(list, n) requires an integer count n, returns an empty list when n <= 0, and returns the full list when n >= len(list).",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T17:21:01.201Z"
+  }
+}

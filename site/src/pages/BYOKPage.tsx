@@ -1,24 +1,46 @@
 import { HelpLayout } from '../components/HelpLayout';
-import { HelpCircle, Bot, Star, Network, Brain } from 'lucide-react';
+import { HelpCircle, Bot, Star, Network, Brain, Sparkles, AlertCircle, Sliders, Menu } from 'lucide-react';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
 export function BYOKPage() {
     return (
-        <HelpLayout currentPage="byok" title="AI Key Setup" subtitle="Connect AI in a few simple steps, even if you are not technical.">
+        <HelpLayout currentPage="byok" title="AI Assistant & Key Setup" subtitle="Ask questions right inside your worksheet and connect your own AI key in a few simple steps.">
+            <section id="using-ai" className="panel">
+                <h2 className="icon-heading"><Sparkles size={20} />Using AI in Your Worksheet</h2>
+                <p>
+                    Once your key is connected, you can ask AI for quick lookups, unit conversions, or ready-to-run
+                    formulas without leaving your notepad:
+                </p>
+                <ul>
+                    <li><strong>Quick answer (<code>?</code>):</strong> Start a line with <code>?</code> (for example, <code>? convert 6.5 feet to centimeters</code>) to get a direct answer or calculation lines inserted below.</li>
+                    <li><strong>Step-by-step explanation (<code>??</code>):</strong> Start a line with <code>??</code> to get plain-language notes alongside each generated calculation line.</li>
+                    <li><strong>Reusable variables &amp; formulas:</strong> AI inserts ready-to-run calculation lines with descriptive variable names (or a direct numeric answer) that you can edit and reuse in later formulas.</li>
+                </ul>
+                <figure className="operations-step-figure">
+                    <video controls muted playsInline aria-label="Video showing an AI prompt generating commented, runnable calculation lines with named variables.">
+                        <source src="/images/ai-worksheet-demo.mp4" type="video/mp4" />
+                        Your browser does not support the video tag.
+                    </video>
+                    <figcaption className="media-caption">
+                        Ask with <code>?</code> or <code>??</code> to insert editable calculation lines and named variables.
+                    </figcaption>
+                </figure>
+            </section>
+
             <section className="panel">
-                <h2 className="icon-heading"><HelpCircle size={20} />How it works</h2>
+                <h2 className="icon-heading"><HelpCircle size={20} />Setting Up Your Key (BYOK)</h2>
                 <p>
                     Run-Calc does not have a built-in AI subscription. Instead you connect your own account
                     from one of the providers below — this is called <strong>BYOK</strong> (Bring Your Own Key).
                     Your key is stored safely on your computer only.
                 </p>
                 <ol className="byok-steps">
-                    <li>Open <strong>Settings -&gt; AI</strong> in Run-Calc.</li>
+                    <li>Open <strong>Settings → AI</strong> in Run-Calc.</li>
                     <li>Pick a provider preset (OpenAI, Gemini, OpenRouter, or Anthropic).</li>
                     <li>Follow that provider's steps below to get a free or paid API key.</li>
-                    <li>Copy the key, paste it into the <strong>API key (BYOK)</strong> box, and click <strong>Save key</strong>.</li>
-                    <li>Click <strong>Test and Save</strong>. A green status means you are ready.</li>
+                    <li>Copy the key, paste it into the <strong>Personal API key</strong> box (<code>Paste API key</code>), and click <strong>Save key</strong> (or <strong>Clear key</strong> to remove it).</li>
+                    <li>Click <strong>Test and Save</strong>. A confirmation message means your key and settings are active.</li>
                 </ol>
             </section>
 
@@ -74,32 +96,41 @@ export function BYOKPage() {
                     </ol>
                     <p className="byok-note">
                         Run-Calc preset: <strong>Anthropic</strong>{' '}
-                        &mdash; wants an OpenRouter key because it uses the OpenRouter endpoint.
+                        &mdash; uses an OpenRouter key because it connects through OpenRouter.
                     </p>
                 </article>
 
             </section>
 
             <section className="panel">
-                <h2>If Something Fails</h2>
+                <h2 className="icon-heading"><AlertCircle size={20} />If Something Fails</h2>
                 <ul>
                     <li><strong>"Not configured"</strong> — no key is saved yet. Paste it and click <strong>Save key</strong>.</li>
                     <li><strong>"Unauthorized"</strong> — key is wrong or expired. Create a new key and save it again.</li>
-                    <li><strong>"Timeout"</strong> — network or provider delay. Try again, or raise the timeout in AI settings.</li>
+                    <li><strong>"Timeout"</strong> — network or provider delay. Try again, or raise <strong>Max wait time (seconds)</strong> in AI Settings.</li>
                     <li><strong>Changed provider?</strong> — save a key for the new preset and run <strong>Test and Save</strong> again.</li>
+                    <li><strong>Inspect requests:</strong> Open <strong><Menu size={14} className="inline-ui-icon" aria-hidden="true" /> Menu → AI Debug Log</strong> to view sent prompts, endpoints, latency, and any error details.</li>
                 </ul>
             </section>
 
             <section className="panel byok-callout">
-                <h2>Advanced: Custom Provider</h2>
+                <h2 className="icon-heading"><Sliders size={20} />Advanced: Custom Provider</h2>
                 <p>
                     The <strong>Custom</strong> preset lets you point Run-Calc at any OpenAI-compatible endpoint
-                    (e.g. a local model or a company proxy). Enter the endpoint URL and model id manually, then
-                    save the matching API key.
+                    (such as a local model or a company proxy). Enter the <strong>API URL</strong> and{' '}
+                    <strong>Model</strong> manually, then save the matching API key.
                 </p>
                 <p>
                     If you switch custom endpoints while a custom key is already saved, Run-Calc will warn you
-                    about key reuse. Enable the reuse toggle in settings, or save a new key for the new endpoint.
+                    about key reuse. Enable <strong>Allow key reuse across custom URLs</strong> in Settings, or save a
+                    new key for the new endpoint. On Linux, you can also enable <strong>Alternative key storage (Linux)</strong>{' '}
+                    if your system keyring is unavailable.
+                </p>
+                <p>
+                    <strong>See also:</strong>{' '}
+                    <a href="/getting-started">Getting Started</a> ·{' '}
+                    <a href="/operations">Operations</a> ·{' '}
+                    <a href="/privacy">Privacy summary</a>
                 </p>
             </section>
         </HelpLayout>

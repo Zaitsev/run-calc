@@ -1,4 +1,5 @@
-import { KeyboardEvent, WheelEvent as ReactWheelEvent, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ClipboardPaste, Copy, Lock, RotateCw } from 'lucide-react';
 import {
     Events,
     Window,
@@ -19,12 +20,11 @@ import {
 import appLogoDark from './assets/images/icons/hare-calc-1024-black.png';
 import appLogo from './assets/images/icons/hare-calc-1024.png';
 import { ClearWorksheetModal } from './components/ClearWorksheetModal';
-import { HelpPanelContainer } from './components/HelpPanelContainer';
 import { SettingsPanel } from './components/SettingsPanel';
 import { StaleBanner } from './components/StaleBanner';
 import { StatusBar } from './components/StatusBar';
 import { WorksheetTabs } from './components/WorksheetTabs';
-import { getFontResizeDirectionFromWheel, getPrimaryShortcutAction, shouldHideWindowOnDoubleEscape } from './editorShortcuts';
+import { getPrimaryShortcutAction, shouldHideWindowOnDoubleEscape } from './editorShortcuts';
 import { getExpressionSource, splitLineComment } from './lineExpression';
 import {
     DEFAULT_FONT_SCALE,
@@ -42,6 +42,7 @@ import {
 import { useAI, useDisplaySettings, useEditorUI, useStatus, useThemeContext, useThemeStore, useUIState, useWindow, useWorksheet, useWorksheetManager } from './contexts';
 import { buildEvaluationHooks } from './hooks/useEvaluation';
 import { usePasswordDialog } from './hooks/usePasswordDialog';
+import { usePinchZoom } from './hooks/usePinchZoom';
 import type {
     PrecisionMode,
     SuggestionItem
@@ -106,15 +107,8 @@ function App() {
     const {
         showSettings,
         setShowSettings,
-        showHelp,
-        setShowHelp,
-        helpActivePage,
-        setHelpActivePage,
-        openHelpPanel,
         showThemeStore,
         setShowThemeStore,
-        helpPanelPosition,
-        setHelpPanelPosition,
         worksheetTabPosition,
         setWorksheetTabPosition,
         showIntelligenceHint,
@@ -126,13 +120,6 @@ function App() {
         settingsDrawerWidth,
         setSettingsDrawerWidth,
         startSettingsDrawerResize,
-        helpPanelSideSize,
-        helpPanelBottomSize,
-        setHelpPanelSideSize,
-        setHelpPanelBottomSize,
-        startHelpPanelResize,
-        clampHelpPanelSideSize,
-        clampHelpPanelBottomSize,
         intelligenceShowTimerRef,
         intelligenceHideTimerRef,
         lastEscapeKeyAtRef,
@@ -287,6 +274,8 @@ function App() {
             return Number(Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, next)).toFixed(2));
         });
     };
+
+    usePinchZoom({ scale: fontScale, setScale: setFontScale });
 
     const clearWorksheet = () => {
         clearWorksheetState(() => {
@@ -490,7 +479,6 @@ function App() {
 
     useEffect(() => {
         const unsubThemeStore = Events.On('theme-store:open', () => {
-            setShowHelp(false);
             setShowSettings(true);
             setShowThemeStore(true);
             void expandWindowForThemeStore();
@@ -509,9 +497,6 @@ function App() {
         const unsubIncrease = Events.On('menu:view:increase-font-size', () => changeFontScale(1));
         const unsubDecrease = Events.On('menu:view:decrease-font-size', () => changeFontScale(-1));
         const unsubResetFont = Events.On('menu:view:reset-font-size', () => resetFontSize());
-        const unsubOpenHelp = Events.On('menu:help:open', () => {
-            openHelpPanel();
-        });
         const unsubAIProgress = Events.On('ai:progress', (ev) => handleAIProgressEvent(ev?.data ?? ev));
         return () => {
             unsubThemeStore();
@@ -523,7 +508,6 @@ function App() {
             unsubIncrease();
             unsubDecrease();
             unsubResetFont();
-            unsubOpenHelp();
             unsubAIProgress();
         };
     }, [
@@ -532,7 +516,6 @@ function App() {
         handleAIProgressEvent,
         lockProtectedWorksheetsIfEnabled,
         lockProtectedWorksheetsOnSystemResume,
-        openHelpPanel,
         resetFontSize,
         resetWindowLayout,
         runInactiveWorksheetAutoLockCheck,
@@ -1151,16 +1134,6 @@ function App() {
         insertAtSelection(nextExpression);
     };
 
-    const onEditorWheel = (event: ReactWheelEvent<HTMLTextAreaElement>) => {
-        const direction = getFontResizeDirectionFromWheel(event);
-        if (direction === null) {
-            return;
-        }
-
-        event.preventDefault();
-        changeFontScale(direction);
-    };
-
     const {lines: contentLines, lineErrors, truncatedZeroLines, truncatedLines, declarationLines, aiTriggerLines} = useMemo(() => {
         const nextLineErrors = new Map<number, string>();
         const nextTruncatedZeroLines = new Map<number, number>();
@@ -1281,7 +1254,7 @@ function App() {
         title: string;
         ariaLabel: string;
         onClick: () => void;
-        content: string;
+        content: ReactNode;
     }) => {
         return (
             <div className="result-actions-layer">
@@ -1321,7 +1294,7 @@ function App() {
             title: 'Copy result',
             ariaLabel: 'Copy result',
             onClick: () => void copyResultToClipboard(resultText),
-            content: '⧉',
+            content: <Copy size={12} strokeWidth={2} />,
         });
     };
 
@@ -1339,7 +1312,7 @@ function App() {
             title: `Paste ${clipboardNumericText}`,
             ariaLabel: `Paste ${clipboardNumericText}`,
             onClick: () => insertAtSelection(clipboardNumericText),
-            content: `⎘ ${clipboardNumericText}`,
+            content: <><ClipboardPaste size={12} strokeWidth={2} /><span>{clipboardNumericText}</span></>,
         });
     };
 
@@ -1381,7 +1354,7 @@ function App() {
     const renderLockedOverlay = () => {
         return (
             <div className="editor-lock-screen" role="status" aria-live="polite">
-                <div className="editor-lock-screen-icon" aria-hidden="true">🔒</div>
+                <div className="editor-lock-screen-icon" aria-hidden="true"><Lock size={28} strokeWidth={1.8} /></div>
                 <div className="editor-lock-screen-title">Worksheet locked</div>
                 <div className="editor-lock-screen-body">This worksheet is hidden while locked. Use the button below to unlock it, or right-click the worksheet tab if you want to manage it from the tab menu. Ctrl/Cmd + L locks the current worksheet when it is open.</div>
                 <div className="editor-lock-screen-actions">
@@ -1465,23 +1438,14 @@ function App() {
         void restoreWindowAfterThemeStore();
     };
 
-    const helpDockClass = !showHelp
-        ? ''
-        : helpPanelPosition === 'left'
-            ? ' window--help-left'
-            : helpPanelPosition === 'bottom'
-                ? ' window--help-bottom'
-                : ' window--help-right';
     const windowStyle = {
         '--window-logo-image': `url(${isDarkTheme ? appLogoDark : appLogo})`,
         '--logo-layer-opacity': isContentEmpty ? '1' : (isDarkTheme ? '0.02' : '0.025'),
         '--ui-font-scale': uiFontScale,
-        '--help-panel-side-size': `${helpPanelSideSize}px`,
-        '--help-panel-bottom-size': `${helpPanelBottomSize}px`,
     } as CSSProperties;
 
     return (
-        <div id="app" className={`window${helpDockClass}`} style={windowStyle}>
+        <div id="app" className="window" style={windowStyle}>
             {passwordDialog}
             {worksheets.length > 0 && worksheetTabPosition === 'top' && (
                 <WorksheetTabs placement="top" />
@@ -1533,7 +1497,7 @@ function App() {
                                         <span className="gutter-truncated-icon">≈</span>
                                     )}
                                     {!isActiveWorksheetLocked && !lineErrors.has(i) && !truncatedZeroLines.has(i) && !truncatedLines.has(i) && staleLineDetails.has(i) && (
-                                        <span className="gutter-stale-icon">↻</span>
+                                        <span className="gutter-stale-icon"><RotateCw size={9} strokeWidth={2.6} /></span>
                                     )}
                                     {!isActiveWorksheetLocked && !lineErrors.has(i) && !truncatedZeroLines.has(i) && !truncatedLines.has(i) && !staleLineDetails.has(i) && aiTriggerLines.has(i) && (
                                         <span className="gutter-ai-icon">?</span>
@@ -1669,7 +1633,6 @@ function App() {
                         onClick={updateCaretPosFromEditor}
                         onKeyUp={updateCaretPosFromEditor}
                         onKeyDown={onKeyDown}
-                        onWheel={onEditorWheel}
                         onPaste={(e) => {
                             if (e.currentTarget.readOnly) {
                                 isPasteRef.current = false;
@@ -1799,22 +1762,6 @@ function App() {
 
             <AIDebugDrawer />
 
-            {showHelp && (
-                <HelpPanelContainer
-                    helpPanelPosition={helpPanelPosition}
-                    setHelpPanelPosition={setHelpPanelPosition}
-                    helpActivePage={helpActivePage}
-                    setHelpActivePage={setHelpActivePage}
-                    helpPanelSideSize={helpPanelSideSize}
-                    setHelpPanelSideSize={setHelpPanelSideSize}
-                    helpPanelBottomSize={helpPanelBottomSize}
-                    setHelpPanelBottomSize={setHelpPanelBottomSize}
-                    startHelpPanelResize={startHelpPanelResize}
-                    clampHelpPanelSideSize={clampHelpPanelSideSize}
-                    clampHelpPanelBottomSize={clampHelpPanelBottomSize}
-                    onClose={() => setShowHelp(false)}
-                />
-            )}
             {showClearWorksheetConfirm && (
                 <ClearWorksheetModal onConfirm={confirmClearWorksheet} onCancel={cancelClearWorksheet} />
             )}
