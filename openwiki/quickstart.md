@@ -4,7 +4,7 @@ title: "Run-Calc Quickstart & Workspace Overview"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-a018a3f58c4ca2e584ff3b09
     resource: repo://app.go
@@ -26,7 +26,7 @@ sources:
     resource: repo://tray_stub.go
   - id: openwiki-source-8628a6d979ea98e4ce1988cd
     resource: repo://tray_windows.go
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
 ---
 
 # Run-Calc Quickstart & Workspace Overview
@@ -49,12 +49,12 @@ From top to bottom, the main **Run-Calc** window (`1100 × 760` default, `240 ×
 
 - **Worksheet Tabs:** Switch, create (`+`), rename (double-click), close (`×`), lock, and save/export/load worksheets. Can be positioned at the **Top**, **Bottom**, or **Left** via Settings.
 - **Stale Banner (contextual):** Appears above the editor whenever background checks detect out-of-date or unevaluated lines, offering **Re-evaluate All** and an **Auto-eval: on/off** toggle.
-- **Left Gutter:** Shows 1-based line numbers, click-to-mark toggles, hover `+` buttons to insert lines above/below, and single highest-priority status icons (`!`, `~0`, `≈`, `↻`, `?`, `@`, `◆`).
-- **Notepad Editor:** Plain-text editor with syntax highlighting, autocomplete suggestions, hover **Copy result** (`⧉`) button on numeric results, and an inline numeric clipboard paste pill (`⎘ <number>`).
-- **Bottom Status Bar:** Displays status/error messages on the left and quick controls on the right: `clear`, `wrap: on/off`, `copy: raw/expr`, `auto-eval: on/off`, `prec: ...`, Menu (`☰`), Help (`?`), and Settings (`⚙`).
+- **Left Gutter:** Shows 1-based line numbers, click-to-mark toggles, hover `+` buttons to insert lines above/below, and single highest-priority status icons (`!`, `~0`, `≈`, stale `RotateCw`, `?`, `@`, `◆`).
+- **Notepad Editor:** Plain-text editor with syntax highlighting, autocomplete suggestions, hover **Copy result** (`Copy` icon) button on numeric results, and an inline numeric clipboard paste pill (`ClipboardPaste` icon + `<number>`).
+- **Bottom Status Bar:** Displays status/error messages on the left and quick controls on the right: `clear`, `wrap: on/off`, `copy: raw/expr`, `auto-eval: on/off`, `prec: ...`, Menu (`Menu` icon), Help (`HelpCircle` icon), and Settings (`Settings` icon).
 - **Slide-Over Drawers:**
-  - **Settings (`⚙`):** Resizable drawer (`360px`–`1520px`, default `420px`) for Editor, Privacy, Calculation, AI, Appearance (including the **Theme Store**), and Window preferences.
-  - **AI Debug Log (`☰ → AI Debug Log`):** Session inspector for AI prompts, tool calls, and responses.
+  - **Settings (`Settings` icon):** Resizable drawer (`360px`–`1520px`, default `420px`) for Editor, Privacy, Calculation, AI, Appearance (including the **Theme Store**), and Window preferences.
+  - **AI Debug Log (`Menu → AI Debug Log`):** Session inspector for AI prompts, tool calls, and responses.
 
 ## Window, Single-Instance & Platform Behavior
 
@@ -68,23 +68,16 @@ From top to bottom, the main **Run-Calc** window (`1100 × 760` default, `240 ×
 
 ## In-App Help Window & Documentation Site
 
-- Clicking **`?`** in the Status Bar or **Menu → Help** opens a separate **Run-Calc Help** window (`680 × 720` default, `420 × 360` minimum) automatically placed beside the main window (to the right if space permits, otherwise to the left).
+- Clicking **Help** in the Status Bar or **Menu → Help** opens a separate **Run-Calc Help** window (`680 × 720` default, `420 × 360` minimum) automatically placed beside the main window (to the right if space permits, otherwise to the left).
 - Pressing **Esc** or closing the Help window hides it so it reopens instantly.
-- The Help window presents five concise tabs (**Basics**, **Operations**, **Shortcuts**, **New**, **Worksheets**) with independent text zoom (70%–220%) and links to the **Full documentation site** (`https://run-calc.taalgem.nl/`) and **Download app** (`https://github.com/Zaitsev/run-calc/releases`).
+- The Help window presents five concise tabs (**Basics**, **Operations**, **Shortcuts**, **Worksheets**, **New**) with independent text zoom (70%–220%) and links to the **Full documentation site** (`https://run-calc.taalgem.nl/`) and **Download app** (`https://github.com/Zaitsev/run-calc/releases`).
 
 ## Wiki Map for Help-Page Writers
 
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
-<!-- openwiki: broken internal link [/openwiki/expressions-and-operators.md] link "/openwiki/expressions-and-operators.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Expressions, Operators & Syntax](/openwiki/expressions-and-operators.md)
-<!-- openwiki: broken internal link [/openwiki/functions-and-constants.md] link "/openwiki/functions-and-constants.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Built-in Functions & Constants Reference](/openwiki/functions-and-constants.md)
-<!-- openwiki: broken internal link [/openwiki/worksheets-and-security.md] link "/openwiki/worksheets-and-security.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Worksheets, Tabs, Persistence & Encrypted Files](/openwiki/worksheets-and-security.md)
-<!-- openwiki: broken internal link [/openwiki/ai-assistant.md] link "/openwiki/ai-assistant.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [AI Assistant & BYOK Configuration](/openwiki/ai-assistant.md)
-<!-- openwiki: broken internal link [/openwiki/themes-and-appearance.md] link "/openwiki/themes-and-appearance.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Themes, Theme Store & Display Settings](/openwiki/themes-and-appearance.md)
-<!-- openwiki: broken internal link [/openwiki/shortcuts-and-menus.md] link "/openwiki/shortcuts-and-menus.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Keyboard Shortcuts, Menus & Help Window](/openwiki/shortcuts-and-menus.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)
+- [Expressions, Operators & Syntax](expressions-and-operators.md)
+- [Built-in Functions & Constants Reference](functions-and-constants.md)
+- [Worksheets, Tabs, Persistence & Encrypted Files](worksheets-and-security.md)
+- [AI Assistant & BYOK Configuration](ai-assistant.md)
+- [Themes, Theme Store & Display Settings](themes-and-appearance.md)
+- [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md)

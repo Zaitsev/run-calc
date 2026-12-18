@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:936301a137da0d6b1d25a01af6af12103c9f923348692f97690611360407edfd",
+  "pageVersion": "sha256:2253797e3f437e7ba92494869fd01b6115c0557753c0ef58f80e9ba3673663c0",
   "claims": [
     {
       "id": "claim_c884279d53d64e8cae857b3b58f48b96",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
         },
         {
           "resource": "repo://frontend/src/useTheme.ts",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
@@ -54,7 +54,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
@@ -65,6 +65,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

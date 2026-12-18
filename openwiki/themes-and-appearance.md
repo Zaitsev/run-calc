@@ -4,7 +4,7 @@ title: "Themes, Theme Store & Display Settings"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-f87c622e328dab3bb109cd48
     resource: repo://frontend/src/components/SettingsPanel.tsx
@@ -16,14 +16,14 @@ sources:
     resource: repo://frontend/src/useTheme.ts
   - id: openwiki-source-06cccb5decc20615c61cb4c0
     resource: repo://theme.go
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
 ---
 
 # Themes, Theme Store & Display Settings
 
 > **Audience:** Help-page writers (humans and AI agents) grounding user documentation on actual Run-Calc behavior.
 
-Run-Calc supports built-in light, dark, high-contrast, and system themes, plus custom color themes imported directly from the **Open VSX Registry** with live preview.
+Run-Calc supports built-in light, dark, high-contrast, and system themes, plus custom color themes imported directly from the **Open VSX Registry** with live preview. Theme changes synchronize automatically across the main window and the detached Help Window via `localStorage` and `theme:changed` Wails events.
 
 ## Built-in Themes
 
@@ -80,8 +80,7 @@ The **Settings** slide-over drawer opens from the **`⚙`** button in the Status
 - **Scientific notation:** Displays values with `|value| >= 1e7` or `|value| < 1e-7` in scientific notation (`1e+7` / `1e-7`).
 
 ### AI
-<!-- openwiki: broken internal link [/openwiki/ai-assistant.md] link "/openwiki/ai-assistant.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- Provider preset, API URL, Model, **Test and Save** / **Revert changes**, Personal API key, Max wait time, and Linux fallback storage. Shows an **`Unsaved`** badge on the section header when edits have not yet been tested and saved (see [AI Assistant & BYOK Configuration](/openwiki/ai-assistant.md)).
+- Provider preset, API URL, Model, **Test and Save** / **Revert changes**, Personal API key, Max wait time, and Linux fallback storage. Shows an **`Unsaved`** badge on the section header when edits have not yet been tested and saved (see [AI Assistant & BYOK Configuration](ai-assistant.md)).
 
 ### Appearance
 - **Browse themes** button, built-in themes list, and downloaded themes list with delete buttons.
@@ -92,9 +91,6 @@ The **Settings** slide-over drawer opens from the **`⚙`** button in the Status
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/quickstart.md] link "/openwiki/quickstart.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Run-Calc Quickstart & Workspace Overview](/openwiki/quickstart.md)
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
-<!-- openwiki: broken internal link [/openwiki/ai-assistant.md] link "/openwiki/ai-assistant.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [AI Assistant & BYOK Configuration](/openwiki/ai-assistant.md)
+- [Run-Calc Quickstart & Workspace Overview](quickstart.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)
+- [AI Assistant & BYOK Configuration](ai-assistant.md)

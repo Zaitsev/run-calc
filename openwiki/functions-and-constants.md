@@ -4,13 +4,13 @@ title: "Built-in Functions & Constants Reference"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-f3410a93e82429728dae8e21
     resource: repo://expr_eval.go
   - id: openwiki-source-5ad4a8a356b78d8c7952ab47
     resource: repo://site/src/content/functionReference.ts
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
 ---
 
 # Built-in Functions & Constants Reference
@@ -133,7 +133,5 @@ These functions work on lists/arrays (such as `[1, 2, 3]` or `1..10`) and can be
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/expressions-and-operators.md] link "/openwiki/expressions-and-operators.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Expressions, Operators & Syntax](/openwiki/expressions-and-operators.md)
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
+- [Expressions, Operators & Syntax](expressions-and-operators.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)

@@ -4,7 +4,7 @@ title: "Worksheets, Tabs, Persistence & Encrypted Files"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-a018a3f58c4ca2e584ff3b09
     resource: repo://app.go
@@ -30,7 +30,7 @@ sources:
     resource: repo://secure_worksheet_linux.go
   - id: openwiki-source-056420606778c7501f87d2bc
     resource: repo://secure_worksheet_windows.go
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
 ---
 
 # Worksheets, Tabs, Persistence & Encrypted Files
@@ -61,12 +61,12 @@ Users can password-protect sensitive worksheets so their contents are hidden whe
   - On first lock, Run-Calc prompts for **Password** and **Confirm password**.
   - On subsequent locks (while protection is still configured), the worksheet locks immediately without re-entering the password.
 - **Tab indicators:**
-  - **`🔒`** — Worksheet is currently locked; its editor content is hidden behind a **Worksheet locked** screen with an **Unlock** button.
-  - **`🔓`** — Worksheet is currently unlocked but still has password protection configured (so it can be re-locked immediately or by auto-lock rules).
+  - **`Lock` icon** — Worksheet is currently locked; its editor content is hidden behind a **Worksheet locked** screen with an **Unlock** button.
+  - **`LockOpen` icon** — Worksheet is currently unlocked but still has password protection configured (so it can be re-locked immediately or by auto-lock rules).
 - **Unlocking:** Click **Unlock** on the lock screen or right-click the tab → **Unlock worksheet**, then enter the password.
 - **Removing protection:** Unlock the worksheet first, then right-click the tab → **Remove worksheet lock** (this option is disabled while locked).
 - **Password storage:** Passwords are hashed locally with **PBKDF2-SHA256** (310,000 iterations with a random 16-byte salt); plain passwords are never stored.
-- **Automatic re-locking (Settings → Privacy):** Protected unlocked (`🔓`) worksheets can re-lock automatically on:
+- **Automatic re-locking (Settings → Privacy):** Protected unlocked worksheets can re-lock automatically on:
   - **Inactivity auto-lock:** Slider from **Off** to **30 minutes** (default: **5 minutes**).
   - **Lock on minimize or hide:** Default **on**.
   - **Lock on system sleep/resume:** Default **on** (triggers after detecting a sleep gap longer than 2 minutes).
@@ -100,7 +100,5 @@ File operations are accessed from the **right-click context menu on any workshee
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/quickstart.md] link "/openwiki/quickstart.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Run-Calc Quickstart & Workspace Overview](/openwiki/quickstart.md)
-<!-- openwiki: broken internal link [/openwiki/shortcuts-and-menus.md] link "/openwiki/shortcuts-and-menus.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Keyboard Shortcuts, Menus & Help Window](/openwiki/shortcuts-and-menus.md)
+- [Run-Calc Quickstart & Workspace Overview](quickstart.md)
+- [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md)

@@ -4,7 +4,7 @@ title: "Editor, Inline Evaluation & Line Behaviors"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
@@ -43,8 +43,7 @@ When the user presses **Enter** on a line:
 - **Variable declaration line (`name = expression` or `@name = expression`):** Evaluates the right-hand side and writes `<label> = <expression> = <result>`.
 - **Editing an already-evaluated line:** When the user edits a line that already has ` = <result>`, the old result suffix is stripped before re-evaluating on **Enter**.
 - **Evaluation error:** Replaces the line with `<expression> = error`, keeps the cursor on that line, and shows a beginner-friendly error hint in the status bar (for example, division by zero, unrecognized name, invalid range for `ASIN`/`LOG`, or syntax error).
-<!-- openwiki: broken internal link [/openwiki/ai-assistant.md] link "/openwiki/ai-assistant.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- **AI prompt line (`?`):** Instead of math evaluation, triggers the AI assistant (see [AI Assistant & BYOK Configuration](/openwiki/ai-assistant.md)).
+- **AI prompt line (`?`):** Instead of math evaluation, triggers the AI assistant (see [AI Assistant & BYOK Configuration](ai-assistant.md)).
 
 ## Operator Chaining (Carry-Over From Previous Line)
 
@@ -80,7 +79,7 @@ Each line in the left gutter displays its 1-based line number plus a single high
 | 1 | `!` | Evaluation error | Error message |
 | 2 | `~0` | Non-zero result rounded to `0` at current display precision | Shows actual vs. displayed value and precision |
 | 3 | `≈` | Result truncated/rounded at current display precision | Shows actual vs. displayed value and precision |
-| 4 | `↻` | Out-of-date / stale result | `Out-of-date result: needs refresh due to ...` |
+| 4 | Stale (`RotateCw` icon) | Out-of-date / stale result | `Out-of-date result: needs refresh due to ...` |
 | 5 | `?` | AI prompt line | `AI prompt line` |
 | 6 | `@` | Variable declaration | `Variable declaration` |
 | 7 | `◆` | User-marked line (when not a variable declaration) | `Remove mark` / `Mark line` |
@@ -95,8 +94,8 @@ As the user types an identifier, Run-Calc shows up to **5** prefix-matched sugge
 
 ## Quick Copy & Numeric Clipboard Paste
 
-- **Hover Copy button (`⧉`):** Hovering any evaluated line with a finite numeric result shows an inline **Copy result** button next to the result. Clicking it copies only the numeric result to the clipboard and sets status to `Result copied to clipboard`.
-- **Inline Paste pill (`⎘ <number>`):** When the clipboard contains a numeric value (and clipboard preview is enabled in Settings), an inline paste button appears on the active line so users can insert the copied number at the cursor with one click.
+- **Hover Copy button (`Copy` icon):** Hovering any evaluated line with a finite numeric result shows an inline **Copy result** button next to the result. Clicking it copies only the numeric result to the clipboard and sets status to `Result copied to clipboard`.
+- **Inline Paste pill (`ClipboardPaste` icon + `<number>`):** When the clipboard contains a numeric value (and clipboard preview is enabled in Settings), an inline paste button appears on the active line so users can insert the copied number at the cursor with one click.
 
 ## Display Precision & Number Formatting
 
@@ -113,9 +112,6 @@ Display formatting is controlled from the **Precision Popover** (accessible from
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/expressions-and-operators.md] link "/openwiki/expressions-and-operators.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Expressions, Operators & Syntax](/openwiki/expressions-and-operators.md)
-<!-- openwiki: broken internal link [/openwiki/functions-and-constants.md] link "/openwiki/functions-and-constants.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Built-in Functions & Constants Reference](/openwiki/functions-and-constants.md)
-<!-- openwiki: broken internal link [/openwiki/shortcuts-and-menus.md] link "/openwiki/shortcuts-and-menus.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Keyboard Shortcuts, Menus & Help Window](/openwiki/shortcuts-and-menus.md)
+- [Expressions, Operators & Syntax](expressions-and-operators.md)
+- [Built-in Functions & Constants Reference](functions-and-constants.md)
+- [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md)

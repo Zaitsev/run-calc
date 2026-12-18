@@ -4,7 +4,7 @@ title: "AI Assistant & BYOK Configuration"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-81269f35a2f12bcd9d9e44af
     resource: repo://ai_stub.go
@@ -120,9 +120,6 @@ Run-Calc provides an **AI Debug Log** slide-over drawer for inspecting AI reques
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
-<!-- openwiki: broken internal link [/openwiki/shortcuts-and-menus.md] link "/openwiki/shortcuts-and-menus.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Keyboard Shortcuts, Menus & Help Window](/openwiki/shortcuts-and-menus.md)
-<!-- openwiki: broken internal link [/openwiki/themes-and-appearance.md] link "/openwiki/themes-and-appearance.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Themes, Theme Store & Display Settings](/openwiki/themes-and-appearance.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)
+- [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md)
+- [Themes, Theme Store & Display Settings](themes-and-appearance.md)

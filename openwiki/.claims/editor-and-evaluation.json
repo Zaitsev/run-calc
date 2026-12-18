@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:29f73251b2b4cecd619456d4d634a2718bae36ab91bbcb5106145e833df2537b",
+  "pageVersion": "sha256:6cdc9e350b1a21c89d75210b690e782567088a88c8cd1e88913b92de6e4bf462",
   "claims": [
     {
       "id": "claim_485fad906e4c46adbb69166a77349504",
@@ -54,11 +54,11 @@
     },
     {
       "id": "claim_130fb2a8a84349ffbbafa3423b6d6572",
-      "statement": "The left gutter renders 1-based line numbers, click-to-mark toggling, hover '+' buttons to insert lines above/below, and a single prioritized status icon: '!' (error), '~0' (rounded to zero), '≈' (truncated), '↻' (stale), '?' (AI prompt), '@' (variable declaration), or '◆' (marked line).",
+      "statement": "The left gutter renders 1-based line numbers, click-to-mark toggling, hover '+' buttons to insert lines above/below, and a single prioritized status icon: '!' (error), '~0' (rounded to zero), '≈' (truncated), a RotateCw icon (stale), '?' (AI prompt), '@' (variable declaration), or '◆' (marked line).",
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         }
       ]
     },
@@ -78,11 +78,11 @@
     },
     {
       "id": "claim_93ab79be012a454eaff334cb477430fd",
-      "statement": "Hovering an evaluated numeric line reveals an inline Copy result ('⧉') button, and when the clipboard holds a numeric value with clipboard preview enabled, an inline paste pill ('⎘ <number>') appears on the active line.",
+      "statement": "Hovering an evaluated numeric line reveals an inline Copy result button (Copy icon), and when the clipboard holds a numeric value with clipboard preview enabled, an inline paste pill (ClipboardPaste icon + <number>) appears on the active line.",
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
@@ -111,6 +111,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:066b4b9b9222df5e1c0605601d384be0cf62e57dcb1904dff2028fe0b5b4e238",
+  "pageVersion": "sha256:90e83a92b48e01feb5eb7d0d20b599e3c7e9706219df740733999ccdd5853db2",
   "claims": [
     {
       "id": "claim_17aabe9825a84b5fb77647ec7c543dd8",
@@ -12,17 +12,17 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:5774b960400460ab21dbf4bfcb5d8126569770e1df0de87a4207c4402e144558"
+          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
         }
       ]
     },
     {
       "id": "claim_230bdbf9c8634ccda9eadfff5faa917b",
-      "statement": "Worksheet locking hides content behind a lock screen ('🔒' tab icon), marks unlocked protected tabs with '🔓', hashes passwords locally with PBKDF2-SHA256 (310,000 iterations, 16-byte random salt), and requires unlocking before removing protection.",
+      "statement": "Worksheet locking hides content behind a lock screen (Lock tab icon), marks unlocked protected tabs with a LockOpen icon, hashes passwords locally with PBKDF2-SHA256 (310,000 iterations, 16-byte random salt), and requires unlocking before removing protection.",
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         },
         {
           "resource": "repo://frontend/src/components/PasswordDialog.tsx",
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:5774b960400460ab21dbf4bfcb5d8126569770e1df0de87a4207c4402e144558"
+          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
         },
         {
           "resource": "repo://frontend/src/utils/worksheetLock.ts",
@@ -48,7 +48,7 @@
         },
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:025882c13926c5b07952fe1bfa1e4e3871bcf4c9d774c71efdf46f2c6c7fb2f4"
+          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
@@ -66,7 +66,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:5774b960400460ab21dbf4bfcb5d8126569770e1df0de87a4207c4402e144558"
+          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
         },
         {
           "resource": "repo://secure_worksheet_darwin.go",
@@ -92,7 +92,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:5774b960400460ab21dbf4bfcb5d8126569770e1df0de87a4207c4402e144558"
+          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
         }
       ]
     },
@@ -109,6 +109,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

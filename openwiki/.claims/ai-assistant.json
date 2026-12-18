@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5838e4d3f88568b0d052e5b4715381d0d08636c5cb9ac0952e9e5ec87c52a196",
+  "pageVersion": "sha256:96d38405313282bfa68b30b7c39c97a9169a0fd58cb526ebfc52c6089d60af0b",
   "claims": [
     {
       "id": "claim_cf42c9526aa34a8b94cd84610d9b320d",
@@ -100,13 +100,13 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/AIDebugDrawer.tsx",
-          "version": "repo-file-v1:sha256:16372a45304172f19a97801c2c825c44204325bc4c6b1cc5debb1208c500347e"
+          "version": "repo-file-v1:sha256:8759d114336585b73ad8275c1ab870a4994341951eb324ffcaffd622f01ff506"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

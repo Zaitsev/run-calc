@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:12039e7d9761cb2bcab727e03b42f96f43b77b2f93d541bd6512f7ee398b285f",
+  "pageVersion": "sha256:c29786fdd1e52230e1584053ef034e5f04cfefce6e5c3de27a143e8441b229ba",
   "claims": [
     {
       "id": "claim_441c9fc956bd4f3da3b8cea9776f0368",
@@ -40,11 +40,11 @@
     },
     {
       "id": "claim_a87e08e488ab48b28d0d60b9ef48d430",
-      "statement": "The detached 'Run-Calc Help' window (default 680x720, min 420x360) opens beside the main window, hides on close or Escape for instant reopen, and renders five tabs (Basics, Operations, Shortcuts, New, Worksheets) with links to the full documentation site and GitHub releases.",
+      "statement": "The detached 'Run-Calc Help' window (default 680x720, min 420x360) opens beside the main window, hides on close or Escape for instant reopen, and renders five tabs (Basics, Operations, Shortcuts, Worksheets, New) with links to the full documentation site and GitHub releases.",
       "evidence": [
         {
           "resource": "repo://frontend/src/HelpPanel.tsx",
-          "version": "repo-file-v1:sha256:8742603bc2fa89fac891e9f432817c8fa5fdaf7ed2446dd51cd20a415f305490"
+          "version": "repo-file-v1:sha256:1331900f82b1c9e245d4ab276509a0703e90077e489eec5b92539255c68bee0e"
         },
         {
           "resource": "repo://frontend/src/HelpWindowApp.tsx",
@@ -58,11 +58,11 @@
     },
     {
       "id": "claim_6ea64102433f4529b992b1c7e613e21a",
-      "statement": "The main workspace comprises Worksheet Tabs, a contextual Stale Banner, a Left Gutter with status icons, a plain-text syntax-highlighted Editor, a bottom Status Bar with quick-action chips/buttons, and slide-over drawers for Settings and the AI Debug Log.",
+      "statement": "The main workspace comprises Worksheet Tabs, a contextual Stale Banner, a Left Gutter with status icons, a plain-text syntax-highlighted Editor, a bottom Status Bar with quick-action chips and Lucide icon buttons, and slide-over drawers for Settings and the AI Debug Log.",
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         },
         {
           "resource": "repo://frontend/src/components/BurgerMenu.tsx",
@@ -70,13 +70,13 @@
         },
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:d736df3b20bbfe5cf75624a939eb0e147d9f0673d69ca019f5f46ade0f4b4e37"
+          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

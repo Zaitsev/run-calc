@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab6836ef892bfbcfae3122800abf8b37e674b9f2a7fc16c6e2fa9d49d547a188",
+  "pageVersion": "sha256:860636131208d4b670235e03fdfd9316d78ad73bfc90cfec202937107dcd0be3",
   "claims": [
     {
       "id": "claim_34ea2ed09bd24c73a03df51480e5d9db",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         },
         {
           "resource": "repo://frontend/src/editorShortcuts.ts",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:1bafc58f75b72d64e3a7cd254517d27488c45abdf512437350608e5f4d04b93e"
+          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
@@ -36,11 +36,11 @@
     },
     {
       "id": "claim_37953181c4a3427e81519aaf5348b585",
-      "statement": "The Status Bar displays live status text, an 'AI waiting...' spinner chip during AI queries, quick-toggle chips ('clear', 'wrap: on/off', 'copy: raw/expr', 'auto-eval: on/off', 'prec: ...'), and icon buttons for Menu ('☰'), Help ('?'), and Settings ('⚙').",
+      "statement": "The Status Bar displays live status text, an 'AI waiting...' spinner chip during AI queries, quick-toggle chips ('clear', 'wrap: on/off', 'copy: raw/expr', 'auto-eval: on/off', 'prec: ...'), and Lucide icon buttons for Menu, Help, and Settings.",
       "evidence": [
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:d736df3b20bbfe5cf75624a939eb0e147d9f0673d69ca019f5f46ade0f4b4e37"
+          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
         }
       ]
     },
@@ -54,17 +54,17 @@
         },
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:d736df3b20bbfe5cf75624a939eb0e147d9f0673d69ca019f5f46ade0f4b4e37"
+          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
         }
       ]
     },
     {
       "id": "claim_c120d3333d4d440294e1782f831e4b30",
-      "statement": "The detached Help Window displays five tabs (Basics, Operations, Shortcuts, New, Worksheets), links to the full documentation site and GitHub releases, closes on Escape, and maintains its own persisted text zoom (70% to 220%) via toolbar stepper, keyboard shortcuts, wheel, or pinch gestures.",
+      "statement": "The detached Help Window displays five tabs (Basics, Operations, Shortcuts, Worksheets, New), links to the full documentation site and GitHub releases, closes on Escape, and maintains its own persisted text zoom (70% to 220%) via toolbar stepper, keyboard shortcuts, wheel, or pinch gestures.",
       "evidence": [
         {
           "resource": "repo://frontend/src/HelpPanel.tsx",
-          "version": "repo-file-v1:sha256:8742603bc2fa89fac891e9f432817c8fa5fdaf7ed2446dd51cd20a415f305490"
+          "version": "repo-file-v1:sha256:1331900f82b1c9e245d4ab276509a0703e90077e489eec5b92539255c68bee0e"
         },
         {
           "resource": "repo://frontend/src/HelpWindowApp.tsx",
@@ -79,6 +79,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T17:21:01.201Z"
+    "at": "2026-12-15T22:45:42.953Z"
   }
 }

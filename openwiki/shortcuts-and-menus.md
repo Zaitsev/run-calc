@@ -4,7 +4,7 @@ title: "Keyboard Shortcuts, Menus & Help Window"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-15T22:45:42.953Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
@@ -22,7 +22,7 @@ sources:
     resource: repo://frontend/src/HelpWindowApp.tsx
   - id: openwiki-source-870e66330c29fc0006e12026
     resource: repo://frontend/src/utils/helpZoom.ts
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
 ---
 
 # Keyboard Shortcuts, Menus & Help Window
@@ -61,7 +61,7 @@ Run-Calc accepts either **Ctrl** (Windows/Linux) or **Cmd** (macOS) as the prima
 | **Ctrl/Cmd + `-`** (or `_` / Numpad `-`) | Decrease font size | Steps by -10% down to 70% (`FONT_SCALE_MIN = 0.7`). |
 | **Ctrl/Cmd + `0`** (or Numpad `0`) | Reset font size | Resets scale to 100% (`1.0`). |
 | **Ctrl/Cmd + Mouse Wheel** | Zoom in/out | Wheel up increases, wheel down decreases. |
-| **Trackpad / Touch Pinch** (Help Window) | Smooth zoom | Smoothly adjusts Help Window text size between 70% and 220%. |
+| **Trackpad / Touch Pinch** (Editor & Help Window) | Smooth zoom | Smoothly adjusts text scale between 70% and 220%. |
 
 ## Status Bar Controls
 
@@ -74,11 +74,11 @@ The bottom Status Bar shows the latest status message (or error message) on the 
 - **`copy: raw / expr`:** Toggles copy mode between **as-is (`raw`)** and **expressions only (`expr`)**, which strips computed `= result` suffixes when copying from the editor.
 - **`auto-eval: on / off`:** Toggles automatic full-worksheet re-evaluation after pressing **Enter**.
 - **`prec: auto / full / <N>`:** Opens the **Display precision** popover (stepper `Full` / `Auto` / `0`–`15`, presets **Full**, **Financial (2)**, **Intermediate (4)**, **Auto (10)**, and **Scientific mode** toggle).
-- **`☰` (Menu):** Opens the Burger Menu popover.
-- **`?` (Help):** Opens the detached Help Window.
-- **`⚙` (Settings):** Toggles the slide-over Settings Panel.
+- **Menu (`Menu` icon):** Opens the Burger Menu popover.
+- **Help (`HelpCircle` icon):** Opens the detached Help Window.
+- **Settings (`Settings` icon):** Toggles the slide-over Settings Panel.
 
-## Burger Menu (`☰`)
+## Burger Menu
 
 The Burger Menu lists the following actions from top to bottom:
 
@@ -98,18 +98,15 @@ The Burger Menu lists the following actions from top to bottom:
 
 ## In-App Help Window
 
-Clicking **`?`** or **Menu → Help** opens a separate **Help** window so users can read documentation side-by-side with the calculator:
+Clicking **Help** or **Menu → Help** opens a separate **Help** window so users can read documentation side-by-side with the calculator:
 
-- **Tabs:** **Basics**, **Operations**, **Shortcuts**, **New**, and **Worksheets** (rendered from the shared help content source).
+- **Tabs:** **Basics**, **Operations**, **Shortcuts**, **Worksheets**, and **New** (rendered from the shared help content source).
 - **External links in header:** **Full documentation site** (`https://run-calc.taalgem.nl/`) and **Download app** (`https://github.com/Zaitsev/run-calc/releases`).
 - **Independent text zoom:** Toolbar shows a `−` / `<percent>%` / `+` stepper (70%–220%) and a **Reset** button when not at 100%. Also supports `Ctrl/Cmd + +/-/0`, `Ctrl/Cmd + Wheel`, and pinch zoom. Help text scale is saved separately from the main editor font scale.
 - **Closing:** Pressing **Esc** closes the Help Window.
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/quickstart.md] link "/openwiki/quickstart.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Run-Calc Quickstart & Workspace Overview](/openwiki/quickstart.md)
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
-<!-- openwiki: broken internal link [/openwiki/worksheets-and-security.md] link "/openwiki/worksheets-and-security.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Worksheets, Tabs, Persistence & Encrypted Files](/openwiki/worksheets-and-security.md)
+- [Run-Calc Quickstart & Workspace Overview](quickstart.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)
+- [Worksheets, Tabs, Persistence & Encrypted Files](worksheets-and-security.md)
