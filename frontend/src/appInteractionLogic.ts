@@ -37,6 +37,21 @@ export function getPreservedCaretOffset(caretOffsetInLine: number, replacementLe
     return Math.max(0, Math.min(caretOffsetInLine, replacementLength));
 }
 
+export function isLineEmptyAfterRemovingSelection(
+    content: string,
+    lineStart: number,
+    lineEnd: number,
+    selectionStart: number,
+    selectionEnd: number,
+): boolean {
+    if (selectionStart < lineStart || selectionEnd > lineEnd) {
+        return false;
+    }
+
+    const remainingLineText = content.slice(lineStart, selectionStart) + content.slice(selectionEnd, lineEnd);
+    return remainingLineText.trim().length === 0;
+}
+
 export function parseNumericText(text: string): string | null {
     const trimmed = text.trim();
     return NUMERIC_TEXT_REGEX.test(trimmed) ? trimmed : null;

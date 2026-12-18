@@ -78,10 +78,21 @@ export function GettingStartedPage() {
                 <p>
                     Zoom editor text on the fly with <strong>pinch-to-zoom</strong>,{' '}
                     <kbd>Ctrl/Cmd + mouse wheel</kbd>, or <kbd>Ctrl/Cmd + =</kbd> / <kbd>-</kbd> (
-                    <kbd>Ctrl/Cmd + 0</kbd> resets). The Help window has its own zoom controls, and you can adjust{' '}
-                    <strong>Menus &amp; Help panel text size</strong> and <strong>Worksheet text size</strong> in{' '}
-                    <strong>Settings</strong>. Toggle word wrap with <kbd>Alt + Z</kbd>, or switch between Light,
+                    <kbd>Ctrl/Cmd + 0</kbd> resets), or use <strong>Menu → Increase font size</strong> /{' '}
+                    <strong>Decrease font size</strong> / <strong>Reset font size</strong>. The Help window has its own
+                    zoom controls, and you can adjust <strong>Menus &amp; Help panel text size</strong> and{' '}
+                    <strong>Worksheet text size</strong> in <strong>Settings</strong>. Toggle word wrap with{' '}
+                    <kbd>Alt + Z</kbd> or the <code>wrap: on/off</code> chip in the status bar, or switch between Light,
                     Dark, High Contrast, System, and Open VSX community themes.
+                </p>
+                <p>
+                    You can resize the <strong>Settings</strong> drawer by dragging its left edge, double-clicking the
+                    divider to reset its width, or using <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> / <kbd>Home</kbd> /{' '}
+                    <kbd>End</kbd> when the divider is focused. Use <strong>Menu</strong> in the status bar to{' '}
+                    <strong>Reload app</strong>, <strong>Reset window layout</strong>, <strong>Open Full Help Site</strong>,
+                    or check your installed version in <strong>About</strong>. In <strong>Settings → Window</strong>,
+                    choose whether <strong>Close button behavior</strong> hides Run-Calc to the tray/menu bar (default)
+                    or quits, or reset your window layout.
                 </p>
                 <p>
                     The left gutter gives instant feedback at a glance: red <code>!</code> markers highlight errors,{' '}

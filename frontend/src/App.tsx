@@ -12,6 +12,7 @@ import {
     getCopyableNumericResultText,
     getLastEvaluatedLineInfo,
     isAITriggerSourceLine,
+    isLineEmptyAfterRemovingSelection,
     parseNumericText,
     reformatComputedLineResult,
     shouldAutoReevaluateStaleLines,
@@ -1103,13 +1104,8 @@ function App() {
             return;
         }
 
-        if (editor.selectionStart !== editor.selectionEnd) {
-            return;
-        }
-
         const {lineStart, lineEnd} = getLineBounds(content, editor.selectionStart);
-        const lineText = content.slice(lineStart, lineEnd);
-        if (lineText.trim().length !== 0) {
+        if (!isLineEmptyAfterRemovingSelection(content, lineStart, lineEnd, editor.selectionStart, editor.selectionEnd)) {
             return;
         }
 

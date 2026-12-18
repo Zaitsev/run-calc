@@ -4,6 +4,7 @@ import {
     buildStaleLineDetails,
     getCopyableNumericResultText,
     getLastEvaluatedLineInfo,
+    isLineEmptyAfterRemovingSelection,
     getPreservedCaretOffset,
     getFriendlyEvalErrorMessage,
     parseNumericText,
@@ -227,5 +228,17 @@ describe('app interaction helpers', () => {
 
     it('reports the @-prefixed label for list/array declarations', () => {
         expect(getLastEvaluatedLineInfo('@arr = [1,2,3] = 3\n', 19)?.declaredLabel).toBe('@arr');
+    });
+
+    it('detects when a line is empty after removing the active selection', () => {
+        const line = '2+2 = 4';
+        expect(isLineEmptyAfterRemovingSelection('', 0, 0, 0, 0)).toBe(true);
+        expect(isLineEmptyAfterRemovingSelection('   ', 0, 3, 1, 1)).toBe(true);
+        expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 2, 2)).toBe(false);
+        expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 0, line.length)).toBe(true);
+        expect(isLineEmptyAfterRemovingSelection(`  ${line}  `, 0, line.length + 4, 2, line.length + 2)).toBe(true);
+        expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 0, 3)).toBe(false);
+        expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 6, 7)).toBe(false);
+        expect(isLineEmptyAfterRemovingSelection(`${line}\n3+3 = 6`, 0, line.length, 0, line.length + 1)).toBe(false);
     });
 });

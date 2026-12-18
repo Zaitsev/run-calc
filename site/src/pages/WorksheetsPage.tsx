@@ -9,6 +9,13 @@ export function WorksheetsPage() {
             <section className="panel">
                 <h2 className="icon-heading"><BookOpen size={20} />Working with Tabs</h2>
                 <HelpList items={helpContent.worksheets} />
+                <p>
+                    <strong>Clearing vs. creating a tab:</strong> Clicking <strong>clear</strong> in the status bar (or{' '}
+                    <strong>Menu → New worksheet</strong>) empties the current worksheet after confirmation, whereas{' '}
+                    <strong>+</strong> or <kbd>Ctrl/Cmd + N</kbd> opens a separate new tab. In the confirmation dialog,
+                    click <strong>Clear</strong> to remove all expressions, results, variables, and marked lines, or press{' '}
+                    <kbd>Escape</kbd> (or click <strong>Cancel</strong>) to keep your worksheet as is.
+                </p>
             </section>
 
             <section id="locking-and-security" className="panel">

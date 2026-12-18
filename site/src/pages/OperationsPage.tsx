@@ -95,11 +95,11 @@ export function OperationsPage() {
                 <ul>
                     <li><strong>Decimal places:</strong> Choose <strong>Auto</strong> (up to 10 decimals), <strong>Full</strong> (no rounding), quick presets like <strong>Financial (2)</strong> and <strong>Intermediate (4)</strong>, or any exact count from <code>0</code> to <code>15</code>.</li>
                     <li><strong>Decimal delimiter:</strong> Use dot (<code>1.23</code>), comma (<code>1,23</code>), or match your operating system setting.</li>
-                    <li><strong>Scientific notation:</strong> Toggle compact notation (such as <code>1e+7</code> or <code>1e-7</code>) for very large or very small numbers.</li>
+                    <li><strong>Scientific notation:</strong> Toggle compact notation (such as <code>1e+7</code> or <code>1e-7</code>) for very large or very small numbers (<strong>Scientific mode</strong> in the status bar <code>prec:</code> popover or <strong>Scientific notation</strong> in <strong>Settings → Calculation</strong>).</li>
                     <li><strong>Auto-calculate:</strong> Pasting expressions always recalculates them. When <strong>Auto-calculate</strong> (shown as <strong>auto-eval</strong> in the status bar) is turned on, dependent lines refresh automatically after you press <kbd>Enter</kbd>.</li>
                     <li><strong>Use variables for new lines:</strong> Found in <strong>Settings → Editor</strong>; when continuing from a variable assignment with <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>, inserts the variable name.</li>
-                    <li><strong>Copy expressions only &amp; Clipboard preview:</strong> Strip calculated results when copying lines, or show a paste button on empty lines when your clipboard holds a number (press <kbd>Tab</kbd> or click it to insert).</li>
-                    <li><strong>Window behavior:</strong> In <strong>Settings → Window</strong>, reset your window layout or choose whether the close button hides Run-Calc to the tray/menu bar or quits.</li>
+                    <li><strong>Copy expressions only &amp; Clipboard preview:</strong> Click <code>copy: raw</code> / <code>copy: expr</code> in the status bar (or toggle <strong>Copy expressions only</strong> in <strong>Settings → Editor</strong>) to strip calculated results when copying lines, or show a paste button on empty lines when your clipboard holds a number (press <kbd>Tab</kbd> or click it to insert).</li>
+                    <li><strong>Window behavior:</strong> Use <strong>Menu → Reset window layout</strong> (or <strong>Settings → Window → Window layout → Reset</strong>) to restore default size and position, or choose whether the close button hides Run-Calc to the tray/menu bar or quits.</li>
                 </ul>
             </section>
 
@@ -111,6 +111,7 @@ export function OperationsPage() {
                 <ul>
                     <li><strong>Red line &amp; <code>!</code> icon:</strong> The expression has a syntax or math error — check the status bar for a plain-language tip.</li>
                     <li><strong>Refresh icon (<RotateCw size={14} className="inline-ui-icon" aria-hidden="true" />) &amp; Stale Banner:</strong> A variable used on this line changed above; press <kbd>Enter</kbd>, click <strong>Re-evaluate All</strong> in the banner above the editor, or turn on Auto-calculate.</li>
+                    <li><strong>Inline autocomplete suggestions:</strong> As you type variables, functions, or constants, a suggestion list appears below the cursor — press <kbd>Tab</kbd> to accept the top match (or <kbd>Enter</kbd> to evaluate and dismiss it).</li>
                     <li><strong><code>@</code> and <code>?</code> icons:</strong> Mark variable assignments (<code>@</code>) and AI prompt lines (<code>?</code>) in the gutter.</li>
                     <li><strong>Marked lines (<code>◆</code>):</strong> Press <kbd>Ctrl/Cmd + M</kbd> or click the left gutter on any row to highlight important lines.</li>
                     <li><strong>Hover <code>+</code> buttons:</strong> Move your mouse over any gutter row to insert a blank line above or below it.</li>

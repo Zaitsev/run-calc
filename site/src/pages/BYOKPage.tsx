@@ -109,7 +109,7 @@ export function BYOKPage() {
                     <li><strong>"Unauthorized"</strong> — key is wrong or expired. Create a new key and save it again.</li>
                     <li><strong>"Timeout"</strong> — network or provider delay. Try again, or raise <strong>Max wait time (seconds)</strong> in AI Settings.</li>
                     <li><strong>Changed provider?</strong> — save a key for the new preset and run <strong>Test and Save</strong> again.</li>
-                    <li><strong>Inspect requests:</strong> Open <strong><Menu size={14} className="inline-ui-icon" aria-hidden="true" /> Menu → AI Debug Log</strong> to view sent prompts, endpoints, latency, and any error details.</li>
+                    <li><strong>Inspect requests:</strong> Open <strong><Menu size={14} className="inline-ui-icon" aria-hidden="true" /> Menu → AI Debug Log</strong> to view sent prompts, endpoints, latency, and any error details. Click <strong>Clear</strong> inside the drawer to reset the log.</li>
                 </ul>
             </section>
 
