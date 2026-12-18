@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:90e83a92b48e01feb5eb7d0d20b599e3c7e9706219df740733999ccdd5853db2",
+  "pageVersion": "sha256:847738e7a716a2b76651ed53bf1d982c78982908df915dcc86285d98ee5612b2",
   "claims": [
     {
       "id": "claim_17aabe9825a84b5fb77647ec7c543dd8",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
         }
       ]
     },
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
         },
         {
           "resource": "repo://frontend/src/utils/worksheetLock.ts",
@@ -66,7 +66,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
         },
         {
           "resource": "repo://secure_worksheet_darwin.go",
@@ -92,7 +92,7 @@
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
-          "version": "repo-file-v1:sha256:2b30fd061c177c47bb87481b6ce60311e86cd4bb5eea072c59683d4596aaf454"
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
         }
       ]
     },
@@ -109,6 +109,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-18T17:57:12.617Z"
   }
 }

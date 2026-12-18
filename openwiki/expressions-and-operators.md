@@ -4,7 +4,7 @@ title: "Expressions, Operators & Syntax"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T17:21:01.201Z
+    at: 2026-12-18T17:57:12.617Z
 sources:
   - id: openwiki-source-f3410a93e82429728dae8e21
     resource: repo://expr_eval.go
@@ -83,7 +83,5 @@ Pipelines pass the result of one step as the input to the next step from left to
 
 ## Related Topics
 
-<!-- openwiki: broken internal link [/openwiki/editor-and-evaluation.md] link "/openwiki/editor-and-evaluation.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Editor, Inline Evaluation & Line Behaviors](/openwiki/editor-and-evaluation.md)
-<!-- openwiki: broken internal link [/openwiki/functions-and-constants.md] link "/openwiki/functions-and-constants.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Built-in Functions & Constants Reference](/openwiki/functions-and-constants.md)
+- [Editor, Inline Evaluation & Line Behaviors](editor-and-evaluation.md)
+- [Built-in Functions & Constants Reference](functions-and-constants.md)

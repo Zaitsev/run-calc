@@ -379,6 +379,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                                 deleteWorksheet(worksheet.id);
                             }}
                             onKeyDown={(event) => {
+                                if (event.target !== event.currentTarget) return;
                                 if (event.key === 'Enter' || event.key === ' ') {
                                     event.preventDefault();
                                     switchWorksheet(worksheet.id);
@@ -407,6 +408,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                                     onFocus={(event) => event.currentTarget.select()}
                                     onClick={(event) => event.stopPropagation()}
                                     onKeyDown={(event) => {
+                                        event.stopPropagation();
                                         if (event.key === 'Enter') {
                                             event.preventDefault();
                                             commitRename(worksheet.id);
