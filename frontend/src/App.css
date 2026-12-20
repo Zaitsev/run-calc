@@ -2725,3 +2725,375 @@ html[data-theme="dark"] .settings-provider-icon--invert {
 .settings-toggle input:checked ~ .settings-toggle-track::after {
     left: calc(20px * var(--ui-size-scale));
 }
+
+/* About Dialog (native <dialog>) */
+dialog.about-dialog {
+    padding: 0;
+    border: 1px solid var(--editorGroup-border);
+    border-radius: 14px;
+    background: var(--sideBar-background);
+    color: var(--editor-foreground);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), var(--panel-shadow);
+    width: min(440px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    overflow: auto;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.about-dialog {
+        transform: translateY(8px) scale(0.96);
+    }
+}
+
+dialog.about-dialog[open] {
+    display: block;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.about-dialog[open] {
+        transform: translateY(0) scale(1);
+    }
+}
+
+@starting-style {
+    dialog.about-dialog[open] {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        dialog.about-dialog[open] {
+            transform: translateY(8px) scale(0.96);
+        }
+    }
+}
+
+dialog.about-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.about-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+dialog.about-dialog[open]::backdrop {
+    background: var(--overlay-scrim);
+    backdrop-filter: blur(3px);
+}
+
+@starting-style {
+    dialog.about-dialog[open]::backdrop {
+        background: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.about-dialog,
+    dialog.about-dialog::backdrop {
+        transition-duration: 0.1s;
+    }
+}
+
+.about-dialog-surface {
+    position: relative;
+    padding: 24px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.about-dialog-close-icon {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--descriptionForeground);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.about-dialog-close-icon:hover {
+    background: var(--btn-hover-bg);
+    color: var(--editor-foreground);
+}
+
+.about-dialog-close-icon:focus-visible,
+.about-dialog-copy-btn:focus-visible,
+.about-dialog-link:focus-visible,
+.about-dialog-license-btn:focus-visible,
+.about-dialog-ok-btn:focus-visible {
+    outline: 2px solid var(--radio-accent);
+    outline-offset: 2px;
+}
+
+.about-dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 28px;
+}
+
+.about-dialog-logo-frame {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--editorGroup-border);
+    box-shadow: 0 6px 18px var(--logo-shadow-bottom);
+    background: var(--editor-background);
+}
+
+.about-dialog-logo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.about-dialog-identity {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.about-dialog-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--sideBarTitle-foreground);
+}
+
+.about-dialog-version-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.about-dialog-version {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--radio-accent) 14%, transparent);
+    color: var(--textLink-foreground);
+    border: 1px solid color-mix(in srgb, var(--radio-accent) 28%, transparent);
+}
+
+.about-dialog-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--editorGroup-border);
+    background: var(--sideBarSectionHeader-background);
+    color: var(--descriptionForeground);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.about-dialog-copy-btn:hover {
+    background: var(--btn-hover-bg);
+    color: var(--editor-foreground);
+}
+
+.about-dialog-copy-btn--copied {
+    color: var(--gutter-var-color);
+    border-color: color-mix(in srgb, var(--gutter-var-color) 40%, transparent);
+    background: var(--gutter-var-bg);
+}
+
+.about-dialog-description {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--descriptionForeground);
+}
+
+.about-dialog-notepad {
+    border-radius: 10px;
+    border: 1px solid var(--editorGroup-border);
+    background: var(--editor-background);
+    overflow: hidden;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.about-dialog-note-line {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0 12px 0 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--editorGroup-border) 55%, transparent);
+}
+
+.about-dialog-note-line:last-child {
+    border-bottom: none;
+    background: color-mix(in srgb, var(--ai-line-bg) 55%, transparent);
+}
+
+.about-dialog-gutter {
+    width: 28px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--syntax-comment);
+    background: var(--editorGutter-background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 0;
+    border-right: 1px solid color-mix(in srgb, var(--editorGroup-border) 70%, transparent);
+}
+
+.about-dialog-gutter--var {
+    color: var(--gutter-var-color);
+    background: var(--gutter-var-bg);
+}
+
+.about-dialog-gutter--ai {
+    color: var(--gutter-ai-color);
+    background: var(--gutter-ai-bg);
+}
+
+.about-dialog-code {
+    min-width: 0;
+    flex: 1;
+    display: block;
+    padding: 5px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--editor-foreground);
+}
+
+.about-tok-var {
+    color: var(--syntax-variable-declaration);
+}
+
+.about-tok-op {
+    color: var(--syntax-operator);
+}
+
+.about-tok-str {
+    color: var(--syntax-constant);
+}
+
+.about-tok-num {
+    color: var(--syntax-number);
+}
+
+.about-tok-comment {
+    color: var(--syntax-comment);
+    font-style: italic;
+}
+
+.about-tok-ai {
+    color: var(--ai-line-color);
+}
+
+.about-tok-ai-prefix {
+    color: var(--gutter-ai-color);
+    font-weight: 700;
+}
+
+.about-dialog-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.about-dialog-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--editorGroup-border);
+    background: var(--sideBarSectionHeader-background);
+    color: var(--editor-foreground);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.about-dialog-link:hover {
+    background: var(--btn-hover-bg);
+    border-color: color-mix(in srgb, var(--radio-accent) 45%, var(--editorGroup-border));
+    color: var(--textLink-foreground);
+}
+
+.about-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--editorGroup-border);
+    flex-wrap: wrap;
+}
+
+.about-dialog-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--descriptionForeground);
+    flex-wrap: wrap;
+}
+
+.about-dialog-license-btn {
+    border: none;
+    background: transparent;
+    color: var(--textLink-foreground);
+    font-size: inherit;
+    font-family: inherit;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--textLink-foreground) 45%, transparent);
+    text-underline-offset: 2px;
+}
+
+.about-dialog-license-btn:hover {
+    text-decoration-color: var(--textLink-foreground);
+}
+
+.about-dialog-ok-btn {
+    min-width: 78px;
+}

@@ -1,7 +1,11 @@
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const siteRoot = fileURLToPath(new URL('.', import.meta.url));
+const workspaceRoot = fileURLToPath(new URL('..', import.meta.url));
 
 function isAssetRequest(pathname: string): boolean {
     return pathname.includes('.') || pathname.startsWith('/@') || pathname.startsWith('/src/') || pathname.startsWith('/node_modules/');
@@ -61,5 +65,8 @@ export default defineConfig({
     plugins: [react(), devNotFoundMiddleware()],
     server: {
         port: 3001,
+        fs: {
+            allow: [siteRoot, workspaceRoot],
+        },
     },
 });

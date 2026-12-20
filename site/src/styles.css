@@ -1199,6 +1199,62 @@ html[data-theme="dark"] .theme-icon--moon {
     color: var(--accent);
 }
 
+/* ── Legal Documents ── */
+
+.legal-section {
+    scroll-margin-top: 84px;
+}
+
+.legal-doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface-subtle);
+    font-size: 0.84rem;
+    color: var(--muted);
+}
+
+.legal-doc-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legal-doc-label svg {
+    flex-shrink: 0;
+    color: var(--accent);
+}
+
+.legal-doc-label code {
+    background: transparent;
+    padding: 0;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.legal-doc h2 {
+    margin: 0 0 10px;
+}
+
+.legal-doc h3 {
+    margin: 22px 0 8px;
+    font-size: 1.04rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.legal-see-also {
+    margin-top: 24px !important;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
 /* ── Footer ── */
 
 .site-footer {
