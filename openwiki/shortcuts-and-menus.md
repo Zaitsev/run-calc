@@ -4,7 +4,7 @@ title: "Keyboard Shortcuts, Menus & Help Window"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T22:45:42.953Z
+    at: 2026-12-19T11:15:48.346Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx

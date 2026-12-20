@@ -9,18 +9,18 @@
       "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
     },
     "/openwiki/editor-and-evaluation.md": {
-      "gitHead": "7535cf56e4c799dd97fcc21c408cdb24b8506463",
-      "sourceFingerprint": "sha256:01f2a878709c366b61b0e1e3931d80216a91467c63738399d3fe01ea1a825e3d",
-      "pageVersion": "sha256:6cdc9e350b1a21c89d75210b690e782567088a88c8cd1e88913b92de6e4bf462",
+      "pageVersion": "sha256:eeae1d5c51ea92a0aa8f1ffced9ad6af584e5ba1d370d3641cb2a38d253307ea",
       "completedBy": "antigravity",
-      "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
+      "completedRunId": "ebf2c300-81ff-4efa-93c9-aaec2a2b9ad1",
+      "gitHead": "6e01fbeb7f9669954e255cd8b50cdb06e27764df",
+      "sourceFingerprint": "sha256:2d5fa1784f6b72216ab44e397d99cfad3ef56721dfa9271ac98f317122616d3f"
     },
     "/openwiki/expressions-and-operators.md": {
+      "gitHead": "119cfeff6a4b94576466d4468d128bd7b02b83da",
+      "sourceFingerprint": "sha256:b1ae5c6e80b24836471dbe8a2825bf686f7d044fa46270d9099df7c3d13086ba",
       "pageVersion": "sha256:3a07b86de332d2d6fb527bbb358b5a214699e553bfac45715997158a6333224f",
       "completedBy": "antigravity",
-      "completedRunId": "77a0ba05-0e26-4d70-824d-9a35649092f8",
-      "gitHead": "119cfeff6a4b94576466d4468d128bd7b02b83da",
-      "sourceFingerprint": "sha256:b1ae5c6e80b24836471dbe8a2825bf686f7d044fa46270d9099df7c3d13086ba"
+      "completedRunId": "77a0ba05-0e26-4d70-824d-9a35649092f8"
     },
     "/openwiki/functions-and-constants.md": {
       "gitHead": "7535cf56e4c799dd97fcc21c408cdb24b8506463",
@@ -30,18 +30,18 @@
       "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "7535cf56e4c799dd97fcc21c408cdb24b8506463",
-      "sourceFingerprint": "sha256:01f2a878709c366b61b0e1e3931d80216a91467c63738399d3fe01ea1a825e3d",
-      "pageVersion": "sha256:c29786fdd1e52230e1584053ef034e5f04cfefce6e5c3de27a143e8441b229ba",
+      "pageVersion": "sha256:f5bfb2676a99f94dbb1a23952ca216f070b9f563aaa99d73998f3915fe96dc26",
       "completedBy": "antigravity",
-      "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
+      "completedRunId": "ebf2c300-81ff-4efa-93c9-aaec2a2b9ad1",
+      "gitHead": "6e01fbeb7f9669954e255cd8b50cdb06e27764df",
+      "sourceFingerprint": "sha256:2d5fa1784f6b72216ab44e397d99cfad3ef56721dfa9271ac98f317122616d3f"
     },
     "/openwiki/shortcuts-and-menus.md": {
-      "gitHead": "7535cf56e4c799dd97fcc21c408cdb24b8506463",
-      "sourceFingerprint": "sha256:01f2a878709c366b61b0e1e3931d80216a91467c63738399d3fe01ea1a825e3d",
-      "pageVersion": "sha256:860636131208d4b670235e03fdfd9316d78ad73bfc90cfec202937107dcd0be3",
+      "pageVersion": "sha256:61fa2dd1f667e72f285e0ac7fb4e96f96e0349b681f7845da60a5bf2a53ef511",
       "completedBy": "antigravity",
-      "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
+      "completedRunId": "ebf2c300-81ff-4efa-93c9-aaec2a2b9ad1",
+      "gitHead": "6e01fbeb7f9669954e255cd8b50cdb06e27764df",
+      "sourceFingerprint": "sha256:2d5fa1784f6b72216ab44e397d99cfad3ef56721dfa9271ac98f317122616d3f"
     },
     "/openwiki/themes-and-appearance.md": {
       "gitHead": "7535cf56e4c799dd97fcc21c408cdb24b8506463",
@@ -51,11 +51,11 @@
       "completedRunId": "6dda705e-aef3-4a62-a48e-e47f69f2eb94"
     },
     "/openwiki/worksheets-and-security.md": {
-      "pageVersion": "sha256:847738e7a716a2b76651ed53bf1d982c78982908df915dcc86285d98ee5612b2",
+      "pageVersion": "sha256:d15cf478403056e758efe5546e4c5071259f009a0d24eecad2782cba066b14e1",
       "completedBy": "antigravity",
-      "completedRunId": "77a0ba05-0e26-4d70-824d-9a35649092f8",
-      "gitHead": "119cfeff6a4b94576466d4468d128bd7b02b83da",
-      "sourceFingerprint": "sha256:b1ae5c6e80b24836471dbe8a2825bf686f7d044fa46270d9099df7c3d13086ba"
+      "completedRunId": "ebf2c300-81ff-4efa-93c9-aaec2a2b9ad1",
+      "gitHead": "6e01fbeb7f9669954e255cd8b50cdb06e27764df",
+      "sourceFingerprint": "sha256:2d5fa1784f6b72216ab44e397d99cfad3ef56721dfa9271ac98f317122616d3f"
     }
   }
 }

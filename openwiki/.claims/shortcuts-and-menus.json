@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:860636131208d4b670235e03fdfd9316d78ad73bfc90cfec202937107dcd0be3",
+  "pageVersion": "sha256:61fa2dd1f667e72f285e0ac7fb4e96f96e0349b681f7845da60a5bf2a53ef511",
   "claims": [
     {
       "id": "claim_34ea2ed09bd24c73a03df51480e5d9db",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
         },
         {
           "resource": "repo://frontend/src/editorShortcuts.ts",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
@@ -79,6 +79,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-19T11:15:48.346Z"
   }
 }

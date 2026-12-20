@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6cdc9e350b1a21c89d75210b690e782567088a88c8cd1e88913b92de6e4bf462",
+  "pageVersion": "sha256:eeae1d5c51ea92a0aa8f1ffced9ad6af584e5ba1d370d3641cb2a38d253307ea",
   "claims": [
     {
       "id": "claim_485fad906e4c46adbb69166a77349504",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:9171b870485f0b10613a09baeb16251024198de435cef69b4404a0f83325f257"
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:9171b870485f0b10613a09baeb16251024198de435cef69b4404a0f83325f257"
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:9171b870485f0b10613a09baeb16251024198de435cef69b4404a0f83325f257"
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
         },
         {
           "resource": "repo://frontend/src/components/StaleBanner.tsx",
@@ -58,7 +58,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
         }
       ]
     },
@@ -82,11 +82,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:9171b870485f0b10613a09baeb16251024198de435cef69b4404a0f83325f257"
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
         }
       ]
     },
@@ -107,10 +107,28 @@
           "version": "repo-file-v1:sha256:51e89298ca4825b4396635dbaabbbb412c45dd2ca0b9324a4419bc89bddee324"
         }
       ]
+    },
+    {
+      "id": "claim_9cfce143ceaf4391ac726c53433a1932",
+      "statement": "Pressing '+', '-', '*', or '/' with a full single-line selection (or a selection whose removal leaves only whitespace on that line, checked via isLineEmptyAfterRemovingSelection) carries over the previous evaluated result, while partial-line selections with remaining non-whitespace text and multi-line selections insert the literal operator.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.test.ts",
+          "version": "repo-file-v1:sha256:05c5e1552baf43245bb8e622efa7e4cd359b4ed1fa64b72089e5e97cecddec0f"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-19T11:15:48.346Z"
   }
 }

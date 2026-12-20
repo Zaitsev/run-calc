@@ -1,6 +1,7 @@
 import { Browser } from '@wailsio/runtime';
 import { helpContent } from '@site/content/helpContent';
 import type { HelpPage } from './types/app';
+import { splitHelpTextSegments, tokenizeCalcSnippet } from './utils/helpCodeHighlight';
 
 interface HelpPanelProps {
     helpSiteUrl: string;
@@ -9,6 +10,14 @@ interface HelpPanelProps {
 }
 
 type HelpSegment = { header?: string; items: string[] };
+
+const HELP_TABS: Array<{ id: HelpPage; label: string }> = [
+    { id: 'basics', label: 'Basics' },
+    { id: 'operations', label: 'Operations' },
+    { id: 'shortcuts', label: 'Shortcuts' },
+    { id: 'worksheets', label: 'Worksheets' },
+    { id: 'new', label: 'New' },
+];
 
 function toHelpSegments(items: string[]): HelpSegment[] {
     return items.reduce<HelpSegment[]>((acc, item) => {
@@ -26,15 +35,45 @@ function toHelpSegments(items: string[]): HelpSegment[] {
     }, []);
 }
 
+function parseShortcutItem(item: string): { keys: string; description: string } | null {
+    const colonMatch = item.match(/^([^:]{1,64}):\s+(.+)$/);
+    if (colonMatch) {
+        return { keys: colonMatch[1].trim(), description: colonMatch[2].trim() };
+    }
+    const dashMatch = item.match(/^(.{1,64}?)\s+[—–-]\s+(.+)$/);
+    if (dashMatch) {
+        return { keys: dashMatch[1].trim(), description: dashMatch[2].trim() };
+    }
+    return null;
+}
+
+function renderHighlightedHelpText(text: string) {
+    const segments = splitHelpTextSegments(text);
+    return segments.map((segment, segIdx) => {
+        if (segment.kind === 'text') {
+            return segment.value;
+        }
+        const tokens = tokenizeCalcSnippet(segment.value);
+        return (
+            <code className="help-calc-code" key={`calc-${segIdx}`}>
+                {tokens.map((tok, tokIdx) => (
+                    <span className={`help-tok help-tok--${tok.type}`} key={`tok-${tokIdx}`}>
+                        {tok.value}
+                    </span>
+                ))}
+            </code>
+        );
+    });
+}
+
 const APP_DOWNLOAD_URL = 'https://github.com/Zaitsev/run-calc/releases';
 
 export function HelpPanel({ helpSiteUrl, activeHelpPage, onActiveHelpPageChange }: HelpPanelProps) {
-
     return (
-        <div className="settings-card">
-            <div className="settings-card-header">
+        <div className="settings-card settings-help-card">
+            <div className="settings-card-header settings-help-header">
                 <div className="settings-card-title">In-app help</div>
-                <div className="settings-card-desc">
+                <div className="settings-help-actions">
                     <button
                         type="button"
                         className="help-site-link"
@@ -42,7 +81,6 @@ export function HelpPanel({ helpSiteUrl, activeHelpPage, onActiveHelpPageChange 
                     >
                         Full documentation site
                     </button>
-                    {' | '}
                     <button
                         type="button"
                         className="help-site-link"
@@ -53,63 +91,48 @@ export function HelpPanel({ helpSiteUrl, activeHelpPage, onActiveHelpPageChange 
                 </div>
             </div>
             <div className="settings-help-tabs" role="tablist" aria-label="Help pages">
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeHelpPage === 'basics'}
-                    className={`settings-help-tab${activeHelpPage === 'basics' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('basics')}
-                >
-                    Basics
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeHelpPage === 'operations'}
-                    className={`settings-help-tab${activeHelpPage === 'operations' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('operations')}
-                >
-                    Operations
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeHelpPage === 'shortcuts'}
-                    className={`settings-help-tab${activeHelpPage === 'shortcuts' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('shortcuts')}
-                >
-                    Shortcuts
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeHelpPage === 'worksheets'}
-                    className={`settings-help-tab${activeHelpPage === 'worksheets' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('worksheets')}
-                >
-                    Worksheets
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeHelpPage === 'new'}
-                    className={`settings-help-tab${activeHelpPage === 'new' ? ' settings-help-tab--active' : ''}`}
-                    onClick={() => onActiveHelpPageChange('new')}
-                >
-                    New
-                </button>
+                {HELP_TABS.map((tab) => {
+                    const isActive = activeHelpPage === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            className={`settings-help-tab${isActive ? ' settings-help-tab--active' : ''}`}
+                            onClick={() => onActiveHelpPageChange(tab.id)}
+                        >
+                            {tab.label}
+                        </button>
+                    );
+                })}
             </div>
             <div className="settings-help-content" role="tabpanel">
                 {toHelpSegments(helpContent[activeHelpPage]).map((segment, index) => (
                     <div className="settings-help-section" key={`${activeHelpPage}-${segment.header ?? 'section'}-${index}`}>
                         {segment.header && <h3 className="settings-help-section-title">{segment.header}</h3>}
-                        {segment.items.length > 0 && (
-                            <ul>
+                        {segment.items.length > 0 && activeHelpPage === 'shortcuts' ? (
+                            <ul className="help-shortcut-list">
+                                {segment.items.map((item, itemIndex) => {
+                                    const parsed = parseShortcutItem(item);
+                                    if (!parsed) {
+                                        return <li key={`${itemIndex}-${item.slice(0, 24)}`}>{item}</li>;
+                                    }
+                                    return (
+                                        <li key={`${itemIndex}-${parsed.keys}`} className="help-shortcut-row">
+                                            <kbd className="help-kbd">{parsed.keys}</kbd>
+                                            <span className="help-shortcut-desc">{parsed.description}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : segment.items.length > 0 ? (
+                            <ul className="help-item-list">
                                 {segment.items.map((item, itemIndex) => (
-                                    <li key={`${itemIndex}-${item.slice(0, 24)}`}>{item}</li>
+                                    <li key={`${itemIndex}-${item.slice(0, 24)}`}>{renderHighlightedHelpText(item)}</li>
                                 ))}
                             </ul>
-                        )}
+                        ) : null}
                     </div>
                 ))}
             </div>

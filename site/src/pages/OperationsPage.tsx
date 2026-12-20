@@ -1,5 +1,6 @@
 import { HelpLayout } from '../components/HelpLayout';
 import { HelpList } from '../components/HelpList';
+import { WorksheetBlock } from '../components/WorksheetBlock';
 import { helpContent, operationsVisualGuide } from '../content/helpContent';
 import { PlayCircle, BookOpen, SlidersHorizontal, Eye, RotateCw, Copy, FileCode2 } from 'lucide-react';
 
@@ -58,25 +59,41 @@ export function OperationsPage() {
                     <article className="recipe-card">
                         <h3>Monthly Budget</h3>
                         <p>Combine variables, a list of bills, and inline notes.</p>
-                        <pre className="recipe-code"><code>{`income = 4200\nrent = 1450\n@bills = [85, 62, 110, 48]\nfixed = rent + sum(@bills) = 1755\nincome - fixed = 2445 " remaining`}</code></pre>
+                        <WorksheetBlock
+                            title="monthly-budget.rcalc"
+                            code={`income = 4200\nrent = 1450\n@bills = [85, 62, 110, 48]\nfixed = rent + sum(@bills) = 1755\nincome - fixed = 2445 " remaining`}
+                            copyText={`income = 4200\nrent = 1450\n@bills = [85, 62, 110, 48]\nfixed = rent + sum(@bills)\nincome - fixed " remaining`}
+                        />
                     </article>
 
                     <article className="recipe-card">
                         <h3>Freelance Invoice &amp; Tax</h3>
                         <p>Chain variables cleanly so updating one number updates the rest.</p>
-                        <pre className="recipe-code"><code>{`hours = 24\nrate = 85\nsubtotal = hours * rate = 2040\ntax = subtotal * 0.21 = 428.4\nsubtotal + tax = 2468.4 " total due`}</code></pre>
+                        <WorksheetBlock
+                            title="freelance-invoice.rcalc"
+                            code={`hours = 24\nrate = 85\nsubtotal = hours * rate = 2040\ntax = subtotal * 0.21 = 428.4\nsubtotal + tax = 2468.4 " total due`}
+                            copyText={`hours = 24\nrate = 85\nsubtotal = hours * rate\ntax = subtotal * 0.21\nsubtotal + tax " total due`}
+                        />
                     </article>
 
                     <article className="recipe-card">
                         <h3>Filtering &amp; Averaging a List</h3>
                         <p>Filter a dataset and summarize it with pipeline stages.</p>
-                        <pre className="recipe-code"><code>{`@scores = [72, 91, 84, 65, 95, 88]\n@scores | filter(# >= 80) | count = 4\n@scores | filter(# >= 80) | mean = 89.5\nhi = @scores | max = 95\nlo = @scores | min = 65\nhi - lo = 30 " spread`}</code></pre>
+                        <WorksheetBlock
+                            title="list-pipeline.rcalc"
+                            code={`@scores = [72, 91, 84, 65, 95, 88]\n@scores | filter(# >= 80) | count = 4\n@scores | filter(# >= 80) | mean = 89.5\nhi = @scores | max = 95\nlo = @scores | min = 65\nhi - lo = 30 " spread`}
+                            copyText={`@scores = [72, 91, 84, 65, 95, 88]\n@scores | filter(# >= 80) | count\n@scores | filter(# >= 80) | mean\nhi = @scores | max\nlo = @scores | min\nhi - lo " spread`}
+                        />
                     </article>
 
                     <article className="recipe-card">
                         <h3>AI Unit Conversion &amp; Follow-Up</h3>
                         <p>Ask AI inline — it inserts editable calculation lines with descriptive variable names you can reuse right below.</p>
-                        <pre className="recipe-code"><code>{`? speed of light in nautical miles\n" Speed of light in meters per second\nc_mps_val = 299792458 = 299792458\n" Meters in one international nautical mile\nmeters_per_nmi_val = 1852 = 1852\n" Speed of light in nautical miles per second\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val = 161874.9773\nc_nmi_per_sec_val * 60 = 9712498.6393 " nautical miles per minute`}</code></pre>
+                        <WorksheetBlock
+                            title="ai-unit-conversion.rcalc"
+                            code={`? speed of light in nautical miles\n" Speed of light in meters per second\nc_mps_val = 299792458 = 299792458\n" Meters in one international nautical mile\nmeters_per_nmi_val = 1852 = 1852\n" Speed of light in nautical miles per second\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val = 161874.9773\nc_nmi_per_sec_val * 60 = 9712498.6393 " nautical miles per minute`}
+                            copyText={`? speed of light in nautical miles\nc_mps_val = 299792458\nmeters_per_nmi_val = 1852\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val\nc_nmi_per_sec_val * 60 " nautical miles per minute`}
+                        />
                     </article>
                 </div>
             </section>

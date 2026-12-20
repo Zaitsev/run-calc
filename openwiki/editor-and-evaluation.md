@@ -4,10 +4,12 @@ title: "Editor, Inline Evaluation & Line Behaviors"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T22:45:42.953Z
+    at: 2026-12-19T11:15:48.346Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-d3e56575bb3e727f85ba6967
+    resource: repo://frontend/src/appInteractionLogic.test.ts
   - id: openwiki-source-1242cc20a86d8bfdeb125b13
     resource: repo://frontend/src/appInteractionLogic.ts
   - id: openwiki-source-b4d84c1b609b03cf3c539839
@@ -24,7 +26,7 @@ sources:
     resource: repo://frontend/src/utils/evalHelpers.ts
   - id: openwiki-source-8f7f86ce1428379d3b43ddcf
     resource: repo://frontend/src/utils/formatting.ts
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-19T11:15:48.346Z" }
 ---
 
 # Editor, Inline Evaluation & Line Behaviors
@@ -47,7 +49,7 @@ When the user presses **Enter** on a line:
 
 ## Operator Chaining (Carry-Over From Previous Line)
 
-Starting a line with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite numeric result above the cursor (skipping blank lines, comment/AI-only lines, and unevaluated declarations):
+Starting a line—or replacing a full single-line selection (or leaving only whitespace after removing the selection)—with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite numeric result above the cursor (skipping blank lines, comment/AI-only lines, and unevaluated declarations). Partial-line selections that leave non-whitespace text on the line and multi-line selections insert the literal operator instead without merging lines or discarding unselected text:
 
 - **Default mode:** Inserts the previous numeric result before the operator (for example, typing `* 2` below `10 + 5 = 15` evaluates `15* 2`).
 - **Variable-first inlining (optional setting):** When enabled and the nearest evaluated line above is a variable declaration (e.g., `tax = 100 * 0.2 = 20`), Run-Calc inserts the variable name (`tax`) instead of the raw number (`20`) so future edits to that variable stay linked.

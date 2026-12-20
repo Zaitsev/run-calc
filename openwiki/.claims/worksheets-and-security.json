@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:847738e7a716a2b76651ed53bf1d982c78982908df915dcc86285d98ee5612b2",
+  "pageVersion": "sha256:d15cf478403056e758efe5546e4c5071259f009a0d24eecad2782cba066b14e1",
   "claims": [
     {
       "id": "claim_17aabe9825a84b5fb77647ec7c543dd8",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:ab7753a500a5eb49019a6199b1ff86748e74a20b4a4d300d5a59fcf2a63ba07c"
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
         },
         {
           "resource": "repo://frontend/src/components/PasswordDialog.tsx",
@@ -109,6 +109,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-18T17:57:12.617Z"
+    "at": "2026-12-19T11:15:48.346Z"
   }
 }
