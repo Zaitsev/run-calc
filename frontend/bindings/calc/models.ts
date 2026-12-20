@@ -84,6 +84,16 @@ export interface ExprEvalResponse {
 }
 
 /**
+ * GlobalHotkeyResponse describes the result of applying a global hotkey setting.
+ */
+export interface GlobalHotkeyResponse {
+    "ok": boolean;
+    "enabled": boolean;
+    "accelerator": string;
+    "error"?: string;
+}
+
+/**
  * LoadWorksheetResponse is returned by LoadWorksheetFromFile
  */
 export interface LoadWorksheetResponse {

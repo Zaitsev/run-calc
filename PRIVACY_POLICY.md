@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** 2026-04-25
+**Last updated:** 2026-12-20
 
 Run-Calc is a privacy-focused, local-first desktop calculator application. We believe your data belongs to you, and our privacy policy reflects this "offline-first" philosophy. 
 
@@ -13,25 +13,27 @@ Run-Calc is a privacy-focused, local-first desktop calculator application. We be
 To provide core functionality, Run-Calc stores the following data **only on your local device**:
 *   **Worksheet Content:** Your current and saved calculations and notes.
 *   **User Preferences:** Theme settings, decimal delimiters, window behavior, and custom shortcuts.
-*   **Security Credentials:** If you use AI features, your API keys are safely stored using your operating system's native secure storage (e.g., macOS Keychain, Windows Credential Manager, or Linux Secret Service).
+*   **Security Credentials & Encryption Keys:** Encrypted `.rcalc` worksheet keys are stored using your operating system's native secure storage (Windows Credential Manager/DPAPI, macOS Keychain, or Linux Secret Service). Optional AI API keys are stored using your operating system's native secure storage when available.
 
 ## 3. Artificial Intelligence (BYOK)
-Run-Calc includes optional AI-powered features. To use these, you must provide your own API key ("Bring Your Own Key" or BYOK) from a third-party provider (e.g., OpenAI, Anthropic).
+Run-Calc includes optional AI-powered features. To use these, you must provide your own API key ("Bring Your Own Key" or BYOK) from a third-party provider (e.g., OpenAI, Google Gemini, OpenRouter, Anthropic via OpenRouter, or a custom/local OpenAI-compatible endpoint such as Ollama).
 
-*   **Transmission:** When you use AI features, your prompts are sent directly from your device to the AI provider. Run-Calc does not intercept, log, or "man-in-the-middle" this data.
+*   **Transmission:** When you use AI features, your prompts are sent directly from your device to the AI provider you configured. Run-Calc does not intercept, log, or "man-in-the-middle" this data.
 *   **Storage:** Because we do not operate a backend, we never see or store your API keys. They remain strictly on your device.
 *   **Third-Party Policies:** When using AI features, your data is subject to the privacy policy of the AI provider you have chosen. We encourage you to review their specific privacy terms.
 
 ## 4. Network Usage
-Run-Calc does not communicate with any developer-operated backend services. Network activity is strictly limited to user-initiated actions and essential functional checks:
+Run-Calc does not communicate with any developer-operated backend services. Network activity is strictly limited to user-initiated actions and underlying OS/runtime components:
 *   **AI Requests:** Occurs only if you have configured and actively use AI features.
 *   **Theme Downloads:** If you choose to browse or download themes from within the app, it connects to the **Open VSX Registry**.
-*   **Update Checks:** The app may periodically check our official GitHub repository to see if a new release is available.
+*   **External Links:** Opening documentation or repository links launches your default web browser.
+*   **WebView2 Runtime (Windows):** Run-Calc uses Microsoft Edge WebView2 to render its UI. Standard browser-engine diagnostics and security checks handled by WebView2 are governed by the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
 
 ## 5. Third-Party Services
 The Run-Calc application itself contains no internal tracking code (e.g., no telemetry, Google Analytics, Sentry, or advertising SDKs). However, depending on how you use the app, it interacts with these third-party services:
-*   **AI Providers:** (e.g., OpenAI, Anthropic) when utilizing AI features.
+*   **AI Providers:** (e.g., OpenAI, Google Gemini, OpenRouter, Anthropic via OpenRouter, or your chosen custom endpoint) when utilizing AI features.
 *   **Open VSX Registry:** When browsing or downloading themes, Open VSX may collect standard server logs (such as your IP address and request metadata) as governed by the [Eclipse Foundation Privacy Policy](https://www.eclipse.org/legal/privacy.php).
+*   **Microsoft WebView2 (Windows):** Renders the desktop UI and is subject to Microsoft's privacy terms.
 
 ## 6. Security
 We take the security of your local data seriously:

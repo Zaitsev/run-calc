@@ -2,10 +2,8 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
-  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap uap3 rescap">
+  IgnorableNamespaces="uap rescap">
 
   <Identity
     Name="VladZaitsev.Run-Calc"
@@ -21,7 +19,7 @@
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>
@@ -42,25 +40,20 @@
           ShortName="Run-Calc" />
         <uap:SplashScreen Image="store-assets\Wide310x150Logo\Wide310x150Logo.scale-200.png" />
       </uap:VisualElements>
-
-      <Extensions>
-        <desktop:Extension Category="windows.fullTrustProcess" Executable="Run-Calc.exe" />
-        <uap:Extension Category="windows.protocol">
-          <uap:Protocol Name="run-calc" />
-        </uap:Extension>
-      </Extensions>
     </Application>
   </Applications>
 
   <Capabilities>
     <!--
       runFullTrust (restricted capability) is required because:
-      - Run-Calc is a Wails desktop application that requires Win32 APIs
-      - System tray integration for quick access from taskbar
-      - Direct window and UI event handling via Win32
+      - Run-Calc is a Win32 Wails desktop application using WebView2
+      - System tray integration (Shell_NotifyIcon) and window theme/focus Win32 APIs
+      - Native file open/save dialogs and direct file I/O for worksheet files (.rcalc / .json)
+      - Windows Credential Manager (DPAPI) access for encrypted worksheet keys
+      - Process power throttling (Efficiency Mode) when hidden to the tray
     -->
     <rescap:Capability Name="runFullTrust" />
-    <!-- internetClient: needed for AI query features and downloading custom themes from the theme store -->
+    <!-- internetClient: needed for BYOK AI queries and downloading custom themes from Open VSX -->
     <Capability Name="internetClient" />
   </Capabilities>
 </Package>

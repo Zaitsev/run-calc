@@ -32,6 +32,10 @@ type App struct {
 	windowThemeModeMu sync.RWMutex
 	windowThemeMode   string
 
+	globalHotkeyMu       sync.Mutex
+	globalHotkeyAccel    string
+	lastHotkeyToggleUnix atomic.Int64
+
 	minimiseToTrayOnClose atomic.Bool
 	allowCloseOnce        atomic.Bool
 
@@ -63,6 +67,7 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 
 // ServiceShutdown is called when the application shuts down
 func (a *App) ServiceShutdown() error {
+	a.unregisterGlobalHotkey()
 	a.destroyHelpWindow()
 	a.stopTray()
 	if a.sleepMonitorCancel != nil {
@@ -188,6 +193,11 @@ func (a *App) beforeClose() bool {
 		return false
 	}
 
+	a.hideWindow()
+	return true
+}
+
+func (a *App) hideWindow() {
 	a.hideHelpWindow()
 	if a.app != nil {
 		a.app.Event.Emit("window:hidden", nil)
@@ -200,7 +210,56 @@ func (a *App) beforeClose() bool {
 		}
 	}
 	setProcessPriorityBackground()
-	return true
+}
+
+const hotkeyToggleDebounce = 250 * time.Millisecond
+
+func shouldHideOnHotkeyToggle(visible, minimised, focused bool) bool {
+	return visible && !minimised && focused
+}
+
+func (a *App) allowHotkeyToggle(now time.Time) bool {
+	nowUnix := now.UnixNano()
+	for {
+		prev := a.lastHotkeyToggleUnix.Load()
+		if prev != 0 && nowUnix-prev < int64(hotkeyToggleDebounce) {
+			return false
+		}
+		if a.lastHotkeyToggleUnix.CompareAndSwap(prev, nowUnix) {
+			return true
+		}
+	}
+}
+
+func (a *App) toggleWindowFromHotkey() {
+	if !a.allowHotkeyToggle(time.Now()) {
+		return
+	}
+
+	var target application.Window
+	if a.mainWindow != nil {
+		target = a.mainWindow
+	} else if a.app != nil {
+		target = a.app.Window.Current()
+	}
+
+	if target != nil {
+		focused := target.IsFocused()
+		if !focused {
+			a.helpWindowMu.Lock()
+			helpWin := a.helpWindow
+			a.helpWindowMu.Unlock()
+			if helpWin != nil && helpWin.IsFocused() {
+				focused = true
+			}
+		}
+		if shouldHideOnHotkeyToggle(target.IsVisible(), target.IsMinimised(), focused) {
+			a.hideWindow()
+			return
+		}
+	}
+
+	a.ShowWindow()
 }
 
 func (a *App) ShowWindow() {

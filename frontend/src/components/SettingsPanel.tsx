@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { useEditorUI, useStatus, useThemeContext, useUIState } from '../contexts';
 import { AISettingsPanel } from '../AISettings';
 import { ThemeStore } from '../ThemeStore';
 import type { WorksheetTabPosition } from '../types/app';
+import {
+    formatHotkeyLabel,
+    getGlobalHotkeyPresets,
+    getHotkeyRejectionReason,
+    isPresetGlobalHotkey,
+    keyboardEventToAccelerator,
+} from '../utils/globalHotkey';
 import {
     DEFAULT_FONT_SCALE,
     DEFAULT_UI_FONT_SCALE,
@@ -50,6 +57,76 @@ export function SettingsPanel({
     const theme = useThemeContext();
     const { clampSettingsDrawerWidth } = useUIState();
     const { fontScale, setFontScale } = useEditorUI();
+    const [isRecordingHotkey, setIsRecordingHotkey] = useState(false);
+    const [hotkeyRecordHint, setHotkeyRecordHint] = useState('');
+
+    const hotkeyPresets = getGlobalHotkeyPresets(windowContext.runtimePlatform);
+    const isCustomHotkey = !isPresetGlobalHotkey(
+        windowContext.globalHotkeyAccelerator,
+        windowContext.runtimePlatform
+    );
+
+    useEffect(() => {
+        if ((!showSettings || !windowContext.globalHotkeyEnabled) && isRecordingHotkey) {
+            setIsRecordingHotkey(false);
+            setHotkeyRecordHint('');
+        }
+    }, [showSettings, windowContext.globalHotkeyEnabled, isRecordingHotkey]);
+
+    const { runtimePlatform, setGlobalHotkeyAccelerator, setGlobalHotkeyPaused } = windowContext;
+
+    useEffect(() => {
+        setGlobalHotkeyPaused(isRecordingHotkey);
+        return () => {
+            setGlobalHotkeyPaused(false);
+        };
+    }, [isRecordingHotkey, setGlobalHotkeyPaused]);
+
+    useEffect(() => {
+        if (!isRecordingHotkey) return;
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+                setIsRecordingHotkey(false);
+                setHotkeyRecordHint('');
+                return;
+            }
+
+            const accelerator = keyboardEventToAccelerator(event, runtimePlatform);
+            if (!accelerator) {
+                const reason = getHotkeyRejectionReason(event, runtimePlatform);
+                if (reason) {
+                    setHotkeyRecordHint(reason);
+                }
+                return;
+            }
+
+            setGlobalHotkeyAccelerator(accelerator);
+            setIsRecordingHotkey(false);
+            setHotkeyRecordHint('');
+        };
+
+        // PrintScreen often only fires keyup in WebView2 on Windows.
+        const handleKeyUp = (event: KeyboardEvent) => {
+            if (event.key !== 'PrintScreen' && event.code !== 'PrintScreen') return;
+            event.preventDefault();
+            event.stopPropagation();
+            const reason = getHotkeyRejectionReason(event, runtimePlatform);
+            if (reason) {
+                setHotkeyRecordHint(reason);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown, true);
+        window.addEventListener('keyup', handleKeyUp, true);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown, true);
+            window.removeEventListener('keyup', handleKeyUp, true);
+        };
+    }, [isRecordingHotkey, runtimePlatform, setGlobalHotkeyAccelerator]);
 
     const systemDecimalDelimiter = display.systemDecimalDelimiter ?? '.';
 
@@ -692,6 +769,102 @@ export function SettingsPanel({
                                 </label>
                             </div>
                         </div>
+                    )}
+
+                    {/* ── Global Hotkey ── */}
+                    <p className="settings-section-label">Global Hotkey</p>
+                    <div className="settings-card">
+                        <div className="settings-row">
+                            <div className="settings-row-info">
+                                <div className="settings-row-title">Enable global hotkey</div>
+                                <div className="settings-row-desc">
+                                    Show or hide Run-Calc from anywhere while running (including hidden in the tray).
+                                </div>
+                                {windowContext.globalHotkeyEnabled && windowContext.globalHotkeyError && (
+                                    <div className="settings-row-desc settings-row-desc--error" role="alert">
+                                        {windowContext.globalHotkeyError}
+                                    </div>
+                                )}
+                            </div>
+                            <label className="settings-toggle" aria-label="Toggle global hotkey">
+                                <input
+                                    type="checkbox"
+                                    checked={windowContext.globalHotkeyEnabled}
+                                    onChange={(e) => windowContext.setGlobalHotkeyEnabled(e.target.checked)}
+                                />
+                                <span className="settings-toggle-track" />
+                            </label>
+                        </div>
+                    </div>
+
+                    {windowContext.globalHotkeyEnabled && (
+                    <div className="settings-card">
+                        <div className="settings-card-header">
+                            <div className="settings-card-title">Hotkey shortcut</div>
+                            <div className="settings-card-desc">
+                                Uses the OS hotkey manager (no polling). Choose a preset or record your own shortcut.
+                            </div>
+                        </div>
+                        <div className="settings-options" role="radiogroup" aria-label="Global hotkey shortcut">
+                            {hotkeyPresets.map((preset) => {
+                                const isSelected =
+                                    windowContext.globalHotkeyAccelerator.toLowerCase() ===
+                                    preset.accelerator.toLowerCase();
+                                return (
+                                    <label key={preset.accelerator} className="settings-option">
+                                        <input
+                                            type="radio"
+                                            name="global-hotkey-shortcut"
+                                            value={preset.accelerator}
+                                            checked={isSelected}
+                                            onChange={() => {
+                                                setIsRecordingHotkey(false);
+                                                setHotkeyRecordHint('');
+                                                windowContext.setGlobalHotkeyAccelerator(preset.accelerator);
+                                            }}
+                                        />
+                                        <span>
+                                            {formatHotkeyLabel(preset.accelerator, windowContext.runtimePlatform)}
+                                            {preset.description && (
+                                                <span className="settings-row-desc"> — {preset.description}</span>
+                                            )}
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                        <div className="settings-row settings-row--divider-top">
+                            <div className="settings-row-info">
+                                <div className="settings-row-title">
+                                    Custom shortcut
+                                    {isCustomHotkey && windowContext.globalHotkeyAccelerator && (
+                                        <>: {formatHotkeyLabel(windowContext.globalHotkeyAccelerator, windowContext.runtimePlatform)}</>
+                                    )}
+                                </div>
+                                <div className="settings-row-desc">
+                                    {isRecordingHotkey
+                                        ? 'Press a key combination with a modifier (Esc to cancel)…'
+                                        : 'Record a custom modifier + key combination.'}
+                                </div>
+                                {isRecordingHotkey && hotkeyRecordHint && (
+                                    <div className="settings-row-desc settings-row-desc--error" role="alert">
+                                        {hotkeyRecordHint}
+                                    </div>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                className={`settings-action-btn${isRecordingHotkey ? ' settings-action-btn--attention' : ''}`}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => {
+                                    setHotkeyRecordHint('');
+                                    setIsRecordingHotkey((current) => !current);
+                                }}
+                            >
+                                {isRecordingHotkey ? 'Cancel' : 'Record'}
+                            </button>
+                        </div>
+                    </div>
                     )}
 
                 </div>

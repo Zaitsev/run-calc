@@ -6,7 +6,7 @@ import {
     System,
     Window,
 } from '@wailsio/runtime';
-import { SetMinimiseToTrayOnClose, SetWindowTheme } from '../../bindings/calc/app';
+import { SetGlobalHotkey, SetMinimiseToTrayOnClose, SetWindowTheme } from '../../bindings/calc/app';
 import {
     WINDOW_STATE_KEY,
     WINDOW_STATE_SAVE_DEBOUNCE_MS,
@@ -14,17 +14,26 @@ import {
     DEFAULT_WINDOW_WIDTH,
     DEFAULT_WINDOW_HEIGHT,
     MINIMISE_TO_TRAY_ON_CLOSE_STORAGE_KEY,
+    GLOBAL_HOTKEY_ENABLED_STORAGE_KEY,
+    GLOBAL_HOTKEY_ACCELERATOR_STORAGE_KEY,
     SETTINGS_DRAWER_MIN_EDITOR_WIDTH,
     SETTINGS_DRAWER_MIN_WINDOW_WIDTH,
 } from '../constants';
 import { useThemeContext } from './ThemeContext';
 import type { ThemeState } from '../useTheme';
 import { inferCustomThemeMode } from '../utils/colorUtils';
+import { getDefaultGlobalHotkey } from '../utils/globalHotkey';
 
 type WindowContextValue = {
     runtimePlatform: string;
     minimiseToTrayOnClose: boolean;
     setMinimiseToTrayOnClose: (v: boolean) => void;
+    globalHotkeyEnabled: boolean;
+    setGlobalHotkeyEnabled: (v: boolean) => void;
+    globalHotkeyAccelerator: string;
+    setGlobalHotkeyAccelerator: (accelerator: string) => void;
+    globalHotkeyError: string;
+    setGlobalHotkeyPaused: (paused: boolean) => void;
     resetWindowLayout: (onReset?: () => void) => void;
     expandWindowForThemeStore: () => Promise<void>;
     restoreWindowAfterThemeStore: () => Promise<void>;
@@ -46,6 +55,17 @@ export function WindowProvider({ children }: { children: ReactNode }) {
     const [minimiseToTrayOnClose, setMinimiseToTrayOnCloseState] = useState(() =>
         localStorage.getItem(MINIMISE_TO_TRAY_ON_CLOSE_STORAGE_KEY) !== 'false'
     );
+    const [globalHotkeyEnabled, setGlobalHotkeyEnabledState] = useState(() =>
+        localStorage.getItem(GLOBAL_HOTKEY_ENABLED_STORAGE_KEY) === 'true'
+    );
+    const [globalHotkeyAccelerator, setGlobalHotkeyAcceleratorState] = useState(() => {
+        const stored = localStorage.getItem(GLOBAL_HOTKEY_ACCELERATOR_STORAGE_KEY)?.trim();
+        if (stored) return stored;
+        const initialPlatform = System.IsWindows() ? 'windows' : System.IsMac() ? 'darwin' : 'linux';
+        return getDefaultGlobalHotkey(initialPlatform);
+    });
+    const [globalHotkeyError, setGlobalHotkeyError] = useState('');
+    const [globalHotkeyPaused, setGlobalHotkeyPausedState] = useState(false);
 
     const themeStoreOriginalSizeRef = useRef<{ w: number; h: number } | null>(null);
     const settingsDrawerOriginalSizeRef = useRef<{ w: number; h: number } | null>(null);
@@ -83,6 +103,31 @@ export function WindowProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(MINIMISE_TO_TRAY_ON_CLOSE_STORAGE_KEY, String(minimiseToTrayOnClose));
         SetMinimiseToTrayOnClose(minimiseToTrayOnClose).catch(() => {});
     }, [minimiseToTrayOnClose]);
+
+    useEffect(() => {
+        localStorage.setItem(GLOBAL_HOTKEY_ENABLED_STORAGE_KEY, String(globalHotkeyEnabled));
+        localStorage.setItem(GLOBAL_HOTKEY_ACCELERATOR_STORAGE_KEY, globalHotkeyAccelerator);
+
+        const effectiveEnabled = globalHotkeyEnabled && !globalHotkeyPaused;
+        let cancelled = false;
+        SetGlobalHotkey(effectiveEnabled, globalHotkeyAccelerator)
+            .then((response) => {
+                if (cancelled) return;
+                if (response.ok) {
+                    setGlobalHotkeyError('');
+                } else {
+                    setGlobalHotkeyError(response.error || 'Could not register global hotkey.');
+                }
+            })
+            .catch((err) => {
+                if (cancelled) return;
+                setGlobalHotkeyError(err instanceof Error ? err.message : 'Could not register global hotkey.');
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [globalHotkeyEnabled, globalHotkeyAccelerator, globalHotkeyPaused]);
 
     // ── Window state persistence ──────────────────────────────────────────────
     useEffect(() => {
@@ -239,11 +284,20 @@ export function WindowProvider({ children }: { children: ReactNode }) {
         try { await Window.SetSize(original.w, original.h); } catch { /* ignore */ }
     };
 
-    const setMinimiseToTrayOnClose = (v: boolean) => setMinimiseToTrayOnCloseState(v);
+    const setMinimiseToTrayOnClose = useCallback((v: boolean) => setMinimiseToTrayOnCloseState(v), []);
+    const setGlobalHotkeyEnabled = useCallback((v: boolean) => setGlobalHotkeyEnabledState(v), []);
+    const setGlobalHotkeyAccelerator = useCallback((accelerator: string) => {
+        setGlobalHotkeyAcceleratorState(accelerator.trim());
+    }, []);
+    const setGlobalHotkeyPaused = useCallback((paused: boolean) => setGlobalHotkeyPausedState(paused), []);
     return (
         <WindowContext.Provider value={{
             runtimePlatform,
             minimiseToTrayOnClose, setMinimiseToTrayOnClose,
+            globalHotkeyEnabled, setGlobalHotkeyEnabled,
+            globalHotkeyAccelerator, setGlobalHotkeyAccelerator,
+            globalHotkeyError,
+            setGlobalHotkeyPaused,
             resetWindowLayout,
             expandWindowForThemeStore, restoreWindowAfterThemeStore,
             expandWindowForSettingsDrawer, restoreWindowAfterSettingsDrawer,
