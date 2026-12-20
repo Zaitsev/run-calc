@@ -10,6 +10,7 @@
 | Release build | `wails3 task build` |
 | Windows build | `wails3 task windows:build` |
 | Windows installer | `wails3 task windows:package` |
+| Windows MSIX | `wails3 task windows:package FORMAT=msix` (or `wails3 task windows:pack:msix` to skip rebuild) |
 | Go tests | `go test ./...` (run `cd frontend && npm run build` first) |
 | Frontend tests | `cd frontend && npm test` |
 | Site build | `cd site && npm run build` |

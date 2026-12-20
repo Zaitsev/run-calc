@@ -16,6 +16,7 @@ export const DEFAULT_WINDOW_HEIGHT = 760;
 // Font scale
 export const FONT_SCALE_STORAGE_KEY = 'calc.editor.fontScale';
 export const UI_FONT_SCALE_STORAGE_KEY = 'calc.ui.fontScale';
+export const HELP_FONT_SCALE_STORAGE_KEY = 'calc.help.fontScale';
 export const FONT_SCALE_STEP = 0.1;
 export const FONT_SCALE_MIN = 0.7;
 export const FONT_SCALE_MAX = 2.2;
@@ -38,8 +39,6 @@ export const LAST_RESULT_STORAGE_KEY = 'calc.editor.lastResult';
 export const VARIABLE_VALUES_STORAGE_KEY = 'calc.editor.variableValues';
 export const ACCEPTED_THEMES_STORAGE_KEY = 'calc.themes.accepted';
 export const SETTINGS_DRAWER_WIDTH_STORAGE_KEY = 'calc.settings.drawerWidth';
-export const HELP_PANEL_SIDE_SIZE_STORAGE_KEY = 'calc.help.sideSize';
-export const HELP_PANEL_BOTTOM_SIZE_STORAGE_KEY = 'calc.help.bottomSize';
 export const MINIMISE_TO_TRAY_ON_CLOSE_STORAGE_KEY = 'calc.window.minimiseToTrayOnClose';
 export const AUTO_LOCK_TIMEOUT_MINUTES_STORAGE_KEY = 'calc.lock.autoLockTimeoutMinutes';
 export const AUTO_LOCK_ON_WINDOW_HIDE_STORAGE_KEY = 'calc.lock.autoLockOnWindowHide';
@@ -48,7 +47,6 @@ export const COPY_MODE_STORAGE_KEY = 'calc.editor.copyMode';
 export const VARIABLE_FIRST_INLINING_STORAGE_KEY = 'calc.editor.variableFirstInlining';
 export const AUTO_EVAL_STORAGE_KEY = 'calc.editor.autoEval';
 export const CLIPBOARD_PREVIEW_ENABLED_STORAGE_KEY = 'calc.editor.clipboardPreviewEnabled';
-export const HELP_PANEL_POSITION_STORAGE_KEY = 'calc.help.position';
 export const HELP_LAST_SEEN_VERSION_STORAGE_KEY = 'calc.help.lastSeenVersion';
 export const WORKSHEETS_LIST_STORAGE_KEY = 'calc.worksheets.list';
 export const WORKSHEETS_ACTIVE_ID_STORAGE_KEY = 'calc.worksheets.activeId';
@@ -74,16 +72,6 @@ export const SETTINGS_DRAWER_MIN_WIDTH = 360;
 export const SETTINGS_DRAWER_MAX_WIDTH = 1520;
 export const SETTINGS_DRAWER_MIN_EDITOR_WIDTH = 380;
 export const SETTINGS_DRAWER_MIN_WINDOW_WIDTH = 980;
-
-// Help panel sizing
-export const DEFAULT_HELP_PANEL_SIDE_SIZE = 320;
-export const HELP_PANEL_SIDE_MIN_SIZE = 260;
-export const HELP_PANEL_SIDE_MAX_SIZE = 860;
-export const HELP_PANEL_SIDE_MIN_EDITOR_WIDTH = 320;
-export const DEFAULT_HELP_PANEL_BOTTOM_SIZE = 420;
-export const HELP_PANEL_BOTTOM_MIN_SIZE = 220;
-export const HELP_PANEL_BOTTOM_MAX_SIZE = 760;
-export const HELP_PANEL_BOTTOM_MIN_EDITOR_HEIGHT = 160;
 
 // Precision
 export const PRECISION_MIN = 0;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Lock, LockOpen, Plus, X } from 'lucide-react';
 import type { WorksheetTabPosition, WorksheetSnapshot } from '../types/app';
 import { useWorksheetManager } from '../contexts';
 import { usePasswordDialog } from '../hooks/usePasswordDialog';
@@ -354,7 +355,11 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                     const isActive = worksheet.id === activeId;
                     const isRenaming = worksheet.id === renamingId;
                     const hasLockEnhancement = !!worksheet.lockPasswordHash;
-                    const lockIcon = worksheet.isLocked ? '🔒' : hasLockEnhancement ? '🔓' : null;
+                    const lockIcon = worksheet.isLocked
+                        ? <Lock size={11} strokeWidth={2.1} aria-hidden="true" />
+                        : hasLockEnhancement
+                            ? <LockOpen size={11} strokeWidth={2.1} aria-hidden="true" />
+                            : null;
                     const lockLabel = worksheet.isLocked ? 'Locked worksheet' : 'Unlocked protected worksheet';
                     return (
                         <div
@@ -374,6 +379,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                                 deleteWorksheet(worksheet.id);
                             }}
                             onKeyDown={(event) => {
+                                if (event.target !== event.currentTarget) return;
                                 if (event.key === 'Enter' || event.key === ' ') {
                                     event.preventDefault();
                                     switchWorksheet(worksheet.id);
@@ -402,6 +408,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                                     onFocus={(event) => event.currentTarget.select()}
                                     onClick={(event) => event.stopPropagation()}
                                     onKeyDown={(event) => {
+                                        event.stopPropagation();
                                         if (event.key === 'Enter') {
                                             event.preventDefault();
                                             commitRename(worksheet.id);
@@ -429,7 +436,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                                         deleteWorksheet(worksheet.id);
                                     }}
                                 >
-                                    ×
+                                    <X size={12} strokeWidth={2.2} aria-hidden="true" />
                                 </button>
                             )}
                         </div>
@@ -442,7 +449,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                     title="Add worksheet"
                     aria-label="Add worksheet"
                 >
-                    +
+                    <Plus size={14} strokeWidth={2.1} aria-hidden="true" />
                 </button>
                 </div>
 

@@ -41,7 +41,7 @@ permissions:
 env:
   APP_NAME: Run-Calc
   NODE_VERSION: '24'
-  WAILS_VERSION: 'v3.0.0'
+  WAILS_VERSION: 'v3.1.0'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
@@ -305,6 +305,22 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          # Disable built-in cache on Windows: Git tar.exe fails on paths with spaces (C:\Program Files)
+          cache: false
+
+      - name: Add Go bin to PATH
+        shell: pwsh
+        run: |
+          "$(go env GOPATH)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+
       - name: Download Windows standalone artifact
         uses: actions/download-artifact@v8
         with:
@@ -322,32 +338,34 @@ jobs:
           New-Item -ItemType Directory -Path "bin" -Force | Out-Null
           Copy-Item $exe.FullName "bin\$($env:APP_NAME).exe" -Force
 
-      - name: Resolve version quad for MSIX
-        id: ver
+      - name: Pack MSIX via Wails3
         shell: pwsh
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          $raw = $env:VERSION -replace '^v', ''
-          # Keep only numeric dot-separated parts (handles manual-123, pre-release, etc.)
-          $parts = ($raw -split '\.' | Where-Object { $_ -match '^\d+$' })
-          while ($parts.Count -lt 4) { $parts += '0' }
-          $quad = ($parts[0..3]) -join '.'
-          "quad=$quad" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          $manifestSrc = Join-Path (Get-Location) "build\windows\msix\app_manifest.xml"
+          $manifestOut = Join-Path (Get-Location) "bin\AppxManifest.xml"
+          $manifest = Get-Content $manifestSrc -Raw
 
-      - name: Pack MSIX
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-          VERSION_QUAD: ${{ steps.ver.outputs.quad }}
-        run: |
-          .\scripts\pack-msix.ps1 -Version $env:VERSION_QUAD -SkipBuild
-          $packed = "bin\$($env:APP_NAME)-$($env:VERSION_QUAD)-windows.msix"
-          if (-not (Test-Path $packed)) {
-            throw "Expected MSIX not found at $packed"
+          $raw = $env:VERSION -replace '^v', ''
+          $parts = @($raw -split '\.' | Where-Object { $_ -match '^\d+$' })
+          if ($parts.Count -gt 0) {
+            while ($parts.Count -lt 4) { $parts += '0' }
+            $quad = ($parts[0..3]) -join '.'
+            $manifest = [regex]::Replace(
+              $manifest,
+              '(<Identity\b[\s\S]*?\bVersion=")[^"]*(")',
+              ('${1}' + $quad + '${2}'),
+              [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+            )
           }
-          $out = "bin\$($env:APP_NAME)-$($env:VERSION)-windows.msix"
-          Move-Item -Path $packed -Destination $out -Force
+          Set-Content -Path $manifestOut -Value $manifest -Encoding UTF8
+
+          $outMsix = Join-Path (Get-Location) "bin\$($env:APP_NAME)-$($env:VERSION)-windows.msix"
+          wails3 task windows:pack:msix "MANIFEST=$manifestOut" "OUT=$outMsix"
+          if (-not (Test-Path $outMsix)) {
+            throw "Expected MSIX not found at $outMsix"
+          }
 
       - name: Upload MSIX artifact
         uses: actions/upload-artifact@v7

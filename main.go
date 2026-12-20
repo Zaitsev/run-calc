@@ -97,7 +97,7 @@ func main() {
 		MinWidth:         240,
 		MinHeight:        120,
 		Frameless:        false,
-		BackgroundColour: application.NewRGBA(27, 38, 54, 255),
+		BackgroundColour: initialWindowBackgroundColour(),
 		Windows: application.WindowsWindow{
 			Theme:        application.SystemDefault,
 			BackdropType: application.Mica,

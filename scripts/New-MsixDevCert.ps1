@@ -1,5 +1,5 @@
-# Creates (or reuses) a self-signed code-signing certificate for local MSIX test signing.
-# Run this once per machine, then use pack-msix.ps1 -SelfSign to sign packages.
+﻿# Creates (or reuses) a self-signed code-signing certificate for local MSIX test signing.
+# Run this once per machine, then pass CERT_PATH/CERT_PASSWORD to `wails3 task windows:package FORMAT=msix`.
 #
 # Usage:
 #   .\scripts\New-MsixDevCert.ps1
@@ -29,7 +29,7 @@ Push-Location $root
 try {
     # Resolve subject from manifest when not explicitly provided
     if ([string]::IsNullOrWhiteSpace($Subject)) {
-        $manifestPath = Join-Path $root "build\windows\AppxManifest.xml"
+        $manifestPath = Join-Path $root "build\windows\msix\app_manifest.xml"
         $manifest = Get-Content $manifestPath -Raw
         $m = [regex]::Match($manifest, '<Identity\b[\s\S]*?\bPublisher="([^"]+)"',
             [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
@@ -119,9 +119,9 @@ try {
         }
     }
 
-    $pwdHint = if ([string]::IsNullOrEmpty($Password)) { '(no password)' } else { '"' + $Password + '"' }
+    $pwdArg = if ([string]::IsNullOrEmpty($Password)) { '' } else { " CERT_PASSWORD=`"$Password`"" }
     Write-Host "`n==> Ready. Sign packages with:" -ForegroundColor Green
-    Write-Host "    .\scripts\pack-msix.ps1 -SkipBuild -SelfSign -PfxPath '$OutPfx' -PfxPassword $pwdHint" -ForegroundColor White
+    Write-Host "    wails3 task windows:pack:msix CERT_PATH=`"$OutPfx`"$pwdArg" -ForegroundColor White
 
     # Write path to stdout so callers can capture it: $pfx = & .\scripts\New-MsixDevCert.ps1 ...
     Write-Output $OutPfx

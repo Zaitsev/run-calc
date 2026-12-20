@@ -1,113 +1,197 @@
 import { HelpLayout } from '../components/HelpLayout';
-import { ThumbsUp, BookOpen, GraduationCap, Zap, Map, Code2 } from 'lucide-react';
-import { GitHubIcon } from '../components/GitHubIcon';
+import { WorksheetBlock } from '../components/WorksheetBlock';
+import {
+  Download,
+  Wrench,
+  Lock,
+  Palette,
+  Sparkles,
+  FileCode2,
+  Map,
+} from 'lucide-react';
 
 export function OverviewPage() {
-    return (
-        <HelpLayout
-            currentPage="overview"
-            title="Run-Calc"
-            subtitle="A fast desktop calculator that feels like a notepad, not a form. Windows and Mac. Local-first, with optional AI."
-        >
-            <section className="panel hero-panel">
-                <h2>Run-Calc: Calculate at the Speed of Thought</h2>
+  return (
+    <HelpLayout
+      currentPage="overview"
+      title="Run-Calc"
+      subtitle="A local-first desktop calculator for Windows and macOS. Plain text in, instant answers inline."
+    >
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <p className="hero-badge">Windows &amp; macOS · Local-first · Open source</p>
+          <h1 className="hero-title">A calculator that thinks in plain text.</h1>
+          <p className="hero-subtitle">
+            Stack notes, variables, and list pipelines line by line. Instant answers right where you type — no
+            spreadsheet ceremony, no cloud account, no clutter.
+          </p>
 
-                <p>
-                    <strong>Run-Calc</strong> is a high-speed <strong>desktop calculator</strong> for Windows and Mac that empowers you to <strong>calculate the way you think</strong>. Designed to feel like a natural <strong>notepad</strong> rather than a rigid form, it allows you to jot down notes, stack equations line by line, and get <strong>instant answers</strong> exactly where you type them. Whether you are performing quick analysis or detailed planning, Run-Calc keeps your momentum high by delivering <strong>inline results</strong> the moment you press Enter.
-                </p>
+          <div className="hero-cta-row">
+            <a
+              className="hero-btn hero-btn--primary"
+              href="https://github.com/Zaitsev/run-calc/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Download size={16} aria-hidden="true" />
+              Download Run-Calc
+            </a>
+            <a className="hero-btn hero-btn--secondary" href="/getting-started">2-Minute Tour →</a>
+            <a className="hero-btn hero-btn--secondary" href="/operations#examples">See Examples</a>
+          </div>
 
-                <h2>Why Choose Run-Calc?</h2>
+          <p className="hero-actions-note">Free · Windows &amp; macOS · No account required</p>
+        </div>
 
-                <ul className="emoji-list">
-                    <li><span className="emoji-bullet">⌨️</span><span><strong>Calculate Naturally:</strong> Type expressions naturally &mdash; like <code>42 + 3 * 4 - 5 * ( 2 + sin(3 + 2 * pi / 2) )</code> &mdash; and get results instantly without searching for a keypad.</span></li>
-                    <li><span className="emoji-bullet">❓</span><span><strong>Ask questions:</strong> <code>?? what is the speed of light in nautical miles per second?</code> <span>(😊 161874.97 nautical miles per second)</span></span></li>
-                    <li><span className="emoji-bullet">⚡</span><span><strong>Fluid Momentum:</strong> Start any new line with <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code> to automatically continue calculating from your previous result.</span></li>
-                    <li><span className="emoji-bullet">🛠️</span><span><strong>Powerful Data Tools:</strong> Use <strong>variables</strong> to store values and <strong>pipelines</strong> to filter, map, or sum lists of data step-by-step.</span></li>
-                    <li><span className="emoji-bullet">🎨</span><span><strong>Personalized Themes:</strong> Switch between built-in Dark, Light, and High Contrast modes, or install any community-made theme directly from the Open VSX registry.</span></li>
-                    <li><span className="emoji-bullet">🤖</span><span><strong>AI (BYOK):</strong> Connect your own AI provider to ask complex questions or generate ready-to-run calculation lines.</span></li>
-                    <li><span className="emoji-bullet">🚀</span><span><strong>Lightweight Performance:</strong> Enjoy an ultra-lean footprint that stays out of your way while you work.</span></li>
-                    <li><span className="emoji-bullet">📖</span><span><strong>Readable by Design:</strong> Calculations stay in <strong>plain text</strong>, making your work easy to scan, revisit, and share as notes.</span></li>
-                    <li><span className="emoji-bullet">🔒</span><span><strong>Local-First Privacy:</strong> Your worksheets and settings stay securely on your machine, ensuring your data remains private.</span></li>
-                </ul>
-            </section>
-            <section className="panel hero-panel">
-                <h2 className="hero-title">Type naturally. Press Enter. Get instant answers inline.</h2>
-                <p className="hero-badge">Desktop app for everyday math, planning,   and quick analysis</p>
-                <h3>Easy calculate</h3>
-                <p><img src="/images/im0.png" alt="Basic arithmetic" /></p>
-                <h3>Any conversions (AI powered)</h3>
-                <p><img src="/images/im1.png" alt="AI powered conversions" /></p>
-                <p className="hero-subtitle">
-                    Run-Calc lets you calculate the way you think. Write one line after another, keep your notes,
-                    and see results exactly where you typed the expression.
-                </p>
-                <div className="hero-cta-row">
-                    <a className="hero-btn hero-btn--primary" href="/operations">See how it works</a>
-                    <a className="hero-btn hero-btn--secondary" href="/worksheets">Manage worksheets</a>
-                    <a className="hero-btn hero-btn--secondary" href="/shortcuts">View shortcuts</a>
-                    <a className="hero-btn hero-btn--secondary" href="/functions">Browse functions</a>
-                    <a className="hero-btn hero-btn--secondary" href="/byok">Set up BYOK</a>
-                </div>
-            </section>
+        <figure className="hero-media">
+          <img
+            src="/images/overview-hero.png"
+            alt="Run-Calc desktop window showing plain-text notes, everyday arithmetic, variables, and inline results"
+          />
+          <figcaption className="media-caption">
+            Notes, everyday math, and inline results in one plain-text worksheet.
+          </figcaption>
+        </figure>
+      </section>
 
-            <section className="panel">
-                <h2 className="icon-heading"><ThumbsUp size={20} />Why people like Run-Calc</h2>
-                <ul>
-                    <li>No button hunting: just type expressions like <code>2+3*4</code> and press <code>Enter</code>.</li>
-                    <li>Keep momentum: start next line with <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code> to continue from the last result.</li>
-                    <li>Local-first and practical: your worksheet and settings stay on your machine.</li>
-                    <li>Optional AI (BYOK): you choose provider and key only if you want it.</li>
-                </ul>
-            </section>
+      <section className="landing-section">
+        <div className="landing-section-header">
+          <h2 className="landing-section-title">Built for real work</h2>
+          <p className="landing-section-subtitle">
+            Everything stays local, readable, and one keystroke away.
+          </p>
+        </div>
+        <div className="bento-grid">
+          <article className="bento-card bento-card--wide">
+            <h3 className="icon-heading"><Wrench size={18} />Variables &amp; list pipelines</h3>
+            <p>
+              Assign values once and transform lists step by step with <code>|</code> pipelines. Chain calculations
+              cleanly without opening a spreadsheet.
+            </p>
+            <WorksheetBlock
+              code={`@bills = [45, 72, 18]\n@bills | filter(# > 20) | sum = 117`}
+              copyText={`@bills = [45, 72, 18]\n@bills | filter(# > 20) | sum`}
+            />
+          </article>
 
-            <section className="stat-grid" aria-label="Run-Calc value highlights">
-                <article className="panel stat-card">
-                    <h2 className="icon-heading"><BookOpen size={18} />Readable by design</h2>
-                    <p>
-                        Calculations stay in plain text, so your work is easy to scan, revisit, and share as notes.
-                    </p>
-                </article>
-                <article className="panel stat-card">
-                    <h2 className="icon-heading"><GraduationCap size={18} />Beginner-friendly</h2>
-                    <p>
-                        In-app help stays short and clear. Deeper guides and details live on this site when you need more.
-                    </p>
-                </article>
-                <article className="panel stat-card">
-                    <h2 className="icon-heading"><Zap size={18} />Powerful when needed</h2>
-                    <p>
-                        Variables, pipelines, math functions, themes, and precision controls are ready as your work grows.
-                    </p>
-                </article>
-            </section>
+          <article className="bento-card bento-card--narrow">
+            <h3 className="icon-heading"><Lock size={18} />Private worksheets</h3>
+            <p>
+              Separate topics into independent tabs. Lock sensitive tabs with <kbd>Ctrl/Cmd + L</kbd>, enable
+              auto-lock on inactivity, when minimized or hidden, or on sleep, and export encrypted{' '}
+              <code>.rcalc</code> files protected by your computer&apos;s keyring.
+            </p>
+            <div className="bento-chips">
+              <span>Auto-lock</span>
+              <span>OS Keyring</span>
+              <span>No cloud sync</span>
+            </div>
+          </article>
 
-            <section className="panel">
-                <h2 className="icon-heading"><Map size={20} />Explore the docs</h2>
-                <ul>
-                    <li><a href="/operations"><strong>Operations</strong></a>: expression syntax, variables, comments, functions, and AI flow.</li>
-                    <li><a href="/worksheets"><strong>Worksheets</strong></a>: create, switch, rename, close, and save encrypted worksheet tabs.</li>
-                    <li><a href="/shortcuts"><strong>Shortcuts</strong></a>: keyboard commands to work faster with less friction.</li>
-                    <li><a href="/functions"><strong>Functions</strong></a>: grouped reference for all functions exposed in Run-Calc.</li>
-                    <li><a href="/byok"><strong>AI key Setup</strong></a>: where to create API keys for each provider and what to paste into Run-Calc.</li>
-                    <li><a href="/whats-new"><strong>What's New</strong></a>: latest improvements and behavior updates.</li>
-                    <li><a href="/privacy"><strong>Privacy</strong></a>: data handling summary, policy, and legal links.</li>
-                </ul>
-            </section>
+          <article className="bento-card bento-card--wider">
+            <h3 className="icon-heading"><Sparkles size={18} />AI only when you ask</h3>
+            <p>
+              Start a line with <code>?</code> for a direct answer or <code>??</code> for a step-by-step explanation.
+              Connects with your own API key (OpenAI, Gemini, OpenRouter, Anthropic, or a custom/local endpoint) — no
+              subscription, no proxy.
+            </p>
+            <WorksheetBlock
+              code={`? speed of light in nautical miles`}
+            />
+          </article>
 
-            <section className="panel">
-                <h2 className="icon-heading"><Code2 size={20} />Expression Engine</h2>
-                <p>
-                    Run-Calc expression parsing and evaluation are powered by{' '}
-                    <a href="https://github.com/expr-lang/expr">Expr language</a>.
-                </p>
-            </section>
+          <article className="bento-card bento-card--compact">
+            <h3 className="icon-heading"><Palette size={18} />Your editor, your theme</h3>
+            <p>
+              Switch between Light, Dark, High Contrast, System, or preview and install VS Code themes from Open VSX
+              without leaving the app.
+            </p>
+          </article>
+        </div>
+      </section>
 
-            <section className="panel">
-                <h2 className="icon-heading"><GitHubIcon size={20} />GitHub</h2>
-                <p>
-                    <a href="https://github.com/Zaitsev/run-calc" target="_blank" rel="noopener noreferrer">Run-Calc on GitHub</a> — source code, releases, and issue tracker.
-                </p>
-            </section>
-        </HelpLayout>
-    );
+      <section className="landing-section">
+        <div className="landing-section-header">
+          <h2 className="landing-section-title icon-heading"><FileCode2 size={22} />See what fits in ten lines</h2>
+          <p className="landing-section-subtitle">
+            Copy any plain-text worksheet straight into Run-Calc.
+          </p>
+        </div>
+        <div className="recipe-grid">
+          <article className="recipe-card">
+            <h3>Freelance Estimate</h3>
+            <p>Calculate hours, rate, and tax inline.</p>
+            <WorksheetBlock
+              title="freelance-estimate.rcalc"
+              code={`hours = 18\nrate = 95\nsubtotal = hours * rate = 1710\nsubtotal * 1.21 = 2069.1 " with 21% VAT`}
+              copyText={`hours = 18\nrate = 95\nsubtotal = hours * rate\nsubtotal * 1.21 " with 21% VAT`}
+            />
+          </article>
+
+          <article className="recipe-card">
+            <h3>Filtered Expenses</h3>
+            <p>Filter a list and compute totals in one pass.</p>
+            <WorksheetBlock
+              title="filtered-expenses.rcalc"
+              code={`@expenses = [14.5, 89, 32, 120, 9.5]\n@expenses | filter(# >= 20) | sum = 241\n@expenses | mean = 53`}
+              copyText={`@expenses = [14.5, 89, 32, 120, 9.5]\n@expenses | filter(# >= 20) | sum\n@expenses | mean`}
+            />
+          </article>
+
+          <article className="recipe-card recipe-card--full">
+            <h3>AI Unit Lookup</h3>
+            <p>Ask inline — AI inserts transparent, editable calculation lines.</p>
+            <WorksheetBlock
+              title="ai-unit-lookup.rcalc"
+              code={`? speed of light in nautical miles\n" Calculates the speed of light in international nautical miles per second by dividing 299,792,458 m/s by 1,852 meters per nautical mile.\n" Speed of light in meters per second\nc_mps_val = 299792458 = 299792458\n" Meters in one international nautical mile\nmeters_per_nmi_val = 1852 = 1852\n" Speed of light in nautical miles per second\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val = 161874.9773`}
+              copyText={`? speed of light in nautical miles\nc_mps_val = 299792458\nmeters_per_nmi_val = 1852\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val`}
+            />
+          </article>
+        </div>
+        <p className="recipe-footer-link">
+          <a href="/operations#examples">Explore more copy-pasteable worksheets →</a>
+        </p>
+      </section>
+
+      <section className="landing-section">
+        <div className="landing-section-header">
+          <h2 className="landing-section-title icon-heading"><Map size={22} />Documentation</h2>
+        </div>
+        <div className="docs-grid">
+          <a className="doc-card" href="/getting-started">
+            <strong>Getting Started</strong>
+            <span>Two-minute tour of expressions, precision, and tabs.</span>
+          </a>
+          <a className="doc-card" href="/operations">
+            <strong>Operations</strong>
+            <span>Syntax, variables, list pipelines, and gutter cues.</span>
+          </a>
+          <a className="doc-card" href="/worksheets">
+            <strong>Worksheets</strong>
+            <span>Tabs, password locking, auto-lock, and encrypted .rcalc files.</span>
+          </a>
+          <a className="doc-card" href="/functions">
+            <strong>Functions</strong>
+            <span>Built-in math functions, list helpers, and constants.</span>
+          </a>
+          <a className="doc-card" href="/byok">
+            <strong>AI Assistant</strong>
+            <span>Inline ? and ?? prompts with your own API key.</span>
+          </a>
+          <a className="doc-card" href="/themes">
+            <strong>Themes</strong>
+            <span>Built-in themes and Open VSX community themes.</span>
+          </a>
+          <a className="doc-card" href="/shortcuts">
+            <strong>Shortcuts</strong>
+            <span>Keyboard commands for editing, evaluation, and tabs.</span>
+          </a>
+          <a className="doc-card" href="/whats-new">
+            <strong>What&apos;s New</strong>
+            <span>Recent features, fixes, and release notes.</span>
+          </a>
+        </div>
+      </section>
+    </HelpLayout>
+  );
 }

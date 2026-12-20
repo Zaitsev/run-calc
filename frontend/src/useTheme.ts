@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Events } from '@wailsio/runtime';
 
 export type ThemeType = 'light' | 'dark' | 'light-high-contrast' | 'dark-high-contrast' | 'system' | 'custom';
 
@@ -247,21 +248,40 @@ function applyTheme(themeState: ThemeState): void {
     }
 }
 
+function parseStoredTheme(raw: string | null): ThemeState {
+    if (!raw) return DEFAULT_THEME;
+    try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && parsed.type
+            ? parsed
+            : { type: parsed as ThemeType };
+    } catch {
+        return { type: raw as ThemeType };
+    }
+}
+
 export function useTheme() {
-    const [theme, setThemeState] = useState<ThemeState>(() => {
-        const raw = localStorage.getItem(THEME_KEY);
-        if (!raw) return DEFAULT_THEME;
-        try {
-            const parsed = JSON.parse(raw);
-            return parsed.type ? parsed : { type: parsed }; 
-        } catch {
-            return { type: raw as ThemeType };
-        }
-    });
+    const [theme, setThemeState] = useState<ThemeState>(() =>
+        parseStoredTheme(localStorage.getItem(THEME_KEY))
+    );
+    const lastAppliedJsonRef = useRef<string>('');
+    const fromExternalSyncRef = useRef(false);
 
     useLayoutEffect(() => {
         applyTheme(theme);
-        localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+        const serialized = JSON.stringify(theme);
+        lastAppliedJsonRef.current = serialized;
+        const isExternal = fromExternalSyncRef.current;
+        fromExternalSyncRef.current = false;
+
+        if (!isExternal) {
+            localStorage.setItem(THEME_KEY, serialized);
+            try {
+                Events.Emit('theme:changed', serialized);
+            } catch {
+                // Ignore when running outside Wails runtime
+            }
+        }
 
         if (theme.type !== 'system') {
             return;
@@ -272,6 +292,42 @@ export function useTheme() {
         mq.addEventListener('change', listener);
         return () => mq.removeEventListener('change', listener);
     }, [theme]);
+
+    useEffect(() => {
+        const applyExternalSerialized = (raw: string | null) => {
+            if (!raw || raw === lastAppliedJsonRef.current) {
+                return;
+            }
+            fromExternalSyncRef.current = true;
+            setThemeState(parseStoredTheme(raw));
+        };
+
+        const onStorage = (event: StorageEvent) => {
+            if (event.key !== THEME_KEY) {
+                return;
+            }
+            applyExternalSerialized(event.newValue);
+        };
+        window.addEventListener('storage', onStorage);
+
+        let unsubEvent: (() => void) | undefined;
+        try {
+            unsubEvent = Events.On('theme:changed', (ev) => {
+                const payload = ev?.data ?? ev;
+                const raw = typeof payload === 'string'
+                    ? payload
+                    : (payload && typeof payload === 'object' ? JSON.stringify(payload) : null);
+                applyExternalSerialized(raw);
+            });
+        } catch {
+            // Ignore when running outside Wails runtime
+        }
+
+        return () => {
+            window.removeEventListener('storage', onStorage);
+            unsubEvent?.();
+        };
+    }, []);
 
     return { theme, setTheme: setThemeState };
 }

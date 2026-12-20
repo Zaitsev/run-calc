@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d15cf478403056e758efe5546e4c5071259f009a0d24eecad2782cba066b14e1",
+  "claims": [
+    {
+      "id": "claim_17aabe9825a84b5fb77647ec7c543dd8",
+      "statement": "Users can create, switch, rename (double-click or context menu), close/delete (tab '×', middle-click, or context menu), and clear worksheets via the tab bar and confirmation modal; at least one worksheet must always remain, and locked worksheets cannot be renamed or deleted.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/ClearWorksheetModal.tsx",
+          "version": "repo-file-v1:sha256:4ccee693224ddc58a1d15d8648b513ecc6961e580b1e64e2c9bfc237a6028209"
+        },
+        {
+          "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
+        }
+      ]
+    },
+    {
+      "id": "claim_230bdbf9c8634ccda9eadfff5faa917b",
+      "statement": "Worksheet locking hides content behind a lock screen (Lock tab icon), marks unlocked protected tabs with a LockOpen icon, hashes passwords locally with PBKDF2-SHA256 (310,000 iterations, 16-byte random salt), and requires unlocking before removing protection.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/components/PasswordDialog.tsx",
+          "version": "repo-file-v1:sha256:0c14b384e6494d9a1c108035e43ffc3821a92a3a081d1b803505964a9ae0d5c1"
+        },
+        {
+          "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
+        },
+        {
+          "resource": "repo://frontend/src/utils/worksheetLock.ts",
+          "version": "repo-file-v1:sha256:53badb377e4886cf3c7356b7ff4e183c70c7c767efad637183c716106fc2f9c3"
+        }
+      ]
+    },
+    {
+      "id": "claim_27d7aae984044e579f018f31477185af",
+      "statement": "Protected unlocked worksheets support automatic re-locking via inactivity timeout (Off to 30 minutes, default 5 minutes), window minimize/hide (default on), and system sleep/resume detection (default on, >2-minute gap).",
+      "evidence": [
+        {
+          "resource": "repo://app.go",
+          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+        },
+        {
+          "resource": "repo://frontend/src/components/SettingsPanel.tsx",
+          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e4cd5764f324cc1bae920eb5ecb6887",
+      "statement": "Save to file encrypts worksheet payloads with AES-256-GCM into '.rcalc' files and stores the random 32-byte key in the local OS keyring under 'run-calc-worksheets' (Windows Credential Manager, macOS Keychain, Linux Secret Service without disk fallback), making encrypted files device- and user-bound.",
+      "evidence": [
+        {
+          "resource": "repo://app.go",
+          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+        },
+        {
+          "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
+        },
+        {
+          "resource": "repo://secure_worksheet_darwin.go",
+          "version": "repo-file-v1:sha256:cf222111534d71e9bc748777375ffdc225659c12e72be0d09172e48d5374478d"
+        },
+        {
+          "resource": "repo://secure_worksheet_linux.go",
+          "version": "repo-file-v1:sha256:aa7df0d587c14e371b3620c891e39c5697af1b95e75ecf6a3b56a4781e36a92a"
+        },
+        {
+          "resource": "repo://secure_worksheet_windows.go",
+          "version": "repo-file-v1:sha256:96dd45f9bb25b1452563848995b24bad1ad9c0b3c87356486d67b8bb5f2ce42a"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1d9ea69aa5941e2864fdefa3df6c09f",
+      "statement": "Export plain text writes readable '.rcalc.json' files with lock metadata stripped, while Load from file decrypts '.rcalc' files into the target tab, renames the tab to the filename, and prompts for the worksheet password if the saved worksheet was locked.",
+      "evidence": [
+        {
+          "resource": "repo://app.go",
+          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+        },
+        {
+          "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
+          "version": "repo-file-v1:sha256:dd262445d26be8abd90646350d34e5895179d4a128c9400b1d49674211b02c42"
+        }
+      ]
+    },
+    {
+      "id": "claim_d87a2116aa4f466dade27b7a7dd0e2cd",
+      "statement": "Run-Calc operates local-first with no user accounts, no cloud sync, and no telemetry; worksheets and preferences remain stored locally on the user's device.",
+      "evidence": [
+        {
+          "resource": "repo://PRIVACY_POLICY.md",
+          "version": "repo-file-v1:sha256:6ff27841c15d9214e15aa0201ddb0f4de4f45aafa62bbe3fbd6239b5ec0efef2"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-19T11:15:48.346Z"
+  }
+}

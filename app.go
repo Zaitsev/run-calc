@@ -25,6 +25,13 @@ type App struct {
 	app        *application.App
 	mainWindow *application.WebviewWindow
 
+	helpWindowMu      sync.Mutex
+	helpWindow        *application.WebviewWindow
+	helpWindowClosing atomic.Bool
+
+	windowThemeModeMu sync.RWMutex
+	windowThemeMode   string
+
 	minimiseToTrayOnClose atomic.Bool
 	allowCloseOnce        atomic.Bool
 
@@ -56,6 +63,7 @@ func (a *App) ServiceStartup(ctx context.Context, _ application.ServiceOptions) 
 
 // ServiceShutdown is called when the application shuts down
 func (a *App) ServiceShutdown() error {
+	a.destroyHelpWindow()
 	a.stopTray()
 	if a.sleepMonitorCancel != nil {
 		a.sleepMonitorCancel()
@@ -152,12 +160,11 @@ func (a *App) showAbout() {
 }
 
 func (a *App) openHelp() {
-	if a.app != nil {
-		a.app.Event.Emit("menu:help:open", nil)
-	}
+	a.OpenHelpWindow("")
 }
 
 func (a *App) quit() {
+	a.destroyHelpWindow()
 	a.allowCloseOnce.Store(true)
 	if a.app != nil {
 		a.app.Quit()
@@ -167,17 +174,21 @@ func (a *App) quit() {
 func (a *App) beforeClose() bool {
 	if a.allowCloseOnce.Load() {
 		a.allowCloseOnce.Store(false)
+		a.destroyHelpWindow()
 		return false
 	}
 
 	if runtime.GOOS != "windows" && runtime.GOOS != "darwin" {
+		a.destroyHelpWindow()
 		return false
 	}
 
 	if !a.minimiseToTrayOnClose.Load() {
+		a.destroyHelpWindow()
 		return false
 	}
 
+	a.hideHelpWindow()
 	if a.app != nil {
 		a.app.Event.Emit("window:hidden", nil)
 	}
@@ -232,6 +243,7 @@ func (a *App) SetMinimiseToTrayOnClose(enabled bool) {
 }
 
 func (a *App) SetWindowTheme(mode string) {
+	a.setWindowThemeMode(mode)
 	a.applyNativeWindowTheme(mode)
 }
 

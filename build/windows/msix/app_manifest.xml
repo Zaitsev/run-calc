@@ -5,49 +5,62 @@
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap3">
-  
+  IgnorableNamespaces="uap uap3 rescap">
+
   <Identity
     Name="VladZaitsev.Run-Calc"
     Publisher="CN=9B7E30DB-5D4F-41F4-9A64-A0FE774F4A33"
     Version="7.0.0.0"
     ProcessorArchitecture="x64" />
-  
+
   <Properties>
     <DisplayName>Run-Calc</DisplayName>
     <PublisherDisplayName>Vlad Zaitsev</PublisherDisplayName>
-    <Description>Run-Calc Calculator Application</Description>
-    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Run-Calc is a modern multi-line calculator with AI features — type expressions, press Enter, see results inline.</Description>
+    <Logo>store-assets\StoreLogo\StoreLogo.scale-200.png</Logo>
   </Properties>
-  
+
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
   </Dependencies>
-  
+
   <Resources>
     <Resource Language="en-us" />
   </Resources>
-  
+
   <Applications>
     <Application Id="RunCalc" Executable="Run-Calc.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Run-Calc"
-        Description="Run-Calc Calculator Application"
-        BackgroundColor="transparent"
-        Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        Description="Modern multi-line calculator with AI features"
+        BackgroundColor="#FFFFFF"
+        Square150x150Logo="store-assets\Square150x150Logo\Square150x150Logo.scale-100.png"
+        Square44x44Logo="store-assets\Square44x44Logo\Square44x44Logo.scale-100.png">
+        <uap:DefaultTile
+          Wide310x150Logo="store-assets\Wide310x150Logo\Wide310x150Logo.scale-100.png"
+          Square310x310Logo="store-assets\Square310x310Logo\Square310x310Logo.scale-100.png"
+          ShortName="Run-Calc" />
+        <uap:SplashScreen Image="store-assets\Wide310x150Logo\Wide310x150Logo.scale-200.png" />
       </uap:VisualElements>
-      
+
       <Extensions>
         <desktop:Extension Category="windows.fullTrustProcess" Executable="Run-Calc.exe" />
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="run-calc" />
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
-  
+
   <Capabilities>
+    <!--
+      runFullTrust (restricted capability) is required because:
+      - Run-Calc is a Wails desktop application that requires Win32 APIs
+      - System tray integration for quick access from taskbar
+      - Direct window and UI event handling via Win32
+    -->
     <rescap:Capability Name="runFullTrust" />
-    
+    <!-- internetClient: needed for AI query features and downloading custom themes from the theme store -->
+    <Capability Name="internetClient" />
   </Capabilities>
 </Package>

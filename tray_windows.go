@@ -412,24 +412,47 @@ func applyEfficiencyToSingleProcess(pid uint32, state PROCESS_POWER_THROTTLING_S
 	procSetPriorityClass.Call(hProcess, priorityClass)
 }
 
-func (a *App) applyNativeWindowTheme(mode string) {
-	if a.mainWindow == nil {
-		return
-	}
-	hwndPtr := a.mainWindow.NativeWindow()
-	if hwndPtr == nil {
-		return
-	}
-	var isDark bool
+func initialWindowBackgroundColour() application.RGBA {
+	return windowBackgroundColourForMode("system")
+}
+
+func resolveNativeDarkMode(mode string) bool {
 	switch mode {
 	case "dark":
-		isDark = true
+		return true
 	case "light":
-		isDark = false
+		return false
 	default:
-		isDark = w32.IsCurrentlyDarkMode()
+		return w32.IsCurrentlyDarkMode()
+	}
+}
+
+func windowBackgroundColourForMode(mode string) application.RGBA {
+	if resolveNativeDarkMode(mode) {
+		return application.NewRGBA(20, 30, 45, 255)
+	}
+	return application.NewRGBA(249, 251, 252, 255)
+}
+
+func (a *App) applyNativeThemeToWindow(win *application.WebviewWindow, mode string) {
+	if win == nil {
+		return
+	}
+	isDark := resolveNativeDarkMode(mode)
+	win.SetBackgroundColour(windowBackgroundColourForMode(mode))
+	hwndPtr := win.NativeWindow()
+	if hwndPtr == nil {
+		return
 	}
 	application.InvokeAsync(func() {
 		w32.SetTheme(uintptr(hwndPtr), isDark)
 	})
+}
+
+func (a *App) applyNativeWindowTheme(mode string) {
+	a.applyNativeThemeToWindow(a.mainWindow, mode)
+	a.helpWindowMu.Lock()
+	helpWin := a.helpWindow
+	a.helpWindowMu.Unlock()
+	a.applyNativeThemeToWindow(helpWin, mode)
 }

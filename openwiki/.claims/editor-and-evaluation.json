@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:eeae1d5c51ea92a0aa8f1ffced9ad6af584e5ba1d370d3641cb2a38d253307ea",
+  "claims": [
+    {
+      "id": "claim_485fad906e4c46adbb69166a77349504",
+      "statement": "Pressing Enter skips empty lines, comment-only lines, and lines where the cursor is inside a trailing '\\\"' comment; otherwise it evaluates the expression inline as '<expr> = <result>' (or '<label> = <expr> = <result>' for declarations) and writes '= error' with a friendly status message on failure.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        },
+        {
+          "resource": "repo://frontend/src/utils/evalHelpers.ts",
+          "version": "repo-file-v1:sha256:fce8900b0a241073c24173d96716788ddfa1848b449ac5af3bb415b1936e09e0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b543601c063649a5b6318b5ee9664b7b",
+      "statement": "Lines starting with '+', '-', '*', or '/' carry over the nearest finite evaluated numeric result above the cursor, or the declaring variable name when variable-first inlining is enabled.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        }
+      ]
+    },
+    {
+      "id": "claim_d704254891134e30b2b692e4aedbce7c",
+      "statement": "Background shadow verification flags out-of-date and unevaluated lines and displays the StaleBanner ('Re-evaluate All' and 'Auto-eval: on/off'), except when any worksheet line calls non-deterministic uniform() or normal().",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        },
+        {
+          "resource": "repo://frontend/src/components/StaleBanner.tsx",
+          "version": "repo-file-v1:sha256:ca5f815682f7e8dd7f95e31a1e6e6f0dd6969452dc02fe3abb5f53b1f7b6469e"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        }
+      ]
+    },
+    {
+      "id": "claim_130fb2a8a84349ffbbafa3423b6d6572",
+      "statement": "The left gutter renders 1-based line numbers, click-to-mark toggling, hover '+' buttons to insert lines above/below, and a single prioritized status icon: '!' (error), '~0' (rounded to zero), '≈' (truncated), a RotateCw icon (stale), '?' (AI prompt), '@' (variable declaration), or '◆' (marked line).",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        }
+      ]
+    },
+    {
+      "id": "claim_1cad5a380ffd45b590cf0f4004616fba",
+      "statement": "Editor autocomplete displays up to 5 prefix-matched suggestions after 300ms (hiding after 3000ms idle), ordered as variables then functions then constants, and typing '@' restricts suggestions to worksheet variables.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        },
+        {
+          "resource": "repo://frontend/src/utils/editorIntelligence.ts",
+          "version": "repo-file-v1:sha256:eef94844a9fe7b713a3c8e8e0fd653bbb86b967b6726d1b53d4937c6ddfea84b"
+        }
+      ]
+    },
+    {
+      "id": "claim_93ab79be012a454eaff334cb477430fd",
+      "statement": "Hovering an evaluated numeric line reveals an inline Copy result button (Copy icon), and when the clipboard holds a numeric value with clipboard preview enabled, an inline paste pill (ClipboardPaste icon + <number>) appears on the active line.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        }
+      ]
+    },
+    {
+      "id": "claim_33850b0cd80d4559990f862e3878960f",
+      "statement": "Display precision supports Auto (10 decimal places), Full (no rounding), and fixed 0 to 15 decimal places with quick presets (Full, Financial 2, Intermediate 4, Auto 10), optional Scientific mode for |value| >= 1e7 or < 1e-7, and dot/comma/system decimal delimiters.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/PrecisionPopover.tsx",
+          "version": "repo-file-v1:sha256:d605f25294d29c9628be22e6042d4bc0fcc45d918eac424da292cd726a97f01d"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        },
+        {
+          "resource": "repo://frontend/src/utils/formatting.ts",
+          "version": "repo-file-v1:sha256:51e89298ca4825b4396635dbaabbbb412c45dd2ca0b9324a4419bc89bddee324"
+        }
+      ]
+    },
+    {
+      "id": "claim_9cfce143ceaf4391ac726c53433a1932",
+      "statement": "Pressing '+', '-', '*', or '/' with a full single-line selection (or a selection whose removal leaves only whitespace on that line, checked via isLineEmptyAfterRemovingSelection) carries over the previous evaluated result, while partial-line selections with remaining non-whitespace text and multi-line selections insert the literal operator.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.test.ts",
+          "version": "repo-file-v1:sha256:05c5e1552baf43245bb8e622efa7e4cd359b4ed1fa64b72089e5e97cecddec0f"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-19T11:15:48.346Z"
+  }
+}

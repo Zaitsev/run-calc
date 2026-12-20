@@ -21,11 +21,11 @@ export function HelpList({ items }: HelpListProps) {
     return (
         <>
             {segments.map((seg, i) => (
-                <div className="help-subsection" key={i}>
+                <div className="help-subsection" key={`${i}-${seg.header ?? 'seg'}`}>
                     {seg.header && <h3 className="help-subsection-header">{seg.header}</h3>}
                     {seg.items.length > 0 && (
                         <ul>
-                            {seg.items.map((item) => <li key={item}>{item}</li>)}
+                            {seg.items.map((item, idx) => <li key={`${idx}-${item.slice(0, 24)}`}>{item}</li>)}
                         </ul>
                     )}
                 </div>

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:96d38405313282bfa68b30b7c39c97a9169a0fd58cb526ebfc52c6089d60af0b",
+  "claims": [
+    {
+      "id": "claim_cf42c9526aa34a8b94cd84610d9b320d",
+      "statement": "Lines starting with '?' trigger an AI query on Enter; the editor strips one leading '?' before sending the prompt, and the backend enables Explanation Mode when the remaining prompt begins with '??' (requiring '???' in the editor).",
+      "evidence": [
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        },
+        {
+          "resource": "repo://frontend/src/lineExpression.ts",
+          "version": "repo-file-v1:sha256:7e4020a94eb81dec298684bb7684229dc00f5ba301831d3be30d0bfae04ca43a"
+        }
+      ]
+    },
+    {
+      "id": "claim_57ccd1496dc64ca5bf38b4609ba095ea",
+      "statement": "Successful AI responses are inserted directly below the '?' line (numeric answers as 'ai0 = <value>', text/comments as '\\\"' comment lines, and generated code lines with markdown fences stripped) followed by automatic recalculation of all worksheet expressions.",
+      "evidence": [
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f4fc8de2490454fb1c091f72cf6ac2c",
+      "statement": "AI context mode supports 'above' (default, sending lines above the '?' line without computed '= result' suffixes) and 'full' (sending the entire worksheet content).",
+      "evidence": [
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        },
+        {
+          "resource": "repo://frontend/src/hooks/useEvaluation.ts",
+          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+        }
+      ]
+    },
+    {
+      "id": "claim_29b338070c9342afbe15ca72b0f429a3",
+      "statement": "BYOK AI settings provide five provider presets (OpenAI, Gemini, OpenRouter, Anthropic via OpenRouter, and Custom), allow local HTTP loopback endpoints only under the Custom preset, require HTTPS for all non-local endpoints, and enforce a 5 to 180 second request timeout (default 45s).",
+      "evidence": [
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        },
+        {
+          "resource": "repo://frontend/src/AISettings.tsx",
+          "version": "repo-file-v1:sha256:057a7946321c422b632b2d4673eabca177f38345d0450d52587af2be3dd53c23"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c7f2a9e26074c6d8686262a4aa30039",
+      "statement": "Saving AI settings requires passing a live 'Test and Save' health check; failed tests keep the draft unsaved and offer 'Revert changes', while changing a Custom endpoint with an existing key is blocked unless 'Allow key reuse across custom URLs' is enabled.",
+      "evidence": [
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        },
+        {
+          "resource": "repo://frontend/src/AISettings.tsx",
+          "version": "repo-file-v1:sha256:057a7946321c422b632b2d4673eabca177f38345d0450d52587af2be3dd53c23"
+        },
+        {
+          "resource": "repo://frontend/src/contexts/AIContext.tsx",
+          "version": "repo-file-v1:sha256:6001b21a87cde9e641297cd5dc511e1c4b68b61bfacf2c4b49bc72ad08d56e4e"
+        }
+      ]
+    },
+    {
+      "id": "claim_337719a34ac14f94bd017e06f3b60be5",
+      "statement": "AI API keys are stored per provider preset in the OS native credential store under service 'run-calc', with an optional Linux-only file fallback ('Alternative key storage (Linux)') when secure storage is unavailable.",
+      "evidence": [
+        {
+          "resource": "repo://PRIVACY_POLICY.md",
+          "version": "repo-file-v1:sha256:6ff27841c15d9214e15aa0201ddb0f4de4f45aafa62bbe3fbd6239b5ec0efef2"
+        },
+        {
+          "resource": "repo://ai_stub.go",
+          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf35b5c0326642a492b35c58fcac07b4",
+      "statement": "The AI Debug Log drawer displays session AI requests in reverse chronological order with expandable details for model/endpoint, context mode/line count, system prompt, user prompt, parsed JSON output or error, and raw debug data, plus a Clear button.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/AIDebugDrawer.tsx",
+          "version": "repo-file-v1:sha256:8759d114336585b73ad8275c1ab870a4994341951eb324ffcaffd622f01ff506"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-15T22:45:42.953Z"
+  }
+}

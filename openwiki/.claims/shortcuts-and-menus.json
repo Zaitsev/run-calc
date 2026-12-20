@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:61fa2dd1f667e72f285e0ac7fb4e96f96e0349b681f7845da60a5bf2a53ef511",
+  "claims": [
+    {
+      "id": "claim_34ea2ed09bd24c73a03df51480e5d9db",
+      "statement": "Primary shortcuts accept Ctrl or Cmd: Ctrl/Cmd+N creates a new worksheet tab, Ctrl/Cmd+L locks the active worksheet, Ctrl/Cmd+Enter inserts a newline without evaluating, Ctrl/Cmd+M toggles a line mark, Alt+Z toggles word wrap, and Ctrl/Cmd + (+/-/0 or mouse wheel) scales font size between 70% and 220%.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/editorShortcuts.ts",
+          "version": "repo-file-v1:sha256:43dadf4b2d3f7ed20ad435f9328b45e9af80b1b68b64119decea3d2f69b7e4dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8bbd452ac844586a9cd9e1297fc05f6",
+      "statement": "In the editor, Tab accepts the top autocomplete suggestion or inserts the numeric clipboard preview value, typing '(', '[', or '{' with selected text wraps the selection, and double-pressing Escape within 420ms hides the main window.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+        },
+        {
+          "resource": "repo://frontend/src/editorShortcuts.ts",
+          "version": "repo-file-v1:sha256:43dadf4b2d3f7ed20ad435f9328b45e9af80b1b68b64119decea3d2f69b7e4dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_37953181c4a3427e81519aaf5348b585",
+      "statement": "The Status Bar displays live status text, an 'AI waiting...' spinner chip during AI queries, quick-toggle chips ('clear', 'wrap: on/off', 'copy: raw/expr', 'auto-eval: on/off', 'prec: ...'), and Lucide icon buttons for Menu, Help, and Settings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/StatusBar.tsx",
+          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4e68f9af93748b5ba18f90bdce32e89",
+      "statement": "The Burger Menu provides New worksheet (which opens the clear-worksheet confirmation modal), Reload app, font size controls, Reset window layout, Open Theme Store, Help, Open Full Help Site, AI Debug Log (with entry count), GitHub, About, and Quit (your work is saved).",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/BurgerMenu.tsx",
+          "version": "repo-file-v1:sha256:df07ceae8fb4ffc927c3df3b518934fa78953bdb98b5a1c175edb22de2bc4d32"
+        },
+        {
+          "resource": "repo://frontend/src/components/StatusBar.tsx",
+          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_c120d3333d4d440294e1782f831e4b30",
+      "statement": "The detached Help Window displays five tabs (Basics, Operations, Shortcuts, Worksheets, New), links to the full documentation site and GitHub releases, closes on Escape, and maintains its own persisted text zoom (70% to 220%) via toolbar stepper, keyboard shortcuts, wheel, or pinch gestures.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/HelpPanel.tsx",
+          "version": "repo-file-v1:sha256:1331900f82b1c9e245d4ab276509a0703e90077e489eec5b92539255c68bee0e"
+        },
+        {
+          "resource": "repo://frontend/src/HelpWindowApp.tsx",
+          "version": "repo-file-v1:sha256:4d4d914b177bfa6d07147c9aa1a6174f1ddeec53f8a237ddb126f81c8698e8bf"
+        },
+        {
+          "resource": "repo://frontend/src/utils/helpZoom.ts",
+          "version": "repo-file-v1:sha256:b04cd5c5c2a398313c4e1f877145a6875a2141a3e249bee55fccda79f0611174"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-19T11:15:48.346Z"
+  }
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowRight, X } from 'lucide-react';
 import { useEditorUI, useStatus, useThemeContext, useUIState } from '../contexts';
 import { AISettingsPanel } from '../AISettings';
 import { ThemeStore } from '../ThemeStore';
@@ -144,7 +145,7 @@ export function SettingsPanel({
                     }}
                     aria-label="Back"
                 >
-                    &#8594;
+                    <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
                 <span className="settings-title">{showThemeStore ? 'Theme Store' : 'Settings'}</span>
             </div>
@@ -642,7 +643,7 @@ export function SettingsPanel({
                                                 aria-label={`Delete saved theme ${entry.name}`}
                                                 title={`Delete ${entry.name}`}
                                             >
-                                                ×
+                                                <X size={13} strokeWidth={2.2} aria-hidden="true" />
                                             </button>
                                         </div>
                                     );
