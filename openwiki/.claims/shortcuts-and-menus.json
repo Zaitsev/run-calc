@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:61fa2dd1f667e72f285e0ac7fb4e96f96e0349b681f7845da60a5bf2a53ef511",
+  "pageVersion": "sha256:48829d16479813f83d8aad2d299617d8df42b7359ab94e0bc57ae7666c9b20b1",
   "claims": [
     {
       "id": "claim_34ea2ed09bd24c73a03df51480e5d9db",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/editorShortcuts.ts",
@@ -22,11 +22,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
         },
         {
           "resource": "repo://frontend/src/editorShortcuts.ts",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
+          "version": "repo-file-v1:sha256:8be6dacc5a151adca62babf426e4b7a2a87963fc1756b65a2df969e741ea1956"
         }
       ]
     },
@@ -50,11 +50,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/BurgerMenu.tsx",
-          "version": "repo-file-v1:sha256:df07ceae8fb4ffc927c3df3b518934fa78953bdb98b5a1c175edb22de2bc4d32"
+          "version": "repo-file-v1:sha256:b1541598717ac22d4dd202b1d322683cddd103024b600bfb0a429d92167baed7"
         },
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
+          "version": "repo-file-v1:sha256:8be6dacc5a151adca62babf426e4b7a2a87963fc1756b65a2df969e741ea1956"
         }
       ]
     },
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/HelpPanel.tsx",
-          "version": "repo-file-v1:sha256:1331900f82b1c9e245d4ab276509a0703e90077e489eec5b92539255c68bee0e"
+          "version": "repo-file-v1:sha256:217316a12a89cf5f63d1876464d208d1dd183514bc3bd4256c6ebdc64d5274ed"
         },
         {
           "resource": "repo://frontend/src/HelpWindowApp.tsx",
@@ -75,10 +75,50 @@
           "version": "repo-file-v1:sha256:b04cd5c5c2a398313c4e1f877145a6875a2141a3e249bee55fccda79f0611174"
         }
       ]
+    },
+    {
+      "id": "claim_99321fc3efb3407f8f351ce60a72fecc",
+      "statement": "Run-Calc supports an optional configurable OS-level global hotkey via Wails GlobalShortcut (default Ctrl+NumLock on Windows with a Win32 RegisterHotKey Ctrl+Pause/Break fallback, CmdOrCtrl+Shift+C elsewhere) that toggles window visibility with a 250ms debounce, pauses active registration during recording, and validates modifier and key rules with clear rejection messages.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/utils/globalHotkey.ts",
+          "version": "repo-file-v1:sha256:432670a85600d6bf5af0034f580977a8f8b2cd11028e82fd8f7ad0ad9813eac8"
+        },
+        {
+          "resource": "repo://global_hotkey.go",
+          "version": "repo-file-v1:sha256:c520996b01ccc21564542db0fc2fe8c4a9a8986b1bc23b85fe860d902e59e119"
+        },
+        {
+          "resource": "repo://global_hotkey_stub.go",
+          "version": "repo-file-v1:sha256:c0dbb63c95d0291213cab348c622c1124fcf08c55433f8c1a121765ee0d7df76"
+        },
+        {
+          "resource": "repo://global_hotkey_windows.go",
+          "version": "repo-file-v1:sha256:f21260a7ed85cc804e1332d883e8359dd3ff24fd2b549f864a83584bf374f1d1"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e83bbf51ad1435d8aec5e9891878510",
+      "statement": "Menu -> About opens a native modal AboutDialog displaying the app logo, APP_VERSION (7.1.1) with copy button, links to Help Docs, What's New, GitHub, Privacy Policy, and Source-Available License.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/AboutDialog.tsx",
+          "version": "repo-file-v1:sha256:b2a7e073434d6f63953e161968c8c1959840ad5ea798f65cba7726086ee0d0af"
+        },
+        {
+          "resource": "repo://frontend/src/components/BurgerMenu.tsx",
+          "version": "repo-file-v1:sha256:b1541598717ac22d4dd202b1d322683cddd103024b600bfb0a429d92167baed7"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-19T11:15:48.346Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

@@ -825,7 +825,7 @@ function App() {
                 continue;
             }
 
-            const numberMatch = text.slice(i).match(/^(\d+(?:[\.,]\d+)?(?:[eE][+\-]?\d+)?)/);
+            const numberMatch = text.slice(i).match(/^(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?)/);
             if (numberMatch) {
                 pushChunk(numberMatch[1], 'number');
                 i += numberMatch[1].length;

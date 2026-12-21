@@ -4,7 +4,7 @@ title: "Editor, Inline Evaluation & Line Behaviors"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-19T11:15:48.346Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
@@ -26,7 +26,7 @@ sources:
     resource: repo://frontend/src/utils/evalHelpers.ts
   - id: openwiki-source-8f7f86ce1428379d3b43ddcf
     resource: repo://frontend/src/utils/formatting.ts
-generated: { by: "antigravity", at: "2026-12-19T11:15:48.346Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Editor, Inline Evaluation & Line Behaviors
@@ -44,12 +44,12 @@ When the user presses **Enter** on a line:
 - **Standard expression line:** Evaluates the expression and replaces the line with `<expression> = <result>` (preserving any trailing `" comment` after the result).
 - **Variable declaration line (`name = expression` or `@name = expression`):** Evaluates the right-hand side and writes `<label> = <expression> = <result>`.
 - **Editing an already-evaluated line:** When the user edits a line that already has ` = <result>`, the old result suffix is stripped before re-evaluating on **Enter**.
-- **Evaluation error:** Replaces the line with `<expression> = error`, keeps the cursor on that line, and shows a beginner-friendly error hint in the status bar (for example, division by zero, unrecognized name, invalid range for `ASIN`/`LOG`, or syntax error).
+- **Evaluation error:** Replaces the line with `<expression> = error`, keeps the cursor on that line, and shows a beginner-friendly error hint in the status bar (for example, division by zero, unrecognized name, invalid range for `ASIN`/`LOG`, integer-only argument errors for `hex`/`bin`/`oct`, or syntax error).
 - **AI prompt line (`?`):** Instead of math evaluation, triggers the AI assistant (see [AI Assistant & BYOK Configuration](ai-assistant.md)).
 
 ## Operator Chaining (Carry-Over From Previous Line)
 
-Starting a line—or replacing a full single-line selection (or leaving only whitespace after removing the selection)—with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite numeric result above the cursor (skipping blank lines, comment/AI-only lines, and unevaluated declarations). Partial-line selections that leave non-whitespace text on the line and multi-line selections insert the literal operator instead without merging lines or discarding unselected text:
+Starting a line—or replacing a full single-line selection (or leaving only whitespace after removing the selection)—with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite numeric result above the cursor (skipping blank lines, comment/AI-only lines, unevaluated declarations, and non-numeric results such as `hex(255) = 0xff`, `bin(6) = 0b110`, or `oct(18) = 0o22`). Partial-line selections that leave non-whitespace text on the line and multi-line selections insert the literal operator instead without merging lines or discarding unselected text:
 
 - **Default mode:** Inserts the previous numeric result before the operator (for example, typing `* 2` below `10 + 5 = 15` evaluates `15* 2`).
 - **Variable-first inlining (optional setting):** When enabled and the nearest evaluated line above is a variable declaration (e.g., `tax = 100 * 0.2 = 20`), Run-Calc inserts the variable name (`tax`) instead of the raw number (`20`) so future edits to that variable stay linked.
@@ -110,7 +110,7 @@ Display formatting is controlled from the **Precision Popover** (accessible from
   - **Quick presets:** **Full**, **Financial (2)**, **Intermediate (4)**, and **Auto (10)**.
 - **Scientific mode:** Toggleable (`Scientific mode`). When enabled, non-zero numbers with `|value| >= 1e7` or `|value| < 1e-7` render in scientific notation (e.g., `1e+7`, `1e-7`).
 - **Decimal delimiter:** Configurable as **Dot (`.`)**, **Comma (`,`)**, or **System** (auto-detected from the OS locale).
-- **Important note for help writers:** Precision affects rendered result text; if a non-zero number rounds to `0` or loses precision at the chosen setting, the gutter shows `~0` or `≈` with the full value on hover.
+- **Important note for help writers:** Precision affects rendered numeric result text; if a non-zero number rounds to `0` or loses precision at the chosen setting, the gutter shows `~0` or `≈` with the full value on hover. Non-numeric results (such as `0xff`, `0b110`, `0o22`, or strings) are preserved as-is during precision/delimiter reformatting. The editor syntax highlighter recognizes decimal, scientific, hexadecimal (`0x`), binary (`0b`), and octal (`0o`) literals (including `_` separators) as numeric tokens.
 
 ## Related Topics
 

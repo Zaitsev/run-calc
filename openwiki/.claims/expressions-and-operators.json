@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3a07b86de332d2d6fb527bbb358b5a214699e553bfac45715997158a6333224f",
+  "pageVersion": "sha256:ac1c08834c703f19c269d8e1fd5aec47217461d54fcf3562a7be70c3314d41a9",
   "claims": [
     {
       "id": "claim_28c43a96492440458b772b4018e9bdf2",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         },
         {
           "resource": "repo://frontend/src/lineExpression.ts",
-          "version": "repo-file-v1:sha256:7e4020a94eb81dec298684bb7684229dc00f5ba301831d3be30d0bfae04ca43a"
+          "version": "repo-file-v1:sha256:c5946d8f965c15a74ac0c710496e2ac9536bea1b2a3746893839c2a712e8feaf"
         }
       ]
     },
@@ -22,11 +22,11 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         },
         {
           "resource": "repo://frontend/src/utils/identifierUtils.ts",
-          "version": "repo-file-v1:sha256:5516b7518d669d09e6ee7f0dc5bb90876895cc6f66548b3e21af4b6f715acd6b"
+          "version": "repo-file-v1:sha256:996d61f5daa6c4672eea5baad2b9be48622ecdaa93ba7ed9e4a8c7cb511bf3a1"
         }
       ]
     },
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         }
       ]
     },
@@ -46,7 +46,7 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         }
       ]
     },
@@ -56,7 +56,7 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         }
       ]
     },
@@ -66,13 +66,35 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e97ea8f4f91461688050bf587493429",
+      "statement": "Numeric literal scanning supports hexadecimal (0x/0X), binary (0b/0B), and octal (0o/0O) integer literals with '_' digit separators (including before '%'), and hex/bin/oct are reserved built-in single-argument base formatter functions usable in both call and pipeline form.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
+        },
+        {
+          "resource": "repo://expr_eval_test.go",
+          "version": "repo-file-v1:sha256:402c3f74e1585dd36dbf71ae974d6d67e247078bf924c0d6443bcbbba124e8a3"
+        },
+        {
+          "resource": "repo://frontend/src/lineExpression.ts",
+          "version": "repo-file-v1:sha256:c5946d8f965c15a74ac0c710496e2ac9536bea1b2a3746893839c2a712e8feaf"
+        },
+        {
+          "resource": "repo://frontend/src/utils/identifierUtils.ts",
+          "version": "repo-file-v1:sha256:996d61f5daa6c4672eea5baad2b9be48622ecdaa93ba7ed9e4a8c7cb511bf3a1"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-18T17:57:12.617Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

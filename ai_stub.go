@@ -84,6 +84,7 @@ Run-Calc syntax is a practical subset of expr-lang syntax.
 
 ## Built-in functions
 Math:      abs  ceil  floor  round  trunc  sqrt  cbrt  pow(x,n)  sign exp log log2 log10 hypot
+Format:    hex(n)  bin(n)  oct(n)
 Trig:      sin  cos  tan  asin  acos  atan  atan2 sinh cosh tanh asinh acosh atanh
 Aggregate: sum  avg  mean  median  min  max  count all any one none filter map find sort reverse flatten uniq first last take
 Random:    uniform()  normal()

@@ -76,6 +76,7 @@ describe('app interaction helpers', () => {
     });
 
     it('maps syntax and math failures to user-friendly messages', () => {
+        expect(getFriendlyEvalErrorMessage('hex expects an integer value')).toContain('whole number');
         expect(getFriendlyEvalErrorMessage('mismatched input )')).toContain('typing mistake');
         expect(getFriendlyEvalErrorMessage('division by zero')).toContain('Division by zero');
         expect(getFriendlyEvalErrorMessage('unknown variable price')).toContain('not recognized');
@@ -163,6 +164,10 @@ describe('app interaction helpers', () => {
 
         expect(reformatComputedLineResult('v = 2/3 = 0.6666666667', '.', 2, false, format)).toBe('v = 2/3 = 0.67');
         expect(reformatComputedLineResult('v = 2/3 " keep', '.', 2, false, format)).toBe('v = 2/3 " keep');
+        expect(reformatComputedLineResult('hex(255) = 0xff', '.', 2, false, format)).toBe('hex(255) = 0xff');
+        expect(reformatComputedLineResult('bin(6) = 0b110', '.', 2, false, format)).toBe('bin(6) = 0b110');
+        expect(reformatComputedLineResult('oct(18) = 0o22', '.', 2, false, format)).toBe('oct(18) = 0o22');
+        expect(reformatComputedLineResult('hex(-255) = -0xff', '.', 2, false, format)).toBe('hex(-255) = -0xff');
     });
 
     it('only exposes evaluated numeric results for result-copy actions', () => {
@@ -192,6 +197,9 @@ describe('app interaction helpers', () => {
 
     it('returns null when only non-numeric results exist above', () => {
         expect(getLastEvaluatedLineInfo('label = "ok" = ok\n', 18)).toBeNull();
+        expect(getLastEvaluatedLineInfo('hex(255) = 0xff\n', 16)).toBeNull();
+        expect(getLastEvaluatedLineInfo('bin(6) = 0b110\n', 15)).toBeNull();
+        expect(getLastEvaluatedLineInfo('oct(18) = 0o22\n', 15)).toBeNull();
     });
 
     it('scans past non-numeric lines to find an evaluated result', () => {

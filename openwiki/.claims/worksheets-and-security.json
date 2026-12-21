@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d15cf478403056e758efe5546e4c5071259f009a0d24eecad2782cba066b14e1",
+  "pageVersion": "sha256:953d48f67272779ed09d3c4906c503a89d87a50340e073ee6ae7be85f6f8233d",
   "claims": [
     {
       "id": "claim_17aabe9825a84b5fb77647ec7c543dd8",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/components/PasswordDialog.tsx",
@@ -44,15 +44,15 @@
       "evidence": [
         {
           "resource": "repo://app.go",
-          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+          "version": "repo-file-v1:sha256:dec6af4f233e19a56086523b18404a456569d495dfb72839b911bd6e5ce698bf"
         },
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
+          "version": "repo-file-v1:sha256:d195ababbcd9a2e53a656c6b638cf594d45d53ff247079a64c6880e20b6ff35c"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
         }
       ]
     },
@@ -62,7 +62,7 @@
       "evidence": [
         {
           "resource": "repo://app.go",
-          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+          "version": "repo-file-v1:sha256:dec6af4f233e19a56086523b18404a456569d495dfb72839b911bd6e5ce698bf"
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
@@ -88,7 +88,7 @@
       "evidence": [
         {
           "resource": "repo://app.go",
-          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+          "version": "repo-file-v1:sha256:dec6af4f233e19a56086523b18404a456569d495dfb72839b911bd6e5ce698bf"
         },
         {
           "resource": "repo://frontend/src/components/WorksheetTabs.tsx",
@@ -102,13 +102,13 @@
       "evidence": [
         {
           "resource": "repo://PRIVACY_POLICY.md",
-          "version": "repo-file-v1:sha256:6ff27841c15d9214e15aa0201ddb0f4de4f45aafa62bbe3fbd6239b5ec0efef2"
+          "version": "repo-file-v1:sha256:3e0a1a797f29ed745633a7b2610f7dc9c3c733a1afa1842af775ffa3334455c8"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-19T11:15:48.346Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

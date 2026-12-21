@@ -4,10 +4,12 @@ title: "Keyboard Shortcuts, Menus & Help Window"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-19T11:15:48.346Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
+  - id: openwiki-source-e1122d9abaa5e732edb2fdd1
+    resource: repo://frontend/src/components/AboutDialog.tsx
   - id: openwiki-source-e5442be4a59a411423c163f1
     resource: repo://frontend/src/components/BurgerMenu.tsx
   - id: openwiki-source-2c7c8c4c05491cae822c7c07
@@ -20,9 +22,17 @@ sources:
     resource: repo://frontend/src/HelpPanel.tsx
   - id: openwiki-source-ff961834d8cfa397b04fcd18
     resource: repo://frontend/src/HelpWindowApp.tsx
+  - id: openwiki-source-30ad3321f342e715bf5b7f09
+    resource: repo://frontend/src/utils/globalHotkey.ts
   - id: openwiki-source-870e66330c29fc0006e12026
     resource: repo://frontend/src/utils/helpZoom.ts
-generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
+  - id: openwiki-source-897167706a0a72dc06d7560c
+    resource: repo://global_hotkey_stub.go
+  - id: openwiki-source-9aa612148dff777ab320950a
+    resource: repo://global_hotkey_windows.go
+  - id: openwiki-source-86253b70f46069fba98d9e28
+    resource: repo://global_hotkey.go
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Keyboard Shortcuts, Menus & Help Window
@@ -52,6 +62,17 @@ Run-Calc accepts either **Ctrl** (Windows/Linux) or **Cmd** (macOS) as the prima
 | **Ctrl/Cmd + L** | Lock active worksheet | Prompts for a lock password (if not yet set) and locks the active worksheet. |
 | **Esc** (once) | Close open popover / menu | Closes open Burger Menu, Precision Popover, or Help Window. |
 | **Esc, Esc** (double-press within 420 ms) | Hide main window | Hides the Run-Calc window when no menu or modal consumes the first Escape. |
+
+### Global Hotkey (System-Wide Toggle)
+
+Run-Calc supports an optional, configurable OS-level global hotkey (configured in **Settings**) that toggles the main window visibility while the app is running (including when hidden to the system tray):
+
+- **Behavior:** Hides the window to tray (with Windows Efficiency Mode) when visible and focused; otherwise shows and focuses it. A 250 ms debounce prevents double-toggling from dual `NumLock`/`Pause` triggers.
+- **Defaults:** `Ctrl+NumLock` on Windows; `CmdOrCtrl+Shift+C` on macOS and Linux. On Windows, `Ctrl+NumLock` registers a Win32 `RegisterHotKey` fallback for `Ctrl+Pause/Break` on keyboards that map `Ctrl+NumLock` to `VK_PAUSE`.
+- **Presets:**
+  - **Windows / Linux:** `Ctrl+NumLock`, `Ctrl+Shift+C`, `Ctrl+Alt+C`, `Alt+Shift+C`, `Ctrl+Shift+Space`.
+  - **macOS:** `CmdOrCtrl+Shift+C`, `CmdOrCtrl+Option+C`, `Ctrl+Option+C`, `CmdOrCtrl+Shift+Space`.
+- **Recording & validation:** While recording a custom shortcut, active hotkey registration is paused so the OS does not intercept the current shortcut. On Windows, `Ctrl+Pause` (`code: 'Pause'`) maps to `Ctrl+NumLock`. Shortcuts without a modifier or with unsupported keys show a clear rejection message explaining supported keys (letters, numbers, punctuation, F1–F24, Space, Enter, Tab, Backspace, Delete, Home/End, Page Up/Down, arrow keys, plus `NumLock` on non-macOS).
 
 ### Zoom / Font Size
 
@@ -93,7 +114,7 @@ The Burger Menu lists the following actions from top to bottom:
 9. **Open Full Help Site** — Opens the full web documentation site in the system browser (`https://run-calc.taalgem.nl/` in production).
 10. **AI Debug Log** (shows `(N)` count when entries exist) — Opens the AI Debug Log drawer.
 11. **GitHub** — Opens `https://github.com/Zaitsev/run-calc` in the system browser.
-12. **About** — Displays the app summary and current version number.
+12. **About** — Opens the **About** modal dialog displaying the app logo, version (`7.1.1`) with copy button, links to **Help Docs**, **What's New**, **GitHub**, **Privacy Policy**, copyright (`© 2026 Vlad Zaitsev`), and **Source-Available License**.
 13. **Quit (your work is saved)** — Exits Run-Calc completely (distinct from minimizing to tray on Windows).
 
 ## In-App Help Window

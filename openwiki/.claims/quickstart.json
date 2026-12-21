@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f5bfb2676a99f94dbb1a23952ca216f070b9f563aaa99d73998f3915fe96dc26",
+  "pageVersion": "sha256:a31be66a3738d199d484913a65eb41de1de0b9fa5f4f2f2d8a796c8fc39afc08",
   "claims": [
     {
       "id": "claim_441c9fc956bd4f3da3b8cea9776f0368",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://app.go",
-          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+          "version": "repo-file-v1:sha256:dec6af4f233e19a56086523b18404a456569d495dfb72839b911bd6e5ce698bf"
         },
         {
           "resource": "repo://main.go",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://app.go",
-          "version": "repo-file-v1:sha256:e220d414a215eab62392ec533304306936a1455a8f088992674f54d6f0cfbbd2"
+          "version": "repo-file-v1:sha256:dec6af4f233e19a56086523b18404a456569d495dfb72839b911bd6e5ce698bf"
         },
         {
           "resource": "repo://main.go",
@@ -34,7 +34,7 @@
         },
         {
           "resource": "repo://tray_windows.go",
-          "version": "repo-file-v1:sha256:4d4cff71c397e0670f53d057a386ca5480fb80bf70c6fcd73ee28786abf110c0"
+          "version": "repo-file-v1:sha256:27d1b94131b9d4d7e78c4aa2931eeb6dbf1bc2d6ffe5b374b55308f77f3b4839"
         }
       ]
     },
@@ -44,7 +44,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/HelpPanel.tsx",
-          "version": "repo-file-v1:sha256:1331900f82b1c9e245d4ab276509a0703e90077e489eec5b92539255c68bee0e"
+          "version": "repo-file-v1:sha256:217316a12a89cf5f63d1876464d208d1dd183514bc3bd4256c6ebdc64d5274ed"
         },
         {
           "resource": "repo://frontend/src/HelpWindowApp.tsx",
@@ -62,21 +62,21 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/components/BurgerMenu.tsx",
-          "version": "repo-file-v1:sha256:df07ceae8fb4ffc927c3df3b518934fa78953bdb98b5a1c175edb22de2bc4d32"
+          "version": "repo-file-v1:sha256:b1541598717ac22d4dd202b1d322683cddd103024b600bfb0a429d92167baed7"
         },
         {
           "resource": "repo://frontend/src/components/StatusBar.tsx",
-          "version": "repo-file-v1:sha256:08083a41b82a207db42ebaab4d31e062d75967882685054ea1ec7c7f14baa7b6"
+          "version": "repo-file-v1:sha256:8be6dacc5a151adca62babf426e4b7a2a87963fc1756b65a2df969e741ea1956"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-19T11:15:48.346Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

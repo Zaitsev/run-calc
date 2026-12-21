@@ -39,17 +39,20 @@ var (
 		"atan":   math.Atan,
 		"atan2":  math.Atan2,
 		"atanh":  math.Atanh,
+		"bin":    binExpr,
 		"cbrt":   math.Cbrt,
 		"ceil":   math.Ceil,
 		"cos":    math.Cos,
 		"cosh":   math.Cosh,
 		"exp":    math.Exp,
 		"floor":  math.Floor,
+		"hex":    hexExpr,
 		"hypot":  hypotExpr,
 		"log":    math.Log,
 		"log10":  math.Log10,
 		"log2":   math.Log2,
 		"mod64":  mod64Expr,
+		"oct":    octExpr,
 		"pow":    math.Pow,
 		"round":  math.Round,
 		"normal": normalExpr,
@@ -132,6 +135,9 @@ var (
 		"sort":          {},
 		"sortby":        {},
 		"reduce":        {},
+		"hex":           {},
+		"bin":           {},
+		"oct":           {},
 	}
 	internalExprReservedNames = func() map[string]struct{} {
 		reserved := make(map[string]struct{}, 50)
@@ -872,11 +878,7 @@ func scanOperandEndForward(expression string, start int) (int, bool) {
 	}
 
 	if isNumericTokenByte(ch) {
-		i := start + 1
-		for i < len(expression) && isNumericTokenByte(expression[i]) {
-			i++
-		}
-		return i, true
+		return scanNumericTokenEnd(expression, start), true
 	}
 
 	return 0, false
@@ -955,6 +957,44 @@ func isSpaceByte(ch byte) bool {
 
 func isNumericTokenByte(ch byte) bool {
 	return (ch >= '0' && ch <= '9') || ch == '.' || ch == 'e' || ch == 'E'
+}
+
+func scanNumericTokenEnd(expression string, start int) int {
+	if expression[start] == '0' && start+1 < len(expression) {
+		switch expression[start+1] {
+		case 'x', 'X':
+			i := start + 2
+			for i < len(expression) && isHexDigitOrUnderscore(expression[i]) {
+				i++
+			}
+			return i
+		case 'b', 'B':
+			i := start + 2
+			for i < len(expression) && (expression[i] == '0' || expression[i] == '1' || expression[i] == '_') {
+				i++
+			}
+			return i
+		case 'o', 'O':
+			i := start + 2
+			for i < len(expression) && ((expression[i] >= '0' && expression[i] <= '7') || expression[i] == '_') {
+				i++
+			}
+			return i
+		}
+	}
+
+	i := start + 1
+	for i < len(expression) && isNumericTokenByte(expression[i]) {
+		i++
+	}
+	return i
+}
+
+func isHexDigitOrUnderscore(ch byte) bool {
+	return (ch >= '0' && ch <= '9') ||
+		(ch >= 'a' && ch <= 'f') ||
+		(ch >= 'A' && ch <= 'F') ||
+		ch == '_'
 }
 
 func isUnaryPrefixByte(expression string, idx int) bool {
@@ -1380,6 +1420,30 @@ func mod64Expr(left interface{}, right interface{}) (int64, error) {
 	}
 
 	return l % r, nil
+}
+
+func hexExpr(value interface{}) (string, error) {
+	return formatIntBase("hex", value, "0x", 16)
+}
+
+func binExpr(value interface{}) (string, error) {
+	return formatIntBase("bin", value, "0b", 2)
+}
+
+func octExpr(value interface{}) (string, error) {
+	return formatIntBase("oct", value, "0o", 8)
+}
+
+func formatIntBase(name string, value interface{}, prefix string, base int) (string, error) {
+	n, err := coerceIntegralInt64(value)
+	if err != nil {
+		return "", fmt.Errorf("%s expects an integer value", name)
+	}
+	if n < 0 {
+		// Convert magnitude without overflowing when n == math.MinInt64.
+		return "-" + prefix + strconv.FormatUint(uint64(-(n+1))+1, base), nil
+	}
+	return prefix + strconv.FormatUint(uint64(n), base), nil
 }
 
 func coerceIntegralInt64(value interface{}) (int64, error) {

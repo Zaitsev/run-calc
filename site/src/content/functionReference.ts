@@ -71,6 +71,9 @@ export const functionReferenceGroups: FunctionGroup[] = [
             { name: 'hypot', signature: 'hypot(x, y[, ...])', description: 'Euclidean norm sqrt(x*x + y*y + ...); accepts numbers or lists.', example: 'hypot(3, 4)' },
             { name: 'trunc', signature: 'trunc(n)', description: 'Truncates fractional part.', example: 'trunc(1.9)' },
             { name: 'sign', signature: 'sign(n)', description: 'Returns -1, 0, or 1 based on sign.', example: 'sign(-42)' },
+            { name: 'hex', signature: 'hex(n) or n | hex', description: 'Formats an integer as hexadecimal with a 0x prefix.', example: 'hex(255)' },
+            { name: 'bin', signature: 'bin(n) or n | bin', description: 'Formats an integer as binary with a 0b prefix.', example: 'bin(6)' },
+            { name: 'oct', signature: 'oct(n) or n | oct', description: 'Formats an integer as octal with a 0o prefix.', example: 'oct(18)' },
         ],
     },
     {

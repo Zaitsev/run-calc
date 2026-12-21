@@ -171,6 +171,10 @@ export function getLastEvaluatedLineInfo(content: string, currentLineStart: numb
             continue;
         }
         const resultText = trimmedBody.slice(equalsIndex + 3).trim();
+        if (!parseNumericText(resultText)) {
+            searchEnd = prevLineStart;
+            continue;
+        }
         const num = Number(resultText.replace(',', '.'));
         if (isFinite(num)) {
             return {value: num, declaredLabel: decl ? decl.label : null};
@@ -194,7 +198,7 @@ export function reformatComputedLineResult(
     }
 
     const resultText = body.slice(equalsIndex + 3).trim();
-    if (resultText.length === 0 || resultText === 'error') {
+    if (resultText.length === 0 || resultText === 'error' || !parseNumericText(resultText)) {
         return lineText;
     }
 
@@ -270,6 +274,10 @@ export function getFriendlyEvalErrorMessage(message: string): string {
 
     if (normalized.includes('expected numeric values') || normalized.includes('expects a numeric value')) {
         return 'This operation needs numbers only. Check for text, empty values, or missing variables.';
+    }
+
+    if (normalized.includes('expects an integer value')) {
+        return 'This function needs a whole number (integer). Round it first (for example: floor(1.5)), then press Enter again.';
     }
 
     if (normalized.includes('requires at least one value')) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2253797e3f437e7ba92494869fd01b6115c0557753c0ef58f80e9ba3673663c0",
+  "pageVersion": "sha256:b4107a87db58a3d53b4decc00cf0e7816300fb5a059378600254bc639379aa23",
   "claims": [
     {
       "id": "claim_c884279d53d64e8cae857b3b58f48b96",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
+          "version": "repo-file-v1:sha256:d195ababbcd9a2e53a656c6b638cf594d45d53ff247079a64c6880e20b6ff35c"
         },
         {
           "resource": "repo://frontend/src/useTheme.ts",
@@ -40,11 +40,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
+          "version": "repo-file-v1:sha256:d195ababbcd9a2e53a656c6b638cf594d45d53ff247079a64c6880e20b6ff35c"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
         }
       ]
     },
@@ -54,17 +54,35 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/components/SettingsPanel.tsx",
-          "version": "repo-file-v1:sha256:31ec68232069152e9e9851aab126f8ee5433306b673b0f00d1d56395e29cc7a9"
+          "version": "repo-file-v1:sha256:d195ababbcd9a2e53a656c6b638cf594d45d53ff247079a64c6880e20b6ff35c"
         },
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3837df3cad4499cb3b855e1bb6b79a9",
+      "statement": "The Settings Window section includes a Global hotkey toggle (stored under calc.window.globalHotkeyEnabled and calc.window.globalHotkeyAccelerator) that hides the preset and custom shortcut controls when off, pauses active hotkey registration while recording, and shows inline validation alerts for invalid combinations.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/SettingsPanel.tsx",
+          "version": "repo-file-v1:sha256:d195ababbcd9a2e53a656c6b638cf594d45d53ff247079a64c6880e20b6ff35c"
+        },
+        {
+          "resource": "repo://frontend/src/constants.ts",
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
+        },
+        {
+          "resource": "repo://frontend/src/utils/globalHotkey.ts",
+          "version": "repo-file-v1:sha256:432670a85600d6bf5af0034f580977a8f8b2cd11028e82fd8f7ad0ad9813eac8"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

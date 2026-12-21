@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:96d38405313282bfa68b30b7c39c97a9169a0fd58cb526ebfc52c6089d60af0b",
+  "pageVersion": "sha256:f64e7b071f6d6d4fd3a26524cc4d807c9796852b350b4a591ef1a9f9f4e8138f",
   "claims": [
     {
       "id": "claim_cf42c9526aa34a8b94cd84610d9b320d",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://frontend/src/lineExpression.ts",
-          "version": "repo-file-v1:sha256:7e4020a94eb81dec298684bb7684229dc00f5ba301831d3be30d0bfae04ca43a"
+          "version": "repo-file-v1:sha256:c5946d8f965c15a74ac0c710496e2ac9536bea1b2a3746893839c2a712e8feaf"
         }
       ]
     },
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -54,7 +54,7 @@
       "evidence": [
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         },
         {
           "resource": "repo://frontend/src/AISettings.tsx",
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         },
         {
           "resource": "repo://frontend/src/AISettings.tsx",
@@ -86,11 +86,11 @@
       "evidence": [
         {
           "resource": "repo://PRIVACY_POLICY.md",
-          "version": "repo-file-v1:sha256:6ff27841c15d9214e15aa0201ddb0f4de4f45aafa62bbe3fbd6239b5ec0efef2"
+          "version": "repo-file-v1:sha256:3e0a1a797f29ed745633a7b2610f7dc9c3c733a1afa1842af775ffa3334455c8"
         },
         {
           "resource": "repo://ai_stub.go",
-          "version": "repo-file-v1:sha256:7c8656b76712d070396e1731c1d329b9c788db090e53d34438232af8f23b61fd"
+          "version": "repo-file-v1:sha256:b4ec9edaddc7a019dfb82fe4a5662a216b942fdeb0209ba059b4602e05eeec40"
         }
       ]
     },
@@ -107,6 +107,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

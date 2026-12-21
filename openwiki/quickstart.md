@@ -4,7 +4,7 @@ title: "Run-Calc Quickstart & Workspace Overview"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-19T11:15:48.346Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
   - id: openwiki-source-a018a3f58c4ca2e584ff3b09
     resource: repo://app.go
@@ -26,7 +26,7 @@ sources:
     resource: repo://tray_stub.go
   - id: openwiki-source-8628a6d979ea98e4ce1988cd
     resource: repo://tray_windows.go
-generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Run-Calc Quickstart & Workspace Overview
@@ -61,6 +61,7 @@ From top to bottom, the main **Run-Calc** window (`1100 × 760` default, `240 ×
 - **Single instance:** Launching Run-Calc while it is already running brings the existing window to the front instead of opening a second instance.
 - **Saved window layout:** Window size and position are persisted locally and can be restored to defaults via **Settings → Window → Reset** or **Menu → Reset window layout**.
 - **Double-Escape hide:** Pressing **Esc** twice quickly (within 420 ms) hides the main window when no menu or dialog consumes the first press.
+- **Global hotkey toggle (optional):** Can be enabled and customized in **Settings → Window → Global hotkey** (default `Ctrl+NumLock` on Windows, `CmdOrCtrl+Shift+C` on macOS/Linux) to toggle the window between hidden-to-tray and focused from any app. See [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md#global-hotkey-system-wide-toggle).
 - **Platform differences:**
   - **Windows:** Displays a system tray icon (`Run-Calc`). Left-clicking restores the window; right-clicking shows **Show Run-Calc** and **Quit (your work is saved)**. Closing the window hides to tray by default (configurable in **Settings → Window → Close button behavior**) and puts the hidden process into Windows Efficiency Mode to reduce background resource usage.
   - **macOS:** Displays a menu-bar tray icon (`Show Run-Calc`, `Quit (your work is saved)`), supports hiding to tray on close by default, reopens on Dock click, and provides native **File**, **View**, **Help**, **App**, and **Edit** menu-bar menus.

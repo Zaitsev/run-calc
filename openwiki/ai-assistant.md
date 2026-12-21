@@ -4,7 +4,7 @@ title: "AI Assistant & BYOK Configuration"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T22:45:42.953Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
   - id: openwiki-source-81269f35a2f12bcd9d9e44af
     resource: repo://ai_stub.go
@@ -20,7 +20,7 @@ sources:
     resource: repo://frontend/src/lineExpression.ts
   - id: openwiki-source-5ed71c8678f525551735f0ed
     resource: repo://PRIVACY_POLICY.md
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # AI Assistant & BYOK Configuration
@@ -99,10 +99,10 @@ Selecting a preset auto-fills the **API URL** and **Model** fields (both remain 
 
 ## API Key Storage & Privacy
 
-- **Per-provider keys:** API keys are stored separately per provider preset in the OS native credential store (Windows Credential Manager, macOS Keychain, or Linux Secret Service) under the service name `run-calc`.
+- **Per-provider keys:** API keys are stored separately per provider preset in the OS native credential store (Windows Credential Manager/DPAPI, macOS Keychain, or Linux Secret Service) under the service name `run-calc`.
 - **Key management controls:** In **Personal API key**, users see the current status (`Available via secure storage`, `Available via insecure-file storage`, or `Not configured for selected provider. Save an API key before Test and Save.`), paste a key into a masked password input, and use **Save key** or **Clear key**.
 - **Linux fallback option:** On Linux only, users can enable **Alternative key storage (Linux)** to save the API key in a local file (`ai_api_key_<preset>.txt` with `0600` permissions) if the OS secret service is unavailable.
-- **Privacy:** Run-Calc sends worksheet context and prompts **only** when the user explicitly runs a `?` query (or clicks **Test and Save**). Data goes directly to the chosen provider and is governed by that provider's privacy policy.
+- **Privacy:** Run-Calc sends worksheet context and prompts **only** when the user explicitly runs a `?` query (or clicks **Test and Save**), and does not perform automatic background update checks. Data goes directly to the chosen provider and is governed by that provider's privacy policy. On Windows, standard browser-engine diagnostics and security checks performed by the Microsoft Edge WebView2 runtime are governed by the Microsoft Privacy Statement.
 
 ## AI Debug Log Drawer
 

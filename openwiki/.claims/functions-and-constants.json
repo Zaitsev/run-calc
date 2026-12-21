@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9a1474f8529368e502142c6946664a56f480886ef18889084a478a360510d9be",
+  "pageVersion": "sha256:e4639bebf49aac64f2330f90d8345671af72dcfeed8ab37e92a25df28addd8a1",
   "claims": [
     {
       "id": "claim_aea7482a7c914d3591a97a99b871f040",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         }
       ]
     },
@@ -18,11 +18,11 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         },
         {
           "resource": "repo://site/src/content/functionReference.ts",
-          "version": "repo-file-v1:sha256:1640a59aa0e8846a990ed8a1c3270ba87e256ac14a00a02faea27282ab30e04f"
+          "version": "repo-file-v1:sha256:84b71058190043d3bab2e32acea7be237f4760bc2a19f0758fb92f630dd86b27"
         }
       ]
     },
@@ -32,11 +32,11 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         },
         {
           "resource": "repo://site/src/content/functionReference.ts",
-          "version": "repo-file-v1:sha256:1640a59aa0e8846a990ed8a1c3270ba87e256ac14a00a02faea27282ab30e04f"
+          "version": "repo-file-v1:sha256:84b71058190043d3bab2e32acea7be237f4760bc2a19f0758fb92f630dd86b27"
         }
       ]
     },
@@ -46,11 +46,11 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
         },
         {
           "resource": "repo://site/src/content/functionReference.ts",
-          "version": "repo-file-v1:sha256:1640a59aa0e8846a990ed8a1c3270ba87e256ac14a00a02faea27282ab30e04f"
+          "version": "repo-file-v1:sha256:84b71058190043d3bab2e32acea7be237f4760bc2a19f0758fb92f630dd86b27"
         }
       ]
     },
@@ -60,13 +60,39 @@
       "evidence": [
         {
           "resource": "repo://expr_eval.go",
-          "version": "repo-file-v1:sha256:a8518c4ab3a006626d56d596078f3f78eb8363c43bf93998fbb0ff27353cf0da"
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a230908d04548b589f2954d81809315",
+      "statement": "Base formatting functions hex(n), bin(n), and oct(n) (also usable as bare pipeline stages n | hex, n | bin, n | oct, case-insensitive) format integral int64 values as lowercase 0x/0b/0o strings (with leading '-' for negatives, safe for math.MinInt64) and reject non-integral or non-numeric inputs with '<name> expects an integer value'.",
+      "evidence": [
+        {
+          "resource": "repo://expr_eval.go",
+          "version": "repo-file-v1:sha256:3b63a260c17f37962998ce19fdcc850063bad6934ef810ba83ef84485e4f4118"
+        },
+        {
+          "resource": "repo://expr_eval_test.go",
+          "version": "repo-file-v1:sha256:402c3f74e1585dd36dbf71ae974d6d67e247078bf924c0d6443bcbbba124e8a3"
+        },
+        {
+          "resource": "repo://frontend/src/lineExpression.ts",
+          "version": "repo-file-v1:sha256:c5946d8f965c15a74ac0c710496e2ac9536bea1b2a3746893839c2a712e8feaf"
+        },
+        {
+          "resource": "repo://frontend/src/utils/identifierUtils.ts",
+          "version": "repo-file-v1:sha256:996d61f5daa6c4672eea5baad2b9be48622ecdaa93ba7ed9e4a8c7cb511bf3a1"
+        },
+        {
+          "resource": "repo://site/src/content/functionReference.ts",
+          "version": "repo-file-v1:sha256:84b71058190043d3bab2e32acea7be237f4760bc2a19f0758fb92f630dd86b27"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-15T22:45:42.953Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

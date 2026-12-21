@@ -55,4 +55,10 @@ describe('lineExpression helpers', () => {
     it('ignores tokens that appear inside quote comments for dependencies', () => {
         expect(extractExpressionDependencies('total = price + tax " ignore bonus and sin(PI)')).toEqual(['price', 'tax']);
     });
+
+    it('treats base formatter functions as built-ins for dependency extraction', () => {
+        expect(extractExpressionDependencies('hex(val)')).toEqual(['val']);
+        expect(extractExpressionDependencies('val | bin')).toEqual(['val']);
+        expect(extractExpressionDependencies('val | oct')).toEqual(['val']);
+    });
 });

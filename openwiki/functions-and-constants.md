@@ -4,13 +4,19 @@ title: "Built-in Functions & Constants Reference"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T22:45:42.953Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
+  - id: openwiki-source-a359278af6b5802280a674d5
+    resource: repo://expr_eval_test.go
   - id: openwiki-source-f3410a93e82429728dae8e21
     resource: repo://expr_eval.go
+  - id: openwiki-source-00acd83dcfb947db4297fe33
+    resource: repo://frontend/src/lineExpression.ts
+  - id: openwiki-source-443e8da52da54cd20c4c7cff
+    resource: repo://frontend/src/utils/identifierUtils.ts
   - id: openwiki-source-5ad4a8a356b78d8c7952ab47
     resource: repo://site/src/content/functionReference.ts
-generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Built-in Functions & Constants Reference
@@ -58,6 +64,17 @@ All built-in function and constant names in Run-Calc are **case-insensitive** (`
 | `log10` | `log10(x)` | Base-10 logarithm. Input must be $> 0$. Supports bare pipeline stage. |
 | `hypot` | `hypot(x, y, ...)` | Returns $\sqrt{\sum x_i^2}$. Accepts one or more numeric arguments or lists; requires at least one value. |
 | `mod64` | `mod64(a, b)` | Integer remainder helper backing the `%` operator. Requires integer/whole-number operands; errors when `b == 0`. |
+
+### Base Formatting Functions
+
+| Function | Signature | Behavior & Notes |
+|---|---|---|
+| `hex` | `hex(n)` or `n \| hex` | Formats an integer as lowercase hexadecimal with a `0x` prefix (e.g., `hex(255)` → `0xff`, `hex(-255)` → `-0xff`). |
+| `bin` | `bin(n)` or `n \| bin` | Formats an integer as binary with a `0b` prefix (e.g., `bin(6)` → `0b110`). |
+| `oct` | `oct(n)` or `n \| oct` | Formats an integer as octal with a `0o` prefix (e.g., `oct(18)` → `0o22`). |
+
+- Requires an integer (or whole-number float such as `16.0` or `-0.0`); non-integral floats, strings, booleans, and lists fail with `<name> expects an integer value`. Negative values are formatted with a leading `-` (safe for `math.MinInt64`).
+- Formatted outputs are strings, so they are skipped during operator carryover and left unchanged by precision/delimiter reformatting.
 
 ### Trigonometric & Hyperbolic Functions
 

@@ -841,3 +841,130 @@ func TestRandomStateSnapshotRestore(t *testing.T) {
 		t.Fatalf("expected restored mid random state to replay uniform value, got %v and %v", next, replayedNext)
 	}
 }
+
+func TestEvaluateExprProgram_BaseFormatters(t *testing.T) {
+	tests := []struct {
+		name     string
+		expr     string
+		expected string
+	}{
+		{"hex zero", "hex(0)", "0x0"},
+		{"hex positive", "hex(255)", "0xff"},
+		{"hex negative", "hex(-255)", "-0xff"},
+		{"hex from hex literal", "hex(0xFF)", "0xff"},
+		{"hex case insensitive", "HEX(16)", "0x10"},
+		{"hex integral float", "hex(16.0)", "0x10"},
+		{"hex negative zero float", "hex(-0.0)", "0x0"},
+		{"hex from prior expr", "hex(floor(15.9) + 1)", "0x10"},
+		{"hex pipeline", "255 | hex", "0xff"},
+		{"hex uppercase pipeline", "0xFF | HEX", "0xff"},
+		{"bin zero", "bin(0)", "0b0"},
+		{"bin positive", "bin(6)", "0b110"},
+		{"bin negative", "bin(-6)", "-0b110"},
+		{"bin from bin literal", "bin(0b110)", "0b110"},
+		{"bin integral float", "bin(6.0)", "0b110"},
+		{"bin from prior expr", "bin(floor(6.9))", "0b110"},
+		{"bin pipeline", "6 | bin", "0b110"},
+		{"oct zero", "oct(0)", "0o0"},
+		{"oct positive", "oct(18)", "0o22"},
+		{"oct negative", "oct(-18)", "-0o22"},
+		{"oct from oct literal", "oct(0o22)", "0o22"},
+		{"oct integral float", "oct(18.0)", "0o22"},
+		{"oct from prior expr", "oct(0b110 + 12)", "0o22"},
+		{"oct pipeline", "18 | oct", "0o22"},
+		{"mixed base arithmetic", "hex(0x10 + 0o10 + 0b10)", "0x1a"},
+		{"modulo with hex left", "hex(0xFF % 16)", "0xf"},
+		{"modulo with hex right", "hex(255 % 0x10)", "0xf"},
+		{"modulo with hex both", "hex(0xFF % 0x10)", "0xf"},
+		{"modulo with bin operands", "bin(0b111 % 0b10)", "0b1"},
+		{"modulo with oct operands", "oct(0o22 % 0o10)", "0o2"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			scope := map[string]interface{}{}
+			val, err := evaluateExprProgram(tc.expr, scope)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", tc.expr, err)
+			}
+			got, ok := val.(string)
+			if !ok {
+				t.Fatalf("expected string result for %q, got %T (%#v)", tc.expr, val, val)
+			}
+			if got != tc.expected {
+				t.Fatalf("expected %q for %q, got %q", tc.expected, tc.expr, got)
+			}
+		})
+	}
+}
+
+func TestEvaluateExprProgram_BaseFormattersMapAndResponse(t *testing.T) {
+	scope := map[string]interface{}{}
+
+	val, err := evaluateExprProgram("[10, 15, 255] | map(hex)", scope)
+	if err != nil {
+		t.Fatalf("map(hex) failed: %v", err)
+	}
+	items, ok := val.([]interface{})
+	if !ok || len(items) != 3 {
+		t.Fatalf("expected 3 items, got %#v", val)
+	}
+	want := []string{"0xa", "0xf", "0xff"}
+	for i, expected := range want {
+		if got, ok := items[i].(string); !ok || got != expected {
+			t.Fatalf("item %d: expected %q, got %#v", i, expected, items[i])
+		}
+	}
+
+	app := NewApp()
+	resp := app.EvaluateExprProgram("hex(255)", map[string]interface{}{})
+	if !resp.OK {
+		t.Fatalf("expected OK response, got error: %s", resp.Error)
+	}
+	if resp.IsNumber {
+		t.Fatalf("expected IsNumber=false for formatted hex string")
+	}
+	if resp.Value != "0xff" {
+		t.Fatalf("expected Value=\"0xff\", got %#v", resp.Value)
+	}
+
+	// Verify MinInt64 and MaxInt64 boundaries without overflow.
+	if got, err := formatIntBase("hex", int64(math.MinInt64), "0x", 16); err != nil || got != "-0x8000000000000000" {
+		t.Fatalf("expected -0x8000000000000000 for MinInt64, got %q (err=%v)", got, err)
+	}
+	if got, err := formatIntBase("hex", int64(math.MaxInt64), "0x", 16); err != nil || got != "0x7fffffffffffffff" {
+		t.Fatalf("expected 0x7fffffffffffffff for MaxInt64, got %q (err=%v)", got, err)
+	}
+}
+
+func TestEvaluateExprProgram_BaseFormattersRejectInvalidInputs(t *testing.T) {
+	tests := []struct {
+		name    string
+		expr    string
+		wantMsg string
+	}{
+		{"hex non-integral float", "hex(1.5)", "hex expects an integer value"},
+		{"bin non-integral float", "bin(2.25)", "bin expects an integer value"},
+		{"oct non-integral float", "oct(3.1)", "oct expects an integer value"},
+		{"hex string arg", "hex('abc')", "hex expects an integer value"},
+		{"bin bool arg", "bin(true)", "bin expects an integer value"},
+		{"oct list arg", "oct([1])", "oct expects an integer value"},
+		{"hex pipeline non-integral", "1.5 | hex", "hex expects an integer value"},
+		{"reassign hex", "hex = 5", "cannot reassign internal name"},
+		{"reassign bin", "bin = 5", "cannot reassign internal name"},
+		{"reassign oct", "oct = 5", "cannot reassign internal name"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			scope := map[string]interface{}{}
+			_, err := evaluateExprProgram(tc.expr, scope)
+			if err == nil {
+				t.Fatalf("expected error for %q", tc.expr)
+			}
+			if !strings.Contains(strings.ToLower(err.Error()), tc.wantMsg) {
+				t.Fatalf("expected error containing %q for %q, got %v", tc.wantMsg, tc.expr, err)
+			}
+		})
+	}
+}

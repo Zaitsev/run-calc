@@ -4,7 +4,7 @@ title: "Themes, Theme Store & Display Settings"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-15T22:45:42.953Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
   - id: openwiki-source-f87c622e328dab3bb109cd48
     resource: repo://frontend/src/components/SettingsPanel.tsx
@@ -14,9 +14,11 @@ sources:
     resource: repo://frontend/src/ThemeStore.tsx
   - id: openwiki-source-88f8a00ee39dceb6bdca70c3
     resource: repo://frontend/src/useTheme.ts
+  - id: openwiki-source-30ad3321f342e715bf5b7f09
+    resource: repo://frontend/src/utils/globalHotkey.ts
   - id: openwiki-source-06cccb5decc20615c61cb4c0
     resource: repo://theme.go
-generated: { by: "antigravity", at: "2026-12-15T22:45:42.953Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Themes, Theme Store & Display Settings
@@ -88,6 +90,7 @@ The **Settings** slide-over drawer opens from the **`⚙`** button in the Status
 ### Window
 - **Window layout → Reset:** Restores the default window size (`1100 × 760`) and position.
 - **Close button behavior** *(Windows and macOS only)*: Toggle to **Hide to tray on close (default) instead of quitting. Restore from the tray icon menu.**
+- **Global hotkey:** Toggle to enable/disable the system-wide show/hide hotkey. When enabled, displays the **Hotkey shortcut** card with platform-specific presets and a **Custom shortcut → Record** button (which pauses active hotkey registration while recording, cancels on `Esc`, and displays inline validation errors via `role="alert"`). See [Keyboard Shortcuts, Menus & Help Window](shortcuts-and-menus.md#global-hotkey-system-wide-toggle).
 
 ## Related Topics
 

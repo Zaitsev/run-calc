@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eeae1d5c51ea92a0aa8f1ffced9ad6af584e5ba1d370d3641cb2a38d253307ea",
+  "pageVersion": "sha256:cfc889f88bc5bd4afce42f60436bffc38ad9b357ecdd5aeac15ba814fbfc5a0c",
   "claims": [
     {
       "id": "claim_485fad906e4c46adbb69166a77349504",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
         },
         {
           "resource": "repo://frontend/src/components/StaleBanner.tsx",
@@ -58,7 +58,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
         },
         {
           "resource": "repo://frontend/src/utils/editorIntelligence.ts",
@@ -82,11 +82,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
         }
       ]
     },
@@ -100,7 +100,7 @@
         },
         {
           "resource": "repo://frontend/src/constants.ts",
-          "version": "repo-file-v1:sha256:cd820be76ed5cd4881677e76211f1b6e35b8b05734513a9044b97937965f7ce4"
+          "version": "repo-file-v1:sha256:234b42862e65bd54c0cce17ac9db985f81b26e8d6c4bd7b260e02ad5ca1676d6"
         },
         {
           "resource": "repo://frontend/src/utils/formatting.ts",
@@ -114,21 +114,39 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:7b7b2a2656f7e086e45a926540f25d52f8d76d256245d5184baa5c5bd30d1560"
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.test.ts",
-          "version": "repo-file-v1:sha256:05c5e1552baf43245bb8e622efa7e4cd359b4ed1fa64b72089e5e97cecddec0f"
+          "version": "repo-file-v1:sha256:516ef5dfbf2b998125adb24bcb07dde1aa8c68d6bb4a45d95f20ca0830af7d34"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:284c8bd63fd1c82ad379e7f159c631f97e32880bec608e603b6639399b503618"
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+        }
+      ]
+    },
+    {
+      "id": "claim_da982a2587a8410197529377e8cd2a37",
+      "statement": "Non-numeric evaluated results (such as base-formatted outputs 0xff, 0b110, 0o22, or strings) are skipped during operator carryover and left unchanged by precision/delimiter reformatting; integer-only errors ('expects an integer value') map to a friendly whole-number hint; and the editor syntax highlighter treats 0x/0b/0o literals (with '_' separators) as numeric tokens.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.test.ts",
+          "version": "repo-file-v1:sha256:516ef5dfbf2b998125adb24bcb07dde1aa8c68d6bb4a45d95f20ca0830af7d34"
+        },
+        {
+          "resource": "repo://frontend/src/appInteractionLogic.ts",
+          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-19T11:15:48.346Z"
+    "at": "2026-12-21T22:26:36.979Z"
   }
 }

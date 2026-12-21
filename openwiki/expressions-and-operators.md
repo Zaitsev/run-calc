@@ -4,15 +4,17 @@ title: "Expressions, Operators & Syntax"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-18T17:57:12.617Z
+    at: 2026-12-21T22:26:36.979Z
 sources:
+  - id: openwiki-source-a359278af6b5802280a674d5
+    resource: repo://expr_eval_test.go
   - id: openwiki-source-f3410a93e82429728dae8e21
     resource: repo://expr_eval.go
   - id: openwiki-source-00acd83dcfb947db4297fe33
     resource: repo://frontend/src/lineExpression.ts
   - id: openwiki-source-443e8da52da54cd20c4c7cff
     resource: repo://frontend/src/utils/identifierUtils.ts
-generated: { by: "antigravity", at: "2026-12-15T17:21:01.201Z" }
+generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
 ---
 
 # Expressions, Operators & Syntax
@@ -38,9 +40,11 @@ Run-Calc evaluates expressions using an `expr-lang` engine extended with Run-Cal
 - **Case-insensitive:** All variable, function, and constant names are normalized to lowercase (`Tax`, `tax`, and `TAX` refer to the same variable).
 - **Optional `@` prefix:** Variables can be declared or referenced with or without a leading `@` (`rate = 0.08` and `@rate = 0.08` reference the same variable `rate`).
 - **Assignment syntax:** A single top-level `=` assigns a variable (`total = price * qty`). Comparison operators (`==`, `!=`, `<=`, `>=`) are never treated as assignment.
-- **Reserved names (read-only):** Users **cannot** assign to built-in functions, built-in constants, pipeline helpers (`filter`, `map`, `each`, `item`), or language keywords/literals (`true`, `false`, `nil`, `in`). Attempting to do so fails with an error (`Internal names are read-only. Use a different variable name and press Enter again.`).
+- **Reserved names (read-only):** Users **cannot** assign to built-in functions (including `hex`, `bin`, `oct`), built-in constants, pipeline helpers (`filter`, `map`, `each`, `item`), or language keywords/literals (`true`, `false`, `nil`, `in`). Attempting to do so fails with an error (`Internal names are read-only. Use a different variable name and press Enter again.`).
 
 ## Operators & Literals
+
+- **Numeric literals:** Supports decimal, scientific notation, and base-prefixed integer literals—hexadecimal (`0x`/`0X`), binary (`0b`/`0B`), and octal (`0o`/`0O`)—with optional `_` digit separators (including with `%`, e.g., `0xFF % 16`).
 
 - **Arithmetic:** `+`, `-`, `*`, `/`, `^` (exponentiation), and `%` (modulo).
   - **Modulo (`%`) rules:** Operands must be integers (or whole-number floats such as `10.0`). Non-integer operands fail (`modulo expects integer operands`), and modulo by zero fails (`modulo by zero`).
@@ -72,7 +76,9 @@ Pipelines pass the result of one step as the input to the next step from left to
 3. **Single-argument math stages (bare name):**
    - `abs`, `acos`, `acosh`, `asin`, `asinh`, `atan`, `atanh`, `cbrt`, `ceil`, `cos`, `cosh`, `exp`, `floor`, `log`, `log10`, `log2`, `round`, `sin`, `sinh`, `sqrt`, `tan`, `tanh`, `trunc`, `sign`.
    - Example: `-9 | abs | sqrt`. Integer inputs are automatically converted to floating-point before calling the function.
-4. **Function aliases:** `count(...)` is an alias for `len(...)`, and `avg(...)` is an alias for `mean(...)`.
+4. **Single-argument base formatter stages (bare name):**
+   - `hex`, `bin`, `oct` (case-insensitive). Format integer values as lowercase `0x`, `0b`, or `0o` prefixed strings (with a leading `-` for negative values, e.g., `255 | hex` → `0xff`, `hex(-255)` → `-0xff`). Non-integer values fail with `expects an integer value`.
+5. **Function aliases:** `count(...)` is an alias for `len(...)`, and `avg(...)` is an alias for `mean(...)`.
 
 ## Restrictions & Common Error Cases
 
