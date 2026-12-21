@@ -8,9 +8,10 @@
 | Multi-session dev (Windows) | `.\scripts\dev-wails.ps1` |
 | Generate bindings | `wails3 generate bindings -ts` |
 | Release build | `wails3 task build` |
-| Windows build | `wails3 task windows:build` |
-| Windows installer | `wails3 task windows:package` |
-| Windows MSIX | `wails3 task windows:package FORMAT=msix` (or `wails3 task windows:pack:msix` to skip rebuild) |
+| Windows build | `wails3 task windows:build` (or `ARCH=arm64` for Arm64) |
+| Windows installer | `wails3 task windows:package` (or `ARCH=arm64` for Arm64) |
+| Windows MSIX | `wails3 task windows:package FORMAT=msix` (`ARCH=amd64` or `ARCH=arm64`; `windows:pack:msix` skips rebuild) |
+| Windows MSIX bundle (x64 + Arm64) | `.\scripts\Build-MsixPackages.ps1` (or `wails3 task windows:package FORMAT=msixbundle`) |
 | Go tests | `go test ./...` (run `cd frontend && npm run build` first) |
 | Frontend tests | `cd frontend && npm test` |
 | Site build | `cd site && npm run build` |

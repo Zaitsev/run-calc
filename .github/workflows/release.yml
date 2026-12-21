@@ -224,10 +224,61 @@ jobs:
             wails3 task darwin:package
           fi
 
-      - name: Build Windows installer
+      - name: Build and package Windows releases (amd64 + arm64)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: wails3 task windows:package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+
+          function Assert-PeMachine([string]$Path, [uint16]$Expected, [string]$Arch) {
+            $fs = [System.IO.File]::OpenRead($Path)
+            try {
+              $br = [System.IO.BinaryReader]::new($fs)
+              if ($br.ReadUInt16() -ne 0x5A4D) { throw "Not a valid PE executable: $Path" }
+              $fs.Seek(0x3C, [System.IO.SeekOrigin]::Begin) | Out-Null
+              $peOffset = $br.ReadInt32()
+              $fs.Seek($peOffset, [System.IO.SeekOrigin]::Begin) | Out-Null
+              if ($br.ReadUInt32() -ne 0x00004550) { throw "Invalid PE signature: $Path" }
+              $machine = $br.ReadUInt16()
+            } finally {
+              $fs.Dispose()
+            }
+            if ($machine -ne $Expected) {
+              throw ("PE machine mismatch for {0}: expected 0x{1:X4} ({2}), got 0x{3:X4}" -f $Path, $Expected, $Arch, $machine)
+            }
+          }
+
+          $targets = @(
+            @{ Arch = "amd64"; Machine = [uint16]0x8664 },
+            @{ Arch = "arm64"; Machine = [uint16]0xAA64 }
+          )
+
+          foreach ($t in $targets) {
+            $arch = $t.Arch
+            Write-Host "Building Windows $arch installer and executable..."
+            wails3 task windows:package "ARCH=$arch"
+            if ($LASTEXITCODE -ne 0) {
+              throw "wails3 task windows:package ARCH=$arch failed with exit code $LASTEXITCODE."
+            }
+
+            $exePath = "bin/$($env:APP_NAME).exe"
+            if (-not (Test-Path $exePath)) {
+              throw "Standalone executable was not generated at $exePath for $arch."
+            }
+            Assert-PeMachine -Path $exePath -Expected $t.Machine -Arch $arch
+
+            Compress-Archive -Path $exePath `
+              -DestinationPath "release/$($env:APP_NAME)-$($env:VERSION)-windows-$arch-standalone.zip" -Force
+
+            $installerPath = "bin/$($env:APP_NAME)-$arch-installer.exe"
+            if (-not (Test-Path $installerPath)) {
+              throw "Windows $arch installer was not generated at $installerPath."
+            }
+            Compress-Archive -Path $installerPath `
+              -DestinationPath "release/$($env:APP_NAME)-$($env:VERSION)-windows-$arch-installer.zip" -Force
+          }
 
       - name: Package Linux release
         if: runner.os == 'Linux'
@@ -249,25 +300,6 @@ jobs:
           mkdir -p release
           ditto -c -k --keepParent "bin/${APP_NAME}.app" "release/${APP_NAME}-${VERSION}-macos.zip"
 
-      - name: Package Windows release
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          New-Item -ItemType Directory -Path release -Force | Out-Null
-          if (-not (Test-Path "bin/${env:APP_NAME}.exe")) {
-            throw "Standalone executable was not generated at bin/${env:APP_NAME}.exe."
-          }
-          Compress-Archive -Path "bin/${env:APP_NAME}.exe" `
-            -DestinationPath "release/${env:APP_NAME}-${env:VERSION}-windows-standalone.zip" -Force
-          $installer = Get-ChildItem "bin" -Filter "*-installer.exe" | Select-Object -First 1
-          if ($null -eq $installer) {
-            throw "Windows installer was not generated. Expected a *-installer.exe file in bin."
-          }
-          Compress-Archive -Path $installer.FullName `
-            -DestinationPath "release/${env:APP_NAME}-${env:VERSION}-windows-installer.zip" -Force
-
       - name: Upload packaged artifacts (non-Windows)
         if: runner.os != 'Windows'
         uses: actions/upload-artifact@v7
@@ -281,7 +313,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-windows-standalone
-          path: release/*-windows-standalone.zip
+          path: release/*-windows-*-standalone.zip
           if-no-files-found: error
 
       - name: Upload Windows installer artifact
@@ -289,11 +321,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-windows-installer
-          path: release/*-windows-installer.zip
+          path: release/*-windows-*-installer.zip
           if-no-files-found: error
 
   build-msix:
-    name: Package MSIX
+    name: Package MSIX (x64 + arm64)
     runs-on: windows-latest
     # Optional flow: disabled by default and only enabled on manual runs.
     # Also skip when a macOS-only build target is selected.
@@ -327,24 +359,28 @@ jobs:
           name: release-windows-standalone
           path: release-windows-dl
 
-      - name: Extract executable
+      - name: Extract executables (amd64 + arm64)
         shell: pwsh
         run: |
-          $zip = Get-ChildItem "release-windows-dl" -Filter "*-windows-standalone.zip" | Select-Object -First 1
-          if ($null -eq $zip) { throw "Windows standalone zip not found." }
-          Expand-Archive -Path $zip.FullName -DestinationPath "release-windows-dl\extracted"
-          $exe = Get-ChildItem "release-windows-dl\extracted" -Recurse -Filter "*.exe" | Select-Object -First 1
-          if ($null -eq $exe) { throw "Executable not found inside standalone zip." }
           New-Item -ItemType Directory -Path "bin" -Force | Out-Null
-          Copy-Item $exe.FullName "bin\$($env:APP_NAME).exe" -Force
+          foreach ($arch in @("amd64", "arm64")) {
+            $zip = Get-ChildItem "release-windows-dl" -Filter "*-windows-$arch-standalone.zip" | Select-Object -First 1
+            if ($null -eq $zip) { throw "Windows $arch standalone zip not found." }
+            $extractDir = "release-windows-dl\extracted-$arch"
+            Expand-Archive -Path $zip.FullName -DestinationPath $extractDir -Force
+            $exe = Get-ChildItem $extractDir -Recurse -Filter "*.exe" | Select-Object -First 1
+            if ($null -eq $exe) { throw "Executable not found inside $arch standalone zip." }
+            Copy-Item $exe.FullName "bin\$($env:APP_NAME)-$arch.exe" -Force
+          }
 
-      - name: Pack MSIX via Wails3
+      - name: Pack MSIX packages and MSIX bundle via Wails3
         shell: pwsh
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          $manifestSrc = Join-Path (Get-Location) "build\windows\msix\app_manifest.xml"
-          $manifestOut = Join-Path (Get-Location) "bin\AppxManifest.xml"
+          $root = (Get-Location).Path
+          $manifestSrc = Join-Path $root "build\windows\msix\app_manifest.xml"
+          $manifestOut = Join-Path $root "bin\AppxManifest.xml"
           $manifest = Get-Content $manifestSrc -Raw
 
           $raw = $env:VERSION -replace '^v', ''
@@ -359,19 +395,36 @@ jobs:
               [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
             )
           }
-          Set-Content -Path $manifestOut -Value $manifest -Encoding UTF8
+          [System.IO.File]::WriteAllText($manifestOut, $manifest, [System.Text.UTF8Encoding]::new($false))
 
-          $outMsix = Join-Path (Get-Location) "bin\$($env:APP_NAME)-$($env:VERSION)-windows.msix"
-          wails3 task windows:pack:msix "MANIFEST=$manifestOut" "OUT=$outMsix"
-          if (-not (Test-Path $outMsix)) {
-            throw "Expected MSIX not found at $outMsix"
+          $exeAmd64 = Join-Path $root "bin\$($env:APP_NAME)-amd64.exe"
+          $exeArm64 = Join-Path $root "bin\$($env:APP_NAME)-arm64.exe"
+          $msixX64 = Join-Path $root "bin\$($env:APP_NAME)-$($env:VERSION)-windows-x64.msix"
+          $msixArm64 = Join-Path $root "bin\$($env:APP_NAME)-$($env:VERSION)-windows-arm64.msix"
+          $outBundle = Join-Path $root "bin\$($env:APP_NAME)-$($env:VERSION)-windows.msixbundle"
+
+          wails3 task windows:pack:msix ARCH=amd64 "EXE=$exeAmd64" "MANIFEST=$manifestOut" "OUT=$msixX64"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $msixX64)) {
+            throw "Expected x64 MSIX not found at $msixX64"
           }
 
-      - name: Upload MSIX artifact
+          wails3 task windows:pack:msix ARCH=arm64 "EXE=$exeArm64" "MANIFEST=$manifestOut" "OUT=$msixArm64"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $msixArm64)) {
+            throw "Expected arm64 MSIX not found at $msixArm64"
+          }
+
+          wails3 task windows:pack:msix:bundle "MSIX_AMD64=$msixX64" "MSIX_ARM64=$msixArm64" "MANIFEST=$manifestOut" "OUT=$outBundle"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $outBundle)) {
+            throw "Expected MSIX bundle not found at $outBundle"
+          }
+
+      - name: Upload MSIX artifacts
         uses: actions/upload-artifact@v7
         with:
           name: release-windows-msix
-          path: bin/*-windows.msix
+          path: |
+            bin/*-windows.msixbundle
+            bin/*-windows-*.msix
           if-no-files-found: error
 
   release:
