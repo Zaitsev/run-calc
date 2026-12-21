@@ -31,6 +31,7 @@ export function StatusBar() {
         setShowPrecisionMenu,
         setShowClearWorksheetConfirm,
         setShowAIDebug,
+        setShowAbout,
     } = useUIState();
     const { resetWindowLayout, expandWindowForThemeStore, restoreWindowAfterSettingsDrawer, restoreWindowAfterThemeStore } = useWindow();
     const { pendingThemePreview, cancelThemePreview } = useThemeStore();
@@ -291,6 +292,7 @@ export function StatusBar() {
                         onOpenThemeStore={() => { setShowBurgerMenu(false); openThemeStore(); }}
                         onOpenHelp={() => { setShowBurgerMenu(false); handleOpenHelp(); }}
                         onOpenAIDebug={() => { setShowBurgerMenu(false); setShowAIDebug(true); }}
+                        onOpenAbout={() => { setShowBurgerMenu(false); setShowAbout(true); }}
                     />
                 )}
             </div>

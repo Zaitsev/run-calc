@@ -20,6 +20,7 @@ import {
 } from './appInteractionLogic';
 import appLogoDark from './assets/images/icons/hare-calc-1024-black.png';
 import appLogo from './assets/images/icons/hare-calc-1024.png';
+import { AboutDialog } from './components/AboutDialog';
 import { ClearWorksheetModal } from './components/ClearWorksheetModal';
 import { SettingsPanel } from './components/SettingsPanel';
 import { StaleBanner } from './components/StaleBanner';
@@ -116,6 +117,9 @@ function App() {
         setShowIntelligenceHint,
         showClearWorksheetConfirm,
         setShowClearWorksheetConfirm,
+        showAbout,
+        setShowAbout,
+        openHelpWindow,
         isReevaluatingAll,
         setIsReevaluatingAll,
         settingsDrawerWidth,
@@ -1761,6 +1765,13 @@ function App() {
             {showClearWorksheetConfirm && (
                 <ClearWorksheetModal onConfirm={confirmClearWorksheet} onCancel={cancelClearWorksheet} />
             )}
+
+            <AboutDialog
+                open={showAbout}
+                isDarkTheme={isDarkTheme}
+                onClose={() => setShowAbout(false)}
+                onOpenHelp={openHelpWindow}
+            />
         </div>
     );
 }

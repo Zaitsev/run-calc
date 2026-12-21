@@ -77,7 +77,7 @@ export const staticPages: StaticPage[] = [
     {
         fileName: 'privacy.html',
         title: 'Run-Calc Privacy and Legal',
-        description: 'Run-Calc privacy summary, legal links, and local-first data handling notes.',
+        description: 'Run-Calc full privacy policy, license, and local-first data handling summary.',
         Component: PrivacyPage,
     },
     {

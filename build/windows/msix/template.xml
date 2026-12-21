@@ -17,15 +17,16 @@
         PackageDisplayName="Run-Calc"
         PublisherName="CN=9B7E30DB-5D4F-41F4-9A64-A0FE774F4A33"
         PublisherDisplayName="Vlad Zaitsev"
-        Version="7.0.0.0"
-        PackageDescription="Run-Calc Calculator Application">
+        Version="7.1.1.0"
+        PackageDescription="Run-Calc is a modern multi-line calculator with AI features — type expressions, press Enter, see results inline.">
         <Capabilities>
             <Capability Name="runFullTrust" />
+            <Capability Name="internetClient" />
         </Capabilities>
         <Applications>
             <Application
                 Id="RunCalc"
-                Description="Run-Calc Calculator Application"
+                Description="Modern multi-line calculator with AI features"
                 DisplayName="Run-Calc"
                 ExecutableName="Run-Calc.exe"
                 EntryPoint="Windows.FullTrustApplication">
@@ -35,14 +36,14 @@
             <Resource Language="en-us" />
         </Resources>
         <Dependencies>
-            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
             <DisplayName>Run-Calc</DisplayName>
             <PublisherDisplayName>Vlad Zaitsev</PublisherDisplayName>
-            <Description>Run-Calc Calculator Application</Description>
-            <Logo>Assets\AppIcon.png</Logo>
+            <Description>Run-Calc is a modern multi-line calculator with AI features — type expressions, press Enter, see results inline.</Description>
+            <Logo>store-assets\StoreLogo\StoreLogo.scale-100.png</Logo>
         </Properties>
     </PackageInformation>
     <SaveLocation PackagePath="Run-Calc.msix" />

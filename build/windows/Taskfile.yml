@@ -23,6 +23,7 @@ tasks:
         vars:
           ARCH: '{{.ARCH}}'
           DEV: '{{.DEV}}'
+          OUTPUT: '{{.OUTPUT}}'
           EXTRA_TAGS: '{{.EXTRA_TAGS}}'
           OBFUSCATED: '{{.OBFUSCATED}}'
           GARBLE_ARGS: '{{.GARBLE_ARGS}}'
@@ -50,18 +51,21 @@ tasks:
     cmds:
       - task: generate:syso
         vars:
-          ARCH: '{{.ARCH}}'
-      - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe"'
-      - cmd: powershell Remove-item *.syso
+          ARCH: '{{.TARGET_ARCH}}'
+      - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o "{{.OUTPUT}}"'
+      - cmd: powershell -NoProfile -Command "Remove-Item -ErrorAction SilentlyContinue 'wails_windows_{{.TARGET_ARCH}}.syso'"
         platforms: [windows]
-      - cmd: rm -f *.syso
+      - cmd: rm -f "wails_windows_{{.TARGET_ARCH}}.syso"
         platforms: [linux, darwin]
     vars:
+      TARGET_ARCH: '{{.ARCH | default ARCH}}'
+      DEFAULT_OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}.exe'
+      OUTPUT: '{{.OUTPUT | default .DEFAULT_OUTPUT}}'
       BUILD_FLAGS: '{{if eq .DEV "true"}}{{if or .EXTRA_TAGS (eq .OBFUSCATED "true")}}-tags {{if eq .OBFUSCATED "true"}}wails_obfuscated{{if .EXTRA_TAGS}},{{end}}{{end}}{{.EXTRA_TAGS}} {{end}}-buildvcs=false -gcflags=all="-l"{{else}}-tags production{{if eq .OBFUSCATED "true"}},wails_obfuscated{{end}}{{if .EXTRA_TAGS}},{{.EXTRA_TAGS}}{{end}} -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui"{{end}}'
     env:
       GOOS: windows
       CGO_ENABLED: '{{.CGO_ENABLED | default "0"}}'
-      GOARCH: '{{.ARCH | default ARCH}}'
+      GOARCH: '{{.TARGET_ARCH}}'
 
   build:docker:
     summary: Cross-compiles for Windows using Docker with Zig (for CGO builds on non-Windows)
@@ -82,15 +86,17 @@ tasks:
     cmds:
       - task: generate:syso
         vars:
-          ARCH: '{{.ARCH}}'
+          ARCH: '{{.DOCKER_ARCH}}'
       - docker run --rm -v "{{.ROOT_DIR}}:/app" {{.DOCKER_MOUNTS}} -e APP_NAME="{{.APP_NAME}}" {{if .EXTRA_TAGS}}-e EXTRA_TAGS="{{.EXTRA_TAGS}}"{{end}} {{if eq .OBFUSCATED "true"}}-e OBFUSCATED=true{{end}} {{if .GARBLE_ARGS}}-e GARBLE_ARGS="{{.GARBLE_ARGS}}"{{end}} {{.CROSS_IMAGE}} windows {{.DOCKER_ARCH}}
       - cmd: docker run --rm -v "{{.ROOT_DIR}}:/app" alpine chown -R $(id -u):$(id -g) /app/bin
         platforms: [linux, darwin]
       - mkdir -p "{{.BIN_DIR}}"
-      - mv "bin/{{.APP_NAME}}-windows-{{.DOCKER_ARCH}}.exe" "{{.BIN_DIR}}/{{.APP_NAME}}.exe"
-      - rm -f *.syso
+      - mv "bin/{{.APP_NAME}}-windows-{{.DOCKER_ARCH}}.exe" "{{.OUTPUT}}"
+      - rm -f "wails_windows_{{.DOCKER_ARCH}}.syso"
     vars:
       DOCKER_ARCH: '{{.ARCH | default "amd64"}}'
+      DEFAULT_OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}.exe'
+      OUTPUT: '{{.OUTPUT | default .DEFAULT_OUTPUT}}'
       # Generate Docker volume mounts: Go module cache + go.mod replace directives
       # Uses wails3 tool docker-mounts for cross-platform compatibility (Windows/Linux/macOS)
       DOCKER_MOUNTS:
@@ -99,12 +105,13 @@ tasks:
   package:
     summary: Packages the application
     cmds:
-      - task: '{{if eq (.FORMAT | default "nsis") "msix"}}create:msix:package{{else}}create:nsis:installer{{end}}'
+      - task: '{{if eq .FORMAT "msix"}}create:msix:package{{else if eq .FORMAT "msixbundle"}}create:msix:bundle{{else}}create:nsis:installer{{end}}'
         vars:
           INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
           ARCH: '{{.ARCH | default ARCH}}'
           MANIFEST: '{{.MANIFEST}}'
           STORE_ASSETS: '{{.STORE_ASSETS}}'
+          BUNDLE_VERSION: '{{.BUNDLE_VERSION}}'
           OUT: '{{.OUT}}'
           CERT_PATH: '{{.CERT_PATH}}'
           CERT_PASSWORD: '{{.CERT_PASSWORD}}'
@@ -125,9 +132,13 @@ tasks:
     dir: build/windows/nsis
     deps:
       - task: build
+        vars:
+          ARCH: '{{.ARCH}}'
     preconditions:
       - sh: '[ "{{.INSTALL_SCOPE}}" = "user" ] || [ "{{.INSTALL_SCOPE}}" = "machine" ]'
         msg: "INSTALL_SCOPE must be 'user' or 'machine', got '{{.INSTALL_SCOPE}}'"
+      - sh: '[ "{{.ARCH}}" = "amd64" ] || [ "{{.ARCH}}" = "arm64" ]'
+        msg: "ARCH must be 'amd64' or 'arm64', got '{{.ARCH}}'"
     cmds:
       # Create the Microsoft WebView2 bootstrapper if it doesn't exist
       - wails3 generate webview2bootstrapper -dir "{{.ROOT_DIR}}/build/windows/nsis"
@@ -152,6 +163,7 @@ tasks:
       - task: pack:msix
         vars:
           ARCH: '{{.ARCH}}'
+          EXE: '{{.EXE}}'
           MANIFEST: '{{.MANIFEST}}'
           STORE_ASSETS: '{{.STORE_ASSETS}}'
           OUT: '{{.OUT}}'
@@ -160,6 +172,9 @@ tasks:
 
   pack:msix:
     summary: Packages an already-built Windows executable as an MSIX package
+    preconditions:
+      - sh: '[ "{{.ARCH}}" = "amd64" ] || [ "{{.ARCH}}" = "arm64" ]'
+        msg: "ARCH must be 'amd64' or 'arm64', got '{{.ARCH}}'"
     cmds:
       - |-
         set -e
@@ -174,29 +189,160 @@ tasks:
           fi
         done
 
-        STAGING="{{.ROOT_DIR}}/{{.BIN_DIR}}/msix-staging"
+        STAGING="{{.ROOT_DIR}}/{{.BIN_DIR}}/msix-staging-{{.MSIX_ARCH}}"
         rm -rf "$STAGING"
         trap 'rm -rf "$STAGING"' EXIT
         mkdir -p "$STAGING"
 
-        cp "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" "$STAGING/{{.APP_NAME}}.exe"
+        cp "{{.EXE}}" "$STAGING/{{.APP_NAME}}.exe"
         cp "{{.MANIFEST}}" "$STAGING/AppxManifest.xml"
         cp -R "{{.STORE_ASSETS}}" "$STAGING/store-assets"
+
+        TARGET_EXE="$STAGING/{{.APP_NAME}}.exe" \
+        TARGET_ARCH="{{.ARCH}}" \
+        TARGET_MSIX_ARCH="{{.MSIX_ARCH}}" \
+        STAGING_MANIFEST="$STAGING/AppxManifest.xml" \
+        powershell -NoProfile -Command '
+          $ErrorActionPreference = "Stop"
+          $fs = [System.IO.File]::OpenRead($env:TARGET_EXE)
+          try {
+            $br = [System.IO.BinaryReader]::new($fs)
+            if ($br.ReadUInt16() -ne 0x5A4D) { throw "Not a valid PE executable: $($env:TARGET_EXE)" }
+            $fs.Seek(0x3C, [System.IO.SeekOrigin]::Begin) | Out-Null
+            $peOffset = $br.ReadInt32()
+            $fs.Seek($peOffset, [System.IO.SeekOrigin]::Begin) | Out-Null
+            if ($br.ReadUInt32() -ne 0x00004550) { throw "Invalid PE signature: $($env:TARGET_EXE)" }
+            $machine = $br.ReadUInt16()
+          } finally {
+            $fs.Dispose()
+          }
+          $expected = if ($env:TARGET_ARCH -eq "amd64") { 0x8664 } elseif ($env:TARGET_ARCH -eq "arm64") { 0xAA64 } else { throw "Unsupported ARCH: $($env:TARGET_ARCH)" }
+          if ($machine -ne $expected) {
+            throw ("Executable architecture mismatch for {0}: expected 0x{1:X4} ({2}), got 0x{3:X4}" -f $env:TARGET_EXE, $expected, $env:TARGET_ARCH, $machine)
+          }
+          $content = [System.IO.File]::ReadAllText($env:STAGING_MANIFEST)
+          $pattern = "(?i)(<Identity\b[\s\S]*?\bProcessorArchitecture=\x22)[^\x22]*(\x22)"
+          if (-not [regex]::IsMatch($content, $pattern)) {
+            throw "ProcessorArchitecture attribute not found in <Identity> of $($env:STAGING_MANIFEST)"
+          }
+          $updated = [regex]::Replace($content, $pattern, { param($m) $m.Groups[1].Value + $env:TARGET_MSIX_ARCH + $m.Groups[2].Value })
+          [System.IO.File]::WriteAllText($env:STAGING_MANIFEST, $updated, [System.Text.UTF8Encoding]::new($false))
+        '
 
         MakeAppx.exe pack /o /d "$STAGING" /p "{{.OUT}}"
 
         if [ -n "{{.CERT_PATH}}" ]; then
-          if [ -n "{{.CERT_PASSWORD}}" ]; then
-            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" /p "{{.CERT_PASSWORD}}" "{{.OUT}}"
+          if [ -n "$CERT_PASSWORD" ]; then
+            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" /p "$CERT_PASSWORD" "{{.OUT}}"
           else
             signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" "{{.OUT}}"
           fi
         fi
+    env:
+      CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
     vars:
       ARCH: '{{.ARCH | default ARCH}}'
+      MSIX_ARCH: '{{if eq .ARCH "amd64"}}x64{{else if eq .ARCH "arm64"}}arm64{{else}}UNSUPPORTED{{end}}'
+      EXE: '{{.EXE | default (printf "%s/%s/%s.exe" .ROOT_DIR .BIN_DIR .APP_NAME)}}'
       MANIFEST: '{{.MANIFEST | default (printf "%s/build/windows/msix/app_manifest.xml" .ROOT_DIR)}}'
       STORE_ASSETS: '{{.STORE_ASSETS | default (printf "%s/build/windows/store-assets" .ROOT_DIR)}}'
       OUT: '{{.OUT | default (printf "%s/%s/%s-%s.msix" .ROOT_DIR .BIN_DIR .APP_NAME (.ARCH | default ARCH))}}'
+      CERT_PATH: '{{.CERT_PATH | default ""}}'
+      CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
+
+  create:msix:bundle:
+    summary: Builds amd64 + arm64 MSIX packages and bundles them into a single .msixbundle
+    cmds:
+      # Build sequentially so per-arch .syso generation and cleanup never race
+      - task: build
+        vars:
+          ARCH: amd64
+          OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}-amd64.exe'
+      - task: build
+        vars:
+          ARCH: arm64
+          OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}-arm64.exe'
+      - task: pack:msix
+        vars:
+          ARCH: amd64
+          EXE: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-amd64.exe'
+          MANIFEST: '{{.MANIFEST}}'
+          STORE_ASSETS: '{{.STORE_ASSETS}}'
+          OUT: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-amd64.msix'
+      - task: pack:msix
+        vars:
+          ARCH: arm64
+          EXE: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-arm64.exe'
+          MANIFEST: '{{.MANIFEST}}'
+          STORE_ASSETS: '{{.STORE_ASSETS}}'
+          OUT: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-arm64.msix'
+      - task: pack:msix:bundle
+        vars:
+          MSIX_AMD64: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-amd64.msix'
+          MSIX_ARM64: '{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-arm64.msix'
+          MANIFEST: '{{.MANIFEST}}'
+          BUNDLE_VERSION: '{{.BUNDLE_VERSION}}'
+          OUT: '{{.OUT}}'
+          CERT_PATH: '{{.CERT_PATH}}'
+          CERT_PASSWORD: '{{.CERT_PASSWORD}}'
+    vars:
+      MANIFEST: '{{.MANIFEST | default (printf "%s/build/windows/msix/app_manifest.xml" .ROOT_DIR)}}'
+      STORE_ASSETS: '{{.STORE_ASSETS | default (printf "%s/build/windows/store-assets" .ROOT_DIR)}}'
+      BUNDLE_VERSION: '{{.BUNDLE_VERSION | default ""}}'
+      OUT: '{{.OUT | default (printf "%s/%s/%s.msixbundle" .ROOT_DIR .BIN_DIR .APP_NAME)}}'
+      CERT_PATH: '{{.CERT_PATH | default ""}}'
+      CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
+
+  pack:msix:bundle:
+    summary: Bundles already-built amd64 and arm64 MSIX packages into a single .msixbundle
+    cmds:
+      - |-
+        set -e
+        for kit_dir in \
+          "C:/Program Files/Windows Kits/10/bin"/10.*/x64 \
+          "C:/Program Files (x86)/Windows Kits/10/bin"/10.*/x64 \
+          "C:/Program Files (x86)/Windows Kits/10/App Certification Kit"; do
+          if [ -d "$kit_dir" ]; then
+            export PATH="${kit_dir};${PATH}"
+          fi
+        done
+
+        BUNDLE_VERSION="{{.BUNDLE_VERSION}}"
+        if [ -z "$BUNDLE_VERSION" ]; then
+          BUNDLE_VERSION=$(MANIFEST_PATH="{{.MANIFEST}}" powershell -NoProfile -Command '
+            $ErrorActionPreference = "Stop"
+            $content = [System.IO.File]::ReadAllText($env:MANIFEST_PATH)
+            $m = [regex]::Match($content, "(?i)<Identity\b[\s\S]*?\bVersion=\x22([^\x22]+)\x22")
+            if (-not $m.Success) { throw "Version attribute not found in <Identity> of $($env:MANIFEST_PATH)" }
+            [Console]::Write($m.Groups[1].Value)
+          ')
+        fi
+
+        BUNDLE_STAGING="{{.ROOT_DIR}}/{{.BIN_DIR}}/msix-bundle-staging"
+        rm -rf "$BUNDLE_STAGING"
+        trap 'rm -rf "$BUNDLE_STAGING"' EXIT
+        mkdir -p "$BUNDLE_STAGING"
+
+        cp "{{.MSIX_AMD64}}" "$BUNDLE_STAGING/{{.APP_NAME}}-x64.msix"
+        cp "{{.MSIX_ARM64}}" "$BUNDLE_STAGING/{{.APP_NAME}}-arm64.msix"
+
+        MakeAppx.exe bundle /o /bv "$BUNDLE_VERSION" /d "$BUNDLE_STAGING" /p "{{.OUT}}"
+
+        if [ -n "{{.CERT_PATH}}" ]; then
+          if [ -n "$CERT_PASSWORD" ]; then
+            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" /p "$CERT_PASSWORD" "{{.OUT}}"
+          else
+            signtool.exe sign /fd SHA256 /a /f "{{.CERT_PATH}}" "{{.OUT}}"
+          fi
+        fi
+    env:
+      CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
+    vars:
+      MSIX_AMD64: '{{.MSIX_AMD64 | default (printf "%s/%s/%s-amd64.msix" .ROOT_DIR .BIN_DIR .APP_NAME)}}'
+      MSIX_ARM64: '{{.MSIX_ARM64 | default (printf "%s/%s/%s-arm64.msix" .ROOT_DIR .BIN_DIR .APP_NAME)}}'
+      MANIFEST: '{{.MANIFEST | default (printf "%s/build/windows/msix/app_manifest.xml" .ROOT_DIR)}}'
+      BUNDLE_VERSION: '{{.BUNDLE_VERSION | default ""}}'
+      OUT: '{{.OUT | default (printf "%s/%s/%s.msixbundle" .ROOT_DIR .BIN_DIR .APP_NAME)}}'
       CERT_PATH: '{{.CERT_PATH | default ""}}'
       CERT_PASSWORD: '{{.CERT_PASSWORD | default ""}}'
 
@@ -218,6 +364,8 @@ tasks:
       Password is retrieved from system keychain (run: wails3 setup signing)
     deps:
       - task: build
+        vars:
+          ARCH: '{{.ARCH | default ARCH}}'
     cmds:
       # Certificate vars are optional: if unset, `wails3 tool sign` falls back to
       # the certificate configured globally via `wails3 setup`.
@@ -233,8 +381,10 @@ tasks:
     deps:
       - task: create:nsis:installer
         vars:
+          ARCH: '{{.ARCH | default ARCH}}'
           INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
     vars:
+      ARCH: '{{.ARCH | default ARCH}}'
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
     cmds:
-      - wails3 tool sign --input "{{.BIN_DIR}}/{{.APP_NAME}}-{{.ARCH | default ARCH}}-installer.exe" {{if .SIGN_CERTIFICATE}}--certificate "{{.SIGN_CERTIFICATE}}"{{end}} {{if .SIGN_THUMBPRINT}}--thumbprint "{{.SIGN_THUMBPRINT}}"{{end}} {{if .TIMESTAMP_SERVER}}--timestamp "{{.TIMESTAMP_SERVER}}"{{end}}
+      - wails3 tool sign --input "{{.BIN_DIR}}/{{.APP_NAME}}-{{.ARCH}}-installer.exe" {{if .SIGN_CERTIFICATE}}--certificate "{{.SIGN_CERTIFICATE}}"{{end}} {{if .SIGN_THUMBPRINT}}--thumbprint "{{.SIGN_THUMBPRINT}}"{{end}} {{if .TIMESTAMP_SERVER}}--timestamp "{{.TIMESTAMP_SERVER}}"{{end}}

@@ -3,7 +3,7 @@ export const OPERATOR_KEY_RE = /^[+\-*/]$/;
 
 // App / Help
 export const IS_DEV = import.meta.env.DEV;
-export const APP_VERSION = '7.0.0';
+export const APP_VERSION = '7.1.1';
 export const HELP_SITE_URL = import.meta.env.VITE_HELP_SITE_URL || (IS_DEV ? 'http://localhost:3001' : 'https://run-calc.taalgem.nl/');
 
 // Window state
@@ -40,6 +40,8 @@ export const VARIABLE_VALUES_STORAGE_KEY = 'calc.editor.variableValues';
 export const ACCEPTED_THEMES_STORAGE_KEY = 'calc.themes.accepted';
 export const SETTINGS_DRAWER_WIDTH_STORAGE_KEY = 'calc.settings.drawerWidth';
 export const MINIMISE_TO_TRAY_ON_CLOSE_STORAGE_KEY = 'calc.window.minimiseToTrayOnClose';
+export const GLOBAL_HOTKEY_ENABLED_STORAGE_KEY = 'calc.window.globalHotkeyEnabled';
+export const GLOBAL_HOTKEY_ACCELERATOR_STORAGE_KEY = 'calc.window.globalHotkeyAccelerator';
 export const AUTO_LOCK_TIMEOUT_MINUTES_STORAGE_KEY = 'calc.lock.autoLockTimeoutMinutes';
 export const AUTO_LOCK_ON_WINDOW_HIDE_STORAGE_KEY = 'calc.lock.autoLockOnWindowHide';
 export const AUTO_LOCK_ON_SYSTEM_SLEEP_STORAGE_KEY = 'calc.lock.autoLockOnSystemSleep';

@@ -149,6 +149,15 @@ export function SetAIAPIKey(apiKey: string, input: $models.AISettings): $Cancell
     return $Call.ByID(2770089854, apiKey, input);
 }
 
+/**
+ * SetGlobalHotkey enables or disables the system-wide hotkey that shows and
+ * focuses the main window while the app is running (including when hidden to
+ * the system tray).
+ */
+export function SetGlobalHotkey(enabled: boolean, accelerator: string): $CancellablePromise<$models.GlobalHotkeyResponse> {
+    return $Call.ByID(1430456106, enabled, accelerator);
+}
+
 export function SetMinimiseToTrayOnClose(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(384516174, enabled);
 }

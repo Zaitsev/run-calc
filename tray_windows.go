@@ -33,9 +33,12 @@ var (
 )
 
 const (
-	trayCallbackMessage = win.WM_APP + 42
-	trayMenuCmdShow     = 1001
-	trayMenuCmdQuit     = 1002
+	trayCallbackMessage  = win.WM_APP + 42
+	trayMenuCmdShow      = 1001
+	trayMenuCmdQuit      = 1002
+	trayPauseHotkeyID    = 1
+	winVKPause           = 0x13
+	winMsgHotKey         = 0x0312
 
 	// Windows process power throttling constants for Efficiency Mode
 	PROCESS_POWER_THROTTLING_EXECUTION_SPEED         = 0x1
@@ -140,6 +143,10 @@ func runWindowsTrayLoop() {
 	trayWindow = hwnd
 	trayWindowMu.Unlock()
 
+	if pauseHotkeyDesired.Load() {
+		w32.RegisterHotKey(w32.HWND(hwnd), trayPauseHotkeyID, w32.MOD_CONTROL|w32.MOD_NOREPEAT, winVKPause)
+	}
+
 	iconHandle := loadTrayIconHandle()
 	nid := win.NOTIFYICONDATA{
 		CbSize:           uint32(unsafe.Sizeof(win.NOTIFYICONDATA{})),
@@ -167,6 +174,7 @@ func runWindowsTrayLoop() {
 		win.DispatchMessage(&msg)
 	}
 
+	w32.UnregisterHotKey(w32.HWND(hwnd), trayPauseHotkeyID)
 	win.Shell_NotifyIcon(win.NIM_DELETE, &nid)
 	if iconHandle != 0 {
 		win.DestroyIcon(iconHandle)
@@ -202,6 +210,18 @@ func trayWndProc(hwnd win.HWND, msg uint32, wParam, lParam uintptr) uintptr {
 			}
 			return 0
 		}
+	case trayMsgRegisterPauseHotkey:
+		// Ctrl+NumLock is translated to Pause/Break (VK_PAUSE = 0x13) on many Windows keyboards.
+		w32.RegisterHotKey(w32.HWND(hwnd), trayPauseHotkeyID, w32.MOD_CONTROL|w32.MOD_NOREPEAT, winVKPause)
+		return 0
+	case trayMsgUnregisterPauseHotkey:
+		w32.UnregisterHotKey(w32.HWND(hwnd), trayPauseHotkeyID)
+		return 0
+	case winMsgHotKey:
+		if int(wParam) == trayPauseHotkeyID {
+			toggleFromHotkey()
+			return 0
+		}
 	case win.WM_CLOSE:
 		win.DestroyWindow(hwnd)
 		return 0
@@ -219,6 +239,15 @@ func restoreFromTray() {
 	trayAppMu.RUnlock()
 	if currentApp != nil {
 		currentApp.ShowWindow()
+	}
+}
+
+func toggleFromHotkey() {
+	trayAppMu.RLock()
+	currentApp := trayApp
+	trayAppMu.RUnlock()
+	if currentApp != nil {
+		currentApp.toggleWindowFromHotkey()
 	}
 }
 

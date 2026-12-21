@@ -16,6 +16,7 @@ export type {
     AISettingsResponse,
     CustomTheme,
     ExprEvalResponse,
+    GlobalHotkeyResponse,
     LoadWorksheetResponse,
     OpenVSXExtension,
     OpenVSXFiles,

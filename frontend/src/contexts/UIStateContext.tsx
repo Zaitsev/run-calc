@@ -33,6 +33,8 @@ type UIStateContextValue = {
     setIsReevaluatingAll: (v: boolean) => void;
     showAIDebug: boolean;
     setShowAIDebug: (v: boolean) => void;
+    showAbout: boolean;
+    setShowAbout: (v: boolean) => void;
     settingsDrawerWidth: number;
     setSettingsDrawerWidth: React.Dispatch<React.SetStateAction<number>>;
     isResizingSettingsDrawer: boolean;
@@ -61,6 +63,7 @@ export function UIStateProvider({ children }: { children: ReactNode }) {
     const [showClearWorksheetConfirm, setShowClearWorksheetConfirm] = useState(false);
     const [isReevaluatingAll, setIsReevaluatingAll] = useState(false);
     const [showAIDebug, setShowAIDebug] = useState(false);
+    const [showAbout, setShowAbout] = useState(false);
     const [settingsDrawerWidth, setSettingsDrawerWidth] = useState(() => {
         const raw = localStorage.getItem(SETTINGS_DRAWER_WIDTH_STORAGE_KEY);
         const parsed = Number(raw);
@@ -183,6 +186,7 @@ export function UIStateProvider({ children }: { children: ReactNode }) {
             showClearWorksheetConfirm, setShowClearWorksheetConfirm,
             isReevaluatingAll, setIsReevaluatingAll,
             showAIDebug, setShowAIDebug,
+            showAbout, setShowAbout,
             settingsDrawerWidth, setSettingsDrawerWidth,
             isResizingSettingsDrawer, setIsResizingSettingsDrawer,
             settingsDrawerResizeStartRef,

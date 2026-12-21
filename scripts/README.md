@@ -63,27 +63,81 @@ Creates a self-signed code-signing certificate whose Subject matches the `Publis
 
 ---
 
-## MSIX Packaging (via Wails3)
+## Build-MsixPackages.ps1
 
-MSIX packaging is handled by the Wails v3 Taskfile pipeline (`build/windows/Taskfile.yml`) using `wails3 tool msix` and `build/windows/msix/app_manifest.xml`.
+Builds and verifies Windows MSIX packages (`x64` + `arm64`) and a combined `.msixbundle` ready for Microsoft Partner Center submission. Packages are left **unsigned** by default (Microsoft Store signs packages during ingestion).
 
 ```powershell
-# Full build + pack (no signing)
-wails3 task windows:package FORMAT=msix
+# Default (Microsoft Store upload): build x64 + arm64 .msix and combined .msixbundle into bin\store\
+.\scripts\Build-MsixPackages.ps1
+
+# Reuse already-built bin\Run-Calc-amd64.exe and bin\Run-Calc-arm64.exe
+.\scripts\Build-MsixPackages.ps1 -SkipBuild
+
+# Build & open bin\store\ in Explorer for drag-and-drop into Partner Center
+.\scripts\Build-MsixPackages.ps1 -OpenFolder
+
+# Override version without modifying build\windows\msix\app_manifest.xml
+.\scripts\Build-MsixPackages.ps1 -Version 7.1.2.0
+
+# Build and sign for local sideloading / WACK testing (prompts securely if the PFX has a password)
+.\scripts\Build-MsixPackages.ps1 -Sign
+
+# Pass PFX password explicitly (non-interactive / scripted runs)
+.\scripts\Build-MsixPackages.ps1 -Sign -CertPassword "MyPass"
+
+# Single architecture only (no bundle)
+.\scripts\Build-MsixPackages.ps1 -Target arm64 -NoBundle
+```
+
+> **Execution policy note:** If Windows PowerShell blocks unsigned local scripts (`AllSigned` policy), run with:
+> ```powershell
+> powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-MsixPackages.ps1
+> ```
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `-Target` | `both` | Architectures to build: `both` (`x64` + `arm64`), `x64`, or `arm64` |
+| `-SkipBuild` | off | Reuse existing `bin\Run-Calc-amd64.exe` / `bin\Run-Calc-arm64.exe` |
+| `-NoBundle` | off | Skip `.msixbundle` generation (emit individual `.msix` files only) |
+| `-Version` | from `app_manifest.xml` | Override 4-part package/bundle version (e.g. `7.1.2.0`) |
+| `-OutDir` | `bin\store` | Output directory for generated `.msix` / `.msixbundle` files |
+| `-Sign` | off | Sign with `build\certs\Run-Calc-Dev.pfx` (or `-CertPath`) for local sideloading / WACK; prompts securely for the PFX password if needed |
+| `-CertPath` | — | Custom PFX path for local signing (implies `-Sign`) |
+| `-CertPassword` | `""` | Password for `-CertPath` (validated before building; omitted from logs) |
+| `-OpenFolder` | off | Open the output directory in File Explorer when finished |
+
+**Generated files (`bin\store\`):**
+- `Run-Calc-<version>.msixbundle` — **upload this single file** to Microsoft Partner Center → Packages (delivers native `x64` and `arm64` binaries automatically).
+- `Run-Calc-<version>-x64.msix` / `Run-Calc-<version>-arm64.msix` — individual per-architecture packages (only upload both of these instead of the bundle if your existing Store listing uses standalone `.msix` packages; never upload both the bundle and individual `.msix` files together).
+
+---
+
+## MSIX Packaging (via Wails3)
+
+Under the hood, MSIX packaging is handled by the Wails v3 Taskfile pipeline (`build/windows/Taskfile.yml`) using `MakeAppx.exe` and `build/windows/msix/app_manifest.xml`.
+
+```powershell
+# Full build + pack x64 + arm64 MSIX bundle (no signing)
+wails3 task windows:package FORMAT=msixbundle
+
+# Full build + pack single arch (ARCH=amd64 or ARCH=arm64)
+wails3 task windows:package FORMAT=msix ARCH=arm64
 
 # Skip build (package existing bin\Run-Calc.exe)
 wails3 task windows:pack:msix
 
 # Pack + sign for local sideload testing
-wails3 task windows:pack:msix CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASSWORD="MyPass"
+wails3 task windows:pack:msix:bundle CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASSWORD="MyPass"
 ```
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ARCH` | host arch (`amd64`) | Target architecture |
+| `ARCH` | host arch (`amd64`) | Target architecture (`amd64` or `arm64`) |
+| `EXE` | `bin/Run-Calc.exe` | Executable path for `windows:pack:msix` |
 | `MANIFEST` | `build/windows/msix/app_manifest.xml` | Path to `AppxManifest.xml` |
-| `ICON` | `build/appicon.png` | Source image for generated MSIX tile/logo assets |
-| `OUT` | `bin/Run-Calc-<ARCH>.msix` | Output `.msix` path |
+| `STORE_ASSETS` | `build/windows/store-assets` | Store tile/logo assets directory |
+| `OUT` | `bin/Run-Calc-<ARCH>.msix` / `bin/Run-Calc.msixbundle` | Output `.msix` or `.msixbundle` path |
 | `CERT_PATH` | — | Path to PFX file (create with `New-MsixDevCert.ps1`) |
 | `CERT_PASSWORD` | — | PFX password |
 
@@ -92,11 +146,11 @@ wails3 task windows:pack:msix CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASS
 # 1. One-time cert setup (elevated PowerShell for -Trust)
 .\scripts\New-MsixDevCert.ps1 -Password "MyPass" -Trust
 
-# 2. Build and sign
-wails3 task windows:package FORMAT=msix CERT_PATH=.\build\certs\Run-Calc-Dev.pfx CERT_PASSWORD="MyPass"
+# 2. Build and sign bundle
+.\scripts\Build-MsixPackages.ps1 -Sign -CertPassword "MyPass"
 
 # 3. Install
-Add-AppxPackage .\bin\Run-Calc-amd64.msix
+Add-AppxPackage .\bin\store\Run-Calc-7.1.1.0.msixbundle
 ```
 
 ---

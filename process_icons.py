@@ -29,6 +29,7 @@ Notes:
 from __future__ import annotations
 
 import argparse
+import math
 import shutil
 import subprocess
 import sys
@@ -211,6 +212,11 @@ _STORE_WIDE_ASSETS: list[tuple[str, int, int]] = [
 ]
 
 
+def _round_half_up(value: float) -> int:
+    """Round half-up so Microsoft Store scale-125 (50*1.25=62.5) yields 63px, not 62px."""
+    return math.floor(value + 0.5)
+
+
 def generate_store_assets(ffmpeg_path: str, source: Path, store_dir: Path) -> int:
     """Generate all Windows Store / MSIX icon assets under *store_dir*.
 
@@ -222,7 +228,7 @@ def generate_store_assets(ffmpeg_path: str, source: Path, store_dir: Path) -> in
     for folder, base_px, include_400 in _STORE_SQUARE_ASSETS:
         scales = _STORE_SCALES if include_400 else _STORE_SCALES[:-1]
         for suffix, multiplier in scales:
-            size = round(base_px * multiplier)
+            size = _round_half_up(base_px * multiplier)
             out = store_dir / folder / f"{folder}.{suffix}.png"
             run_ffmpeg(ffmpeg_path, source, out, size)
             count += 1
@@ -230,8 +236,8 @@ def generate_store_assets(ffmpeg_path: str, source: Path, store_dir: Path) -> in
     # Wide tiles
     for folder, base_w, base_h in _STORE_WIDE_ASSETS:
         for suffix, multiplier in _STORE_SCALES[:-1]:  # skip scale-400 for wide
-            w = round(base_w * multiplier)
-            h = round(base_h * multiplier)
+            w = _round_half_up(base_w * multiplier)
+            h = _round_half_up(base_h * multiplier)
             out = store_dir / folder / f"{folder}.{suffix}.png"
             run_ffmpeg_wide(ffmpeg_path, source, out, w, h)
             count += 1

@@ -125,6 +125,16 @@ Build a redistributable package:
 wails3 task build
 ```
 
+**Windows Microsoft Store (MSIX bundle for x64 + Arm64):**
+```powershell
+# Build unsigned x64 + arm64 .msix and combined .msixbundle into bin\store\ for Partner Center upload
+.\scripts\Build-MsixPackages.ps1
+
+# Sign locally for sideloading / WACK testing (prompts securely if the dev PFX has a password)
+.\scripts\Build-MsixPackages.ps1 -Sign
+```
+Upload the generated `bin\store\Run-Calc-<version>.msixbundle` to Microsoft Partner Center → Packages. See [`scripts/README.md`](scripts/README.md) for all script options (`-SkipBuild`, `-Version`, `-Target`, `-CertPassword`, `-OpenFolder`, and execution policy usage).
+
 ### Contribution Guidelines: Expr Function Coercion Policy
 
 When adding or exposing expression functions in the evaluator backend, please adhere to the following rules:
