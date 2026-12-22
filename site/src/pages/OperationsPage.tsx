@@ -95,6 +95,16 @@ export function OperationsPage() {
                             copyText={`? speed of light in nautical miles\nc_mps_val = 299792458\nmeters_per_nmi_val = 1852\nc_nmi_per_sec_val = c_mps_val / meters_per_nmi_val\nc_nmi_per_sec_val * 60 " nautical miles per minute`}
                         />
                     </article>
+
+                    <article className="recipe-card">
+                        <h3>Bit Flags &amp; Base Formatting</h3>
+                        <p>Combine binary, hex, and octal literals with bitwise functions and base formatting.</p>
+                        <WorksheetBlock
+                            title="bit-flags.rcalc"
+                            code={`bitand(0b1010, 0b1100) | bin = 0b1000\nbitor(0b1010, 0b1100) | bin = 0b1110\nbitxor(0b1010, 0b1100) | hex = 0x6\nbitshl(0o10, 1) | oct = 0o20\nhex(255) = 0xff\n0xff + 1 = 256 " arithmetic with hex literal`}
+                            copyText={`bitand(0b1010, 0b1100) | bin\nbitor(0b1010, 0b1100) | bin\nbitxor(0b1010, 0b1100) | hex\nbitshl(0o10, 1) | oct\nhex(255)\n0xff + 1 " arithmetic with hex literal`}
+                        />
+                    </article>
                 </div>
             </section>
 
@@ -113,6 +123,7 @@ export function OperationsPage() {
                     <li><strong>Decimal places:</strong> Choose <strong>Auto</strong> (up to 10 decimals), <strong>Full</strong> (no rounding), quick presets like <strong>Financial (2)</strong> and <strong>Intermediate (4)</strong>, or any exact count from <code>0</code> to <code>15</code>.</li>
                     <li><strong>Decimal delimiter:</strong> Use dot (<code>1.23</code>), comma (<code>1,23</code>), or match your operating system setting.</li>
                     <li><strong>Scientific notation:</strong> Toggle compact notation (such as <code>1e+7</code> or <code>1e-7</code>) for very large or very small numbers (<strong>Scientific mode</strong> in the status bar <code>prec:</code> popover or <strong>Scientific notation</strong> in <strong>Settings → Calculation</strong>).</li>
+                    <li><strong>Base formatting (hex, binary, octal):</strong> Format whole numbers with <code>hex(n)</code>, <code>bin(n)</code>, or <code>oct(n)</code> (or pipe them as <code>n | hex</code>, <code>n | bin</code>, <code>n | oct</code>). Results in <code>0x</code>, <code>0b</code>, or <code>0o</code> notation stay unchanged when you adjust decimal places or decimal separators, and carry over their base notation when you continue on the next line with <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>. See the <a href="/functions">Function Reference</a> for all base formatting and bitwise functions.</li>
                     <li><strong>Auto-calculate:</strong> Pasting expressions always recalculates them. When <strong>Auto-calculate</strong> (shown as <strong>auto-eval</strong> in the status bar) is turned on, dependent lines refresh automatically after you press <kbd>Enter</kbd>.</li>
                     <li><strong>Use variables for new lines:</strong> Found in <strong>Settings → Editor</strong>; when continuing from a variable assignment with <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>, inserts the variable name.</li>
                     <li><strong>Copy expressions only &amp; Clipboard preview:</strong> Click <code>copy: raw</code> / <code>copy: expr</code> in the status bar (or toggle <strong>Copy expressions only</strong> in <strong>Settings → Editor</strong>) to strip calculated results when copying lines, or show a paste button on empty lines when your clipboard holds a number (press <kbd>Tab</kbd> or click it to insert).</li>

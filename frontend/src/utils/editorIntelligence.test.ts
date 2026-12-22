@@ -28,6 +28,43 @@ describe('editor intelligence helpers', () => {
         expect(catalog.some((item) => item.kind === 'constant' && item.label === 'PI')).toBe(true);
     });
 
+    it('includes all expr-lang bitwise functions in catalog and suggestions', () => {
+        const bitwiseNames = ['bitand', 'bitnand', 'bitnot', 'bitor', 'bitshl', 'bitshr', 'bitushr', 'bitxor'];
+        const catalog = buildSuggestionCatalog(new Set());
+
+        for (const name of bitwiseNames) {
+            expect(catalog.some((item) => item.kind === 'function' && item.label === name)).toBe(true);
+        }
+
+        const makeContext = (token: string): IdentifierContext => ({
+            start: 0,
+            end: token.length,
+            token,
+            baseToken: token,
+            wantsAtPrefix: false,
+            lineStart: 0,
+            startInLine: 0,
+        });
+
+        expect(buildIntelligenceSuggestions(makeContext('bit'), catalog).map((item) => item.label)).toEqual([
+            'bitand',
+            'bitnand',
+            'bitnot',
+            'bitor',
+            'bitshl',
+        ]);
+        expect(buildIntelligenceSuggestions(makeContext('bits'), catalog).map((item) => item.label)).toEqual([
+            'bitshl',
+            'bitshr',
+        ]);
+        expect(buildIntelligenceSuggestions(makeContext('bitu'), catalog).map((item) => item.label)).toEqual([
+            'bitushr',
+        ]);
+        expect(buildIntelligenceSuggestions(makeContext('bitx'), catalog).map((item) => item.label)).toEqual([
+            'bitxor',
+        ]);
+    });
+
     it('finds identifier context at a caret position', () => {
         const text = 'total = @price + abs(value)';
         const caret = text.indexOf('price') + 3;

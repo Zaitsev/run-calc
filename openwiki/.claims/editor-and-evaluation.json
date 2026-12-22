@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cfc889f88bc5bd4afce42f60436bffc38ad9b357ecdd5aeac15ba814fbfc5a0c",
+  "pageVersion": "sha256:8a720aea9d69f0d46d14868f3408f74635318ecc5f2c2f26c102e7517cf351e1",
   "claims": [
     {
       "id": "claim_485fad906e4c46adbb69166a77349504",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
-          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+          "version": "repo-file-v1:sha256:526a0b095d11950c51d2d5c7cbf796ed540e312a44220fe0b4b8556b81237d75"
         },
         {
           "resource": "repo://frontend/src/utils/evalHelpers.ts",
@@ -22,15 +22,19 @@
     },
     {
       "id": "claim_b543601c063649a5b6318b5ee9664b7b",
-      "statement": "Lines starting with '+', '-', '*', or '/' carry over the nearest finite evaluated numeric result above the cursor, or the declaring variable name when variable-first inlining is enabled.",
+      "statement": "Lines starting with '+', '-', '*', or '/' carry over the nearest finite evaluated numeric result above the cursor (including 0x/0b/0o base-formatted integer literals, preserving their raw literal notation), or the declaring variable name for numeric declarations when variable-first inlining is enabled (base-formatter declarations carry over their raw literal instead of the variable name because they store strings).",
       "evidence": [
         {
+          "resource": "repo://frontend/src/App.tsx",
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
+        },
+        {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
-          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+          "version": "repo-file-v1:sha256:526a0b095d11950c51d2d5c7cbf796ed540e312a44220fe0b4b8556b81237d75"
         }
       ]
     },
@@ -40,7 +44,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         },
         {
           "resource": "repo://frontend/src/components/StaleBanner.tsx",
@@ -48,7 +52,7 @@
         },
         {
           "resource": "repo://frontend/src/hooks/useEvaluation.ts",
-          "version": "repo-file-v1:sha256:6dfd0a2504b2c1a2a71fb35f2a4a6f7976482fec3040ec42489d2a43d984a650"
+          "version": "repo-file-v1:sha256:526a0b095d11950c51d2d5c7cbf796ed540e312a44220fe0b4b8556b81237d75"
         }
       ]
     },
@@ -58,7 +62,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
         }
       ]
     },
@@ -82,11 +86,11 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         }
       ]
     },
@@ -114,39 +118,39 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.test.ts",
-          "version": "repo-file-v1:sha256:516ef5dfbf2b998125adb24bcb07dde1aa8c68d6bb4a45d95f20ca0830af7d34"
+          "version": "repo-file-v1:sha256:02fcc678c5b22dd9510ffd601e580979ed3fcdda2d2e599ea9e8f8ae77f84e7b"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         }
       ]
     },
     {
       "id": "claim_da982a2587a8410197529377e8cd2a37",
-      "statement": "Non-numeric evaluated results (such as base-formatted outputs 0xff, 0b110, 0o22, or strings) are skipped during operator carryover and left unchanged by precision/delimiter reformatting; integer-only errors ('expects an integer value') map to a friendly whole-number hint; and the editor syntax highlighter treats 0x/0b/0o literals (with '_' separators) as numeric tokens.",
+      "statement": "Base-formatted integer outputs (0x, 0b, 0o) are carried over with their raw literal notation during operator chaining while other non-numeric results (such as plain strings) are skipped; all non-decimal results (including 0x/0b/0o and strings) are left unchanged by precision/delimiter reformatting; integer-only errors ('expects an integer value') map to a friendly whole-number hint; and the editor syntax highlighter treats 0x/0b/0o literals (with '_' separators) as numeric tokens.",
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.test.ts",
-          "version": "repo-file-v1:sha256:516ef5dfbf2b998125adb24bcb07dde1aa8c68d6bb4a45d95f20ca0830af7d34"
+          "version": "repo-file-v1:sha256:02fcc678c5b22dd9510ffd601e580979ed3fcdda2d2e599ea9e8f8ae77f84e7b"
         },
         {
           "resource": "repo://frontend/src/appInteractionLogic.ts",
-          "version": "repo-file-v1:sha256:3c6decbb137664069f29147cf257e5b093a40fded7f53c7bd4eed7397289f6bb"
+          "version": "repo-file-v1:sha256:02bec2247169b213464930af60c57c431f4e7e838791564cec5446d3c6d7a377"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T22:26:36.979Z"
+    "at": "2026-12-22T18:34:09.880Z"
   }
 }

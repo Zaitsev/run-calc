@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a31be66a3738d199d484913a65eb41de1de0b9fa5f4f2f2d8a796c8fc39afc08",
+  "pageVersion": "sha256:b0aea1d80f39df19cab43bbf2e021203c553c249ee54148d810a2959c873b28a",
   "claims": [
     {
       "id": "claim_441c9fc956bd4f3da3b8cea9776f0368",
@@ -62,7 +62,7 @@
       "evidence": [
         {
           "resource": "repo://frontend/src/App.tsx",
-          "version": "repo-file-v1:sha256:e0d2ed9339ef6026ad8e7fc7d0fbe33533e90f3d57a16ca71211a1f15831d463"
+          "version": "repo-file-v1:sha256:587018cf5db095fb81bb2c1280618af08669cbedfe751d4c69bf8c629e4e1acd"
         },
         {
           "resource": "repo://frontend/src/components/BurgerMenu.tsx",
@@ -77,6 +77,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T22:26:36.979Z"
+    "at": "2026-12-22T18:34:09.880Z"
   }
 }

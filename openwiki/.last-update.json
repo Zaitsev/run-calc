@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-21T22:30:57.017Z",
+  "updatedAt": "2026-12-22T18:37:36.402Z",
   "command": "update",
-  "gitHead": "7c4b35a174e2eaba76c8a33388e75a484f3ec08c",
+  "gitHead": "f1d18af355fbd32a31b9258fea6a7e2f83af780d",
   "model": "host-agent/antigravity",
   "status": "complete",
   "language": "en"

@@ -4,19 +4,23 @@ title: "Built-in Functions & Constants Reference"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T22:26:36.979Z
+    at: 2026-12-22T18:34:09.880Z
 sources:
   - id: openwiki-source-a359278af6b5802280a674d5
     resource: repo://expr_eval_test.go
   - id: openwiki-source-f3410a93e82429728dae8e21
     resource: repo://expr_eval.go
+  - id: openwiki-source-78ea738e87be000f35093225
+    resource: repo://frontend/src/lineExpression.test.ts
   - id: openwiki-source-00acd83dcfb947db4297fe33
     resource: repo://frontend/src/lineExpression.ts
+  - id: openwiki-source-77b035011409ae1eed43c1d1
+    resource: repo://frontend/src/utils/editorIntelligence.test.ts
   - id: openwiki-source-443e8da52da54cd20c4c7cff
     resource: repo://frontend/src/utils/identifierUtils.ts
   - id: openwiki-source-5ad4a8a356b78d8c7952ab47
     resource: repo://site/src/content/functionReference.ts
-generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
+generated: { by: "antigravity", at: "2026-12-22T18:34:09.880Z" }
 ---
 
 # Built-in Functions & Constants Reference
@@ -74,7 +78,17 @@ All built-in function and constant names in Run-Calc are **case-insensitive** (`
 | `oct` | `oct(n)` or `n \| oct` | Formats an integer as octal with a `0o` prefix (e.g., `oct(18)` → `0o22`). |
 
 - Requires an integer (or whole-number float such as `16.0` or `-0.0`); non-integral floats, strings, booleans, and lists fail with `<name> expects an integer value`. Negative values are formatted with a leading `-` (safe for `math.MinInt64`).
-- Formatted outputs are strings, so they are skipped during operator carryover and left unchanged by precision/delimiter reformatting.
+- Formatted outputs are strings; they are left unchanged by precision/delimiter reformatting, while operator carryover recognizes `0x`/`0b`/`0o` integer literals and preserves their raw literal notation (without variable-first name inlining).
+
+### Bitwise Functions
+
+Run-Calc exposes `expr-lang`'s integer bitwise functions and recognizes them as built-ins for editor autocomplete suggestions, syntax highlighting, and variable dependency extraction:
+
+| Function | Signature | Behavior & Notes |
+|---|---|---|
+| `bitand`, `bitor`, `bitxor`, `bitnand` | `bitand(a, b)`, `bitor(a, b)`, `bitxor(a, b)`, `bitnand(a, b)` | Bitwise AND, OR, XOR, and AND-NOT (`a &^ b`). |
+| `bitnot` | `bitnot(a)` | Bitwise NOT (complement). |
+| `bitshl`, `bitshr`, `bitushr` | `bitshl(a, n)`, `bitshr(a, n)`, `bitushr(a, n)` | Bitwise left shift, arithmetic right shift, and unsigned right shift. |
 
 ### Trigonometric & Hyperbolic Functions
 

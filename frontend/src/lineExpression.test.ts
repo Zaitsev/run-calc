@@ -61,4 +61,15 @@ describe('lineExpression helpers', () => {
         expect(extractExpressionDependencies('val | bin')).toEqual(['val']);
         expect(extractExpressionDependencies('val | oct')).toEqual(['val']);
     });
+
+    it('treats bitwise functions as built-ins for dependency extraction', () => {
+        expect(extractExpressionDependencies('bitand(mask, flags)')).toEqual(['mask', 'flags']);
+        expect(extractExpressionDependencies('bitnand(mask, flags)')).toEqual(['mask', 'flags']);
+        expect(extractExpressionDependencies('bitnot(flags)')).toEqual(['flags']);
+        expect(extractExpressionDependencies('bitor(mask, flags)')).toEqual(['mask', 'flags']);
+        expect(extractExpressionDependencies('bitshl(flags, shift)')).toEqual(['flags', 'shift']);
+        expect(extractExpressionDependencies('bitshr(flags, shift)')).toEqual(['flags', 'shift']);
+        expect(extractExpressionDependencies('bitushr(flags, shift)')).toEqual(['flags', 'shift']);
+        expect(extractExpressionDependencies('bitxor(mask, flags)')).toEqual(['mask', 'flags']);
+    });
 });

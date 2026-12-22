@@ -73,6 +73,14 @@ describe('app interaction helpers', () => {
 
         // Without a declared label: should use result
         expect(buildEvaluationExpression('+2', '+2', 5, '.', format, null, true)).toBe('5+2');
+
+        // Base-formatted literals are preserved verbatim instead of formatted as decimal
+        expect(buildEvaluationExpression('+', '+', 22, '.', format, null, false, '0x16')).toBe('0x16+');
+        expect(buildEvaluationExpression('+1', '+1', -255, ',', format, null, true, '-0xff')).toBe('-0xff+1');
+        expect(buildEvaluationExpression('*2', '*2', 6, '.', format, null, false, '0b110')).toBe('0b110*2');
+        expect(buildEvaluationExpression('-3', '-3', 18, '.', format, null, false, '0o22')).toBe('0o22-3');
+        expect(buildEvaluationExpression('+', '+', null, '.', format, null, false, '0x16')).toBe('0x16+');
+        expect(buildEvaluationExpression('2+3', '2+3', 22, '.', format, null, false, '0x16')).toBe('2+3');
     });
 
     it('maps syntax and math failures to user-friendly messages', () => {
@@ -197,9 +205,22 @@ describe('app interaction helpers', () => {
 
     it('returns null when only non-numeric results exist above', () => {
         expect(getLastEvaluatedLineInfo('label = "ok" = ok\n', 18)).toBeNull();
-        expect(getLastEvaluatedLineInfo('hex(255) = 0xff\n', 16)).toBeNull();
-        expect(getLastEvaluatedLineInfo('bin(6) = 0b110\n', 15)).toBeNull();
-        expect(getLastEvaluatedLineInfo('oct(18) = 0o22\n', 15)).toBeNull();
+    });
+
+    it('carries over hex, bin, and oct formatted integer results with their raw literal text', () => {
+        expect(getLastEvaluatedLineInfo('hex(22) = 0x16\n', 15)).toEqual({value: 22, rawText: '0x16', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(255) = 0xff\n', 16)).toEqual({value: 255, rawText: '0xff', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(-255) = -0xff\n', 18)).toEqual({value: -255, rawText: '-0xff', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(0) = 0x0\n', 13)).toEqual({value: 0, rawText: '0x0', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(-0) = -0x0\n', 15)).toEqual({value: 0, rawText: '-0x0', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('bin(6) = 0b110\n', 15)).toEqual({value: 6, rawText: '0b110', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('bin(-6) = -0b110\n', 17)).toEqual({value: -6, rawText: '-0b110', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('oct(18) = 0o22\n', 15)).toEqual({value: 18, rawText: '0o22', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('oct(-18) = -0o22\n', 17)).toEqual({value: -18, rawText: '-0o22', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(22) = 0x16 " comment\n', 25)).toEqual({value: 22, rawText: '0x16', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('x = hex(22) = 0x16\n', 19)).toEqual({value: 22, rawText: '0x16', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('10 + 5 = 15\nhex(22) = 0x16\n', 27)).toEqual({value: 22, rawText: '0x16', declaredLabel: null});
+        expect(getLastEvaluatedLineInfo('hex(22) = 0x16\nlabel = "ok" = ok\n', 33)).toEqual({value: 22, rawText: '0x16', declaredLabel: null});
     });
 
     it('scans past non-numeric lines to find an evaluated result', () => {

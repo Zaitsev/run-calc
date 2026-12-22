@@ -1129,6 +1129,7 @@ function App() {
             (value, delimiter) => formatNumber(value, delimiter, 'auto', false),
             evaluatedInfo?.declaredLabel ?? null,
             variableFirstInlining,
+            evaluatedInfo?.rawText ?? null,
         );
 
         insertAtSelection(nextExpression);

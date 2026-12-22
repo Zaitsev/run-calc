@@ -31,6 +31,8 @@ export const helpContent: HelpContentMap = {
         'As you type a variable, function, or constant, an inline suggestion list appears — press Tab to accept the top match (or Enter to calculate and dismiss it).',
         'Use | pipelines to process lists step by step: @prices | filter(# > 20) | sum = 77.',
         'Inside filter, map, or each, # refers to the current item in the list.',
+        'Format whole numbers as hexadecimal, binary, or octal with hex(255) = 0xff, bin(6) = 0b110, or oct(18) = 0o22 (or pipe them like 255 | hex). You can also type 0x, 0b, and 0o numbers directly and continue from them with +, -, *, or /.',
+        'Use bitwise functions (bitand, bitor, bitxor, bitnand, bitnot, bitshl, bitshr, bitushr) with integer literals — for example, bitand(0b1010, 0b1100) | bin = 0b1000.',
         'Need help from AI? Start a line with ? for a quick answer, or ?? for a step-by-step explanation.',
         'AI can return ready-to-run calculation lines with named variables, an explanation, or a direct numeric result that you can reuse in later lines.',
         'Set up AI in Settings → AI. Your changes are saved once Test and Save succeeds.',

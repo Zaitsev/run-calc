@@ -6,6 +6,7 @@ export type SitePageKey =
     | 'overview'
     | 'getting-started'
     | 'operations'
+    | 'tips'
     | 'shortcuts'
     | 'worksheets'
     | 'functions'
@@ -49,6 +50,7 @@ const sidebarGroups: NavGroup[] = [
         label: 'Core',
         items: [
             { key: 'operations', label: 'Operations', href: '/operations' },
+            { key: 'tips', label: 'Tips & Tricks', href: '/tips' },
             { key: 'worksheets', label: 'Worksheets', href: '/worksheets' },
             { key: 'functions', label: 'Functions', href: '/functions' },
         ],

@@ -4,7 +4,7 @@ title: "Worksheets, Tabs, Persistence & Encrypted Files"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T22:26:36.979Z
+    at: 2026-12-22T18:34:09.880Z
 sources:
   - id: openwiki-source-a018a3f58c4ca2e584ff3b09
     resource: repo://app.go

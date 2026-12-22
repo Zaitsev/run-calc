@@ -404,6 +404,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
             (value, delimiter) => formatNumber(value, delimiter, 'auto', false),
             evaluatedInfo?.declaredLabel ?? null,
             variableFirstInlining,
+            evaluatedInfo?.rawText ?? null,
         );
 
         try {

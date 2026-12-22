@@ -33,6 +33,16 @@ func TestFunctionReference_DocumentedFunctionsAreEvaluatorBacked(t *testing.T) {
 	allowed["each"] = struct{}{}
 	allowed["avg"] = struct{}{}
 
+	// Native expr-lang bitwise built-in functions.
+	allowed["bitand"] = struct{}{}
+	allowed["bitnand"] = struct{}{}
+	allowed["bitnot"] = struct{}{}
+	allowed["bitor"] = struct{}{}
+	allowed["bitshl"] = struct{}{}
+	allowed["bitshr"] = struct{}{}
+	allowed["bitushr"] = struct{}{}
+	allowed["bitxor"] = struct{}{}
+
 	for _, match := range matches {
 		docName := strings.ToLower(match[1])
 		if _, ok := allowed[docName]; !ok {

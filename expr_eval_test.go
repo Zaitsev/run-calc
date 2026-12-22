@@ -968,3 +968,430 @@ func TestEvaluateExprProgram_BaseFormattersRejectInvalidInputs(t *testing.T) {
 		})
 	}
 }
+
+func TestEvaluateExprProgram_BaseLiteralCarryOverArithmetic(t *testing.T) {
+	tests := []struct {
+		name     string
+		expr     string
+		expected float64
+	}{
+		{"hex add", "0x16+1", 23},
+		{"hex sub", "0x16-2", 20},
+		{"hex mul", "0x16*2", 44},
+		{"hex div", "0x16/2", 11},
+		{"neg hex add", "-0xff+1", -254},
+		{"neg hex zero add", "-0x0+1", 1},
+		{"bin add", "0b110+1", 7},
+		{"neg bin add", "-0b110+1", -5},
+		{"oct add", "0o22+1", 19},
+		{"neg oct add", "-0o22+1", -17},
+	}
+
+	app := NewApp()
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			resp := app.EvaluateExprProgram(tc.expr, map[string]interface{}{})
+			if !resp.OK {
+				t.Fatalf("expected OK for %q, got error: %s", tc.expr, resp.Error)
+			}
+			if !resp.IsNumber {
+				t.Fatalf("expected IsNumber=true for %q, got %T (%#v)", tc.expr, resp.Value, resp.Value)
+			}
+			if resp.NumberValue != tc.expected {
+				t.Fatalf("expected %v for %q, got %v", tc.expected, tc.expr, resp.NumberValue)
+			}
+		})
+	}
+}
+
+func assertNumericSliceEqual(t *testing.T, exprText string, got interface{}, want []float64) {
+	t.Helper()
+	items, err := toAnySlice(got)
+	if err != nil {
+		t.Fatalf("expected slice result for %q, got %T (%#v): %v", exprText, got, got, err)
+	}
+	if len(items) != len(want) {
+		t.Fatalf("expected %d items for %q, got %d (%#v)", len(want), exprText, len(items), items)
+	}
+	for i, expected := range want {
+		num, ok := toFloat64(items[i])
+		if !ok || num != expected {
+			t.Fatalf("item %d for %q: expected %v, got %#v", i, exprText, expected, items[i])
+		}
+	}
+}
+
+func assertAnySliceEqual(t *testing.T, exprText string, got interface{}, want []interface{}) {
+	t.Helper()
+	items, err := toAnySlice(got)
+	if err != nil {
+		t.Fatalf("expected slice result for %q, got %T (%#v): %v", exprText, got, got, err)
+	}
+	if len(items) != len(want) {
+		t.Fatalf("expected %d items for %q, got %d (%#v)", len(want), exprText, len(items), items)
+	}
+	for i, expected := range want {
+		if wantSlice, ok := expected.([]float64); ok {
+			assertNumericSliceEqual(t, exprText, items[i], wantSlice)
+			continue
+		}
+		if expected == nil {
+			if items[i] != nil {
+				t.Fatalf("item %d for %q: expected nil, got %#v", i, exprText, items[i])
+			}
+			continue
+		}
+		if wantNum, ok := toFloat64(expected); ok {
+			gotNum, gotOK := toFloat64(items[i])
+			if !gotOK || gotNum != wantNum {
+				t.Fatalf("item %d for %q: expected %v, got %#v", i, exprText, expected, items[i])
+			}
+			continue
+		}
+		if items[i] != expected {
+			t.Fatalf("item %d for %q: expected %#v, got %#v", i, exprText, expected, items[i])
+		}
+	}
+}
+
+// Phase 1 — Desired behavior: native expr-lang predicate functions in direct-call form.
+//
+// STATUS: All subtests below are currently skipped with "due to be implemented: ..."
+// because preprocessExpr in expr_eval.go (L608-L685) currently:
+//  1. Unconditionally rewrites '#' to "item" outside quotes (L636-L639), turning
+//     expr-lang PointerNode references '#' and '#acc' into unknown names "item" / "itemacc".
+//  2. Lowercases all identifiers (L659), breaking expr-lang's case-sensitive lookup for
+//     camelCase predicate built-ins (findIndex, findLast, findLastIndex, sortBy) in
+//     parser/parser.go (L29-L47, L604) and conf/config.go (L57-L58).
+//  3. Unconditionally rewrites "count(" to "len(" (L666-L667), breaking 2-arg count(list, pred).
+//  4. Runs rewriteModuloToFunction (L684), where scanOperandStartBackward/scanOperandEndForward
+//     do not treat '#' as an operand token — Phase 2 must check '# % 2 == 0' once '#' is preserved.
+//
+// PHASE 2 INSTRUCTIONS (see docs/phase2-native-predicates.md):
+//   - Implement canonical built-in casing, call-stack-scoped '#' preservation inside native
+//     predicate argument slot 1 (not slot 0 or slot 2 of sortBy/reduce), and 1-arg-only
+//     count -> len rewriting in expr_eval.go.
+//   - Keep custom filterValue/mapValue/each pipelines and shorthand (e.g. map(sin)) intact.
+//   - Remove the t.Skip(...) call in this test (and its siblings below) so all subtests run.
+//   - Note: expr-lang v1.18.2 emits OpNil (nil, not -1) when find/findIndex/findLast/findLastIndex
+//     find no match (compiler/compiler.go L1023-L1090).
+func TestEvaluateExprProgram_NativePredicatesDirectCall(t *testing.T) {
+	tests := []struct {
+		name       string
+		expr       string
+		want       interface{}
+		skipReason string
+	}{
+		{"all true", "all([10, 20, 30], # > 5)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"all false", "all([10, 20, 30], # > 15)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"all empty", "all([], # > 5)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"any true", "any([1, 2, 3], # > 2)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"any false", "any([1, 2, 3], # > 5)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"any empty", "any([], # > 2)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"one true", "one([1, 2, 3], # > 2)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"one false multiple", "one([1, 2, 3], # > 1)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"one empty", "one([], # > 1)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"none true", "none([1, 2, 3], # > 5)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"none false", "none([1, 2, 3], # > 2)", false, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"none empty", "none([], # > 2)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"find match", "find([1, 2, 3, 4], # > 2)", 3.0, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"find no match", "find([1, 2, 3], # > 10)", nil, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"findIndex match", "findIndex([1, 2, 3, 4], # > 2)", 2.0, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' in predicate slot"},
+		{"findIndex no match", "findIndex([1, 2, 3], # > 10)", nil, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' in predicate slot"},
+		{"findLast match", "findLast([1, 2, 3, 4], # > 2)", 4.0, "due to be implemented: restore canonical casing 'findLast' and preserve '#' in predicate slot"},
+		{"findLast no match", "findLast([1, 2, 3], # > 10)", nil, "due to be implemented: restore canonical casing 'findLast' and preserve '#' in predicate slot"},
+		{"findLastIndex match", "findLastIndex([1, 2, 3, 4], # > 2)", 3.0, "due to be implemented: restore canonical casing 'findLastIndex' and preserve '#' in predicate slot"},
+		{"findLastIndex no match", "findLastIndex([1, 2, 3], # > 10)", nil, "due to be implemented: restore canonical casing 'findLastIndex' and preserve '#' in predicate slot"},
+		{"filter direct", "filter([1, 2, 3, 4], # > 2)", []float64{3, 4}, "due to be implemented: preserve '#' inside direct native filter() predicate slot"},
+		{"map direct", "map([1, 2, 3], # * 2)", []float64{2, 4, 6}, "due to be implemented: preserve '#' inside direct native map() predicate slot"},
+		{"count predicate", "count([1, 2, 3, 4], # > 2)", 2.0, "due to be implemented: only rewrite 1-arg count() to len() and preserve '#' in 2-arg count()"},
+		{"count predicate modulo", "count([1, 2, 3, 4], # % 2 == 0)", 2.0, "due to be implemented: only rewrite 1-arg count() to len(), preserve '#', and support '#' operand in rewriteModuloToFunction"},
+		{"sum predicate projection", "sum([1, 2, 3], # * 2)", 12.0, "due to be implemented: preserve '#' inside native sum() predicate slot"},
+		{"sortBy default order", "sortBy([3, 1, 2], -#)", []float64{3, 2, 1}, "due to be implemented: restore canonical casing 'sortBy' and preserve '#' in predicate slot"},
+		{"sortBy desc order", "sortBy([10, 2, 30], #, 'desc')", []float64{30, 10, 2}, "due to be implemented: restore canonical casing 'sortBy' and preserve '#' only in arg slot 1"},
+		{"reduce with initial value", "reduce([1, 2, 3, 4], #acc + #, 0)", 10.0, "due to be implemented: preserve '#' and '#acc' inside native reduce() predicate slot (currently 'item'/'itemacc')"},
+		{"reduce without initial value", "reduce([1, 2, 3, 4], #acc + #)", 10.0, "due to be implemented: preserve '#' and '#acc' inside native reduce() predicate slot (currently 'item'/'itemacc')"},
+		{"reduce empty with initial value", "reduce([], #acc + #, 42)", 42.0, "due to be implemented: preserve '#' and '#acc' inside native reduce() predicate slot (currently 'item'/'itemacc')"},
+		{"case insensitive findIndex", "FINDINDEX([1, 2, 3, 4], # > 2)", 2.0, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' in predicate slot"},
+		{"case insensitive findLastIndex", "FiNdLaStInDeX([1, 2, 3, 4], # > 2)", 3.0, "due to be implemented: restore canonical casing 'findLastIndex' and preserve '#' in predicate slot"},
+		{"case insensitive sortBy", "SoRtBy([3, 1, 2], -#)", []float64{3, 2, 1}, "due to be implemented: restore canonical casing 'sortBy' and preserve '#' in predicate slot"},
+		{"case insensitive all", "AlL([10, 20], # > 5)", true, "due to be implemented: preserve '#' inside native predicate arg slot (currently rewritten to 'item')"},
+		{"variable and prior expr threshold", "xs = [1, 2, 3, 4]; threshold = floor(2.9); findIndex(xs, # > threshold)", 2.0, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' in predicate slot"},
+		{"hash inside quoted string", "find(['a', '#', 'b'], # == '#')", "#", "due to be implemented: preserve '#' inside native predicate arg slot while keeping quoted '#' literal"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.skipReason != "" {
+				t.Skip(tc.skipReason)
+			}
+			scope := map[string]interface{}{}
+			got, err := evaluateExprProgram(tc.expr, scope)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", tc.expr, err)
+			}
+			switch want := tc.want.(type) {
+			case nil:
+				if got != nil {
+					t.Fatalf("expected nil for %q, got %#v", tc.expr, got)
+				}
+			case bool:
+				if got != want {
+					t.Fatalf("expected %v for %q, got %#v", want, tc.expr, got)
+				}
+			case float64:
+				num, ok := toFloat64(got)
+				if !ok || num != want {
+					t.Fatalf("expected %v for %q, got %#v", want, tc.expr, got)
+				}
+			case string:
+				if got != want {
+					t.Fatalf("expected %q for %q, got %#v", want, tc.expr, got)
+				}
+			case []float64:
+				assertNumericSliceEqual(t, tc.expr, got, want)
+			default:
+				t.Fatalf("unhandled expected type %T", tc.want)
+			}
+		})
+	}
+}
+
+// Phase 1 — Desired behavior: native expr-lang predicate functions in pipeline form.
+//
+// STATUS: All subtests below are currently skipped with "due to be implemented: ...".
+// applyPipelineStage (expr_eval.go L395-L403) rewrites "list | fn(args)" into
+// "fn(item, args)". Today preprocessExpr turns '#' in args into "item" (same variable name
+// as the list!), producing errors like "invalid operation: > (mismatched types []interface {} and int)",
+// lowercases camelCase names, rewrites count->len, and turns '#acc' into 'itemacc'.
+//
+// Note: custom filter(...), map(...), and each(...) stages are handled earlier in
+// applyPipelineStage (L380-L393) and MUST stay intact (see CustomPipelinesPreserved below).
+// Remove skipReason / t.Skip once Phase 2 is implemented (see docs/phase2-native-predicates.md).
+func TestEvaluateExprProgram_NativePredicatesPipelineForm(t *testing.T) {
+	tests := []struct {
+		name       string
+		expr       string
+		want       interface{}
+		skipReason string
+	}{
+		{"all pipeline", "[10, 20, 30] | all(# > 5)", true, "due to be implemented: preserve '#' in native predicate arg slot when piped via applyPipelineStage"},
+		{"any pipeline", "[1, 2, 3] | any(# > 2)", true, "due to be implemented: preserve '#' in native predicate arg slot when piped via applyPipelineStage"},
+		{"one pipeline", "[1, 2, 3] | one(# > 2)", true, "due to be implemented: preserve '#' in native predicate arg slot when piped via applyPipelineStage"},
+		{"none pipeline", "[1, 2, 3] | none(# > 5)", true, "due to be implemented: preserve '#' in native predicate arg slot when piped via applyPipelineStage"},
+		{"find pipeline", "[1, 2, 3, 4] | find(# > 2)", 3.0, "due to be implemented: preserve '#' in native predicate arg slot when piped via applyPipelineStage"},
+		{"findIndex pipeline", "[1, 2, 3, 4] | findIndex(# > 2)", 2.0, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' when piped"},
+		{"findLast pipeline", "[1, 2, 3, 4] | findLast(# > 2)", 4.0, "due to be implemented: restore canonical casing 'findLast' and preserve '#' when piped"},
+		{"findLastIndex pipeline", "[1, 2, 3, 4] | findLastIndex(# > 2)", 3.0, "due to be implemented: restore canonical casing 'findLastIndex' and preserve '#' when piped"},
+		{"count predicate pipeline", "[1, 2, 3, 4] | count(# > 2)", 2.0, "due to be implemented: only rewrite 1-arg count() to len() and preserve '#' when piped"},
+		{"sum predicate pipeline", "[1, 2, 3] | sum(# * 2)", 12.0, "due to be implemented: preserve '#' in native sum() predicate slot when piped"},
+		{"sortBy default pipeline", "[3, 1, 2] | sortBy(-#)", []float64{3, 2, 1}, "due to be implemented: restore canonical casing 'sortBy' and preserve '#' when piped"},
+		{"sortBy desc pipeline", "[10, 2, 30] | sortBy(#, 'desc')", []float64{30, 10, 2}, "due to be implemented: restore canonical casing 'sortBy' and preserve '#' only in arg slot 1 when piped"},
+		{"reduce pipeline", "[1, 2, 3, 4] | reduce(#acc + #, 0)", 10.0, "due to be implemented: preserve '#' and '#acc' in native reduce() predicate slot when piped"},
+		{"case insensitive findIndex pipeline", "[1, 2, 3, 4] | FINDINDEX(# > 2)", 2.0, "due to be implemented: restore canonical casing 'findIndex' and preserve '#' when piped"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.skipReason != "" {
+				t.Skip(tc.skipReason)
+			}
+			scope := map[string]interface{}{}
+			got, err := evaluateExprProgram(tc.expr, scope)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", tc.expr, err)
+			}
+			switch want := tc.want.(type) {
+			case bool:
+				if got != want {
+					t.Fatalf("expected %v for %q, got %#v", want, tc.expr, got)
+				}
+			case float64:
+				num, ok := toFloat64(got)
+				if !ok || num != want {
+					t.Fatalf("expected %v for %q, got %#v", want, tc.expr, got)
+				}
+			case []float64:
+				assertNumericSliceEqual(t, tc.expr, got, want)
+			default:
+				t.Fatalf("unhandled expected type %T", tc.want)
+			}
+		})
+	}
+}
+
+// Phase 1 — Desired behavior: nested custom/native predicates and outer # scoping.
+//
+// STATUS: All subtests below are currently skipped with "due to be implemented: ...".
+// These test the call/argument-stack scoping contract required in Phase 2:
+//   - Outer '#' belonging to custom filterValue/mapValue MUST still rewrite to "item".
+//   - Inner '#' inside arg slot 1 of a native predicate (any, findIndex, reduce, ...)
+//     MUST stay '#' (and '#acc' stay '#acc').
+//   - Optional non-predicate arg slot 2 of reduce/sortBy MUST revert to the parent frame's
+//     scoping so an outer custom map/filter '#' still rewrites to "item", while non-predicate
+//     calls inside arg slot 1 (e.g. abs(#)) inherit '#' preservation from their parent frame.
+//
+// Remove the t.Skip(...) calls once Phase 2 is implemented (see docs/phase2-native-predicates.md).
+func TestEvaluateExprProgram_NestedPredicatesAndOuterHash(t *testing.T) {
+	t.Run("custom filter wrapping native any", func(t *testing.T) {
+		t.Skip("due to be implemented: rewrite outer '#' in custom filter to 'item' while preserving inner '#' in any(..., # > 0)")
+		got, err := evaluateExprProgram("[[-1, 2], [-3, -4], [0, 5]] | filter(any(#, # > 0))", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertAnySliceEqual(t, "filter(any(#, # > 0))", got, []interface{}{
+			[]float64{-1, 2},
+			[]float64{0, 5},
+		})
+	})
+
+	t.Run("custom map wrapping native findIndex", func(t *testing.T) {
+		t.Skip("due to be implemented: restore canonical casing 'findIndex', rewrite outer '#' to 'item', and preserve inner '#' in arg slot 1")
+		got, err := evaluateExprProgram("[[1, 2], [1, 5, 3], [0]] | map(findIndex(#, # > 2))", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertAnySliceEqual(t, "map(findIndex(#, # > 2))", got, []interface{}{nil, 1.0, nil})
+	})
+
+	t.Run("custom map wrapping reduce whose 3rd arg uses outer hash", func(t *testing.T) {
+		t.Skip("due to be implemented: preserve '#'/'#acc' only in reduce arg slot 1 and rewrite outer '#' in arg slot 2 to 'item'")
+		got, err := evaluateExprProgram("[1, 2, 3] | map(reduce([10, 20], #acc + #, #))", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertNumericSliceEqual(t, "map(reduce([10, 20], #acc + #, #))", got, []float64{31, 32, 33})
+	})
+
+	t.Run("native all wrapping native any", func(t *testing.T) {
+		t.Skip("due to be implemented: preserve '#' across nested native predicate calls")
+		got, err := evaluateExprProgram("all([[1, -2], [3, -4]], any(#, # > 0))", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got != true {
+			t.Fatalf("expected true, got %#v", got)
+		}
+	})
+}
+
+// Phase 1 — Existing behavior: custom pipelines and 1-arg count must remain intact.
+//
+// STATUS: ALL 7 subtests currently PASS and MUST keep passing during and after Phase 2.
+// Do NOT skip or weaken these assertions when refactoring preprocessExpr.
+func TestEvaluateExprProgram_CustomPipelinesPreserved(t *testing.T) {
+	t.Run("map expression", func(t *testing.T) {
+		got, err := evaluateExprProgram("[1, 2, 3] | map(# * 2)", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertNumericSliceEqual(t, "map(# * 2)", got, []float64{2, 4, 6})
+	})
+
+	t.Run("each expression", func(t *testing.T) {
+		got, err := evaluateExprProgram("[1, 2, 3] | each(# + 10)", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertNumericSliceEqual(t, "each(# + 10)", got, []float64{11, 12, 13})
+	})
+
+	t.Run("chained filter map sum", func(t *testing.T) {
+		got, err := evaluateExprProgram("[1, 2, 3, 4] | filter(# > 1) | map(# * 10) | sum", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if num, ok := toFloat64(got); !ok || num != 90 {
+			t.Fatalf("expected 90, got %#v", got)
+		}
+	})
+
+	t.Run("custom filter modulo", func(t *testing.T) {
+		got, err := evaluateExprProgram("[1, 2, 3, 4] | filter(# % 2 == 0) | count", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if num, ok := toFloat64(got); !ok || num != 2 {
+			t.Fatalf("expected 2, got %#v", got)
+		}
+	})
+
+	t.Run("hash inside quoted string in custom filter", func(t *testing.T) {
+		got, err := evaluateExprProgram("['#', 'a'] | filter(# == '#') | count", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if num, ok := toFloat64(got); !ok || num != 1 {
+			t.Fatalf("expected 1, got %#v", got)
+		}
+	})
+
+	t.Run("count single arg direct and pipeline", func(t *testing.T) {
+		for _, expr := range []string{"count([10, 20, 30])", "COUNT([10, 20, 30])", "[10, 20, 30] | count"} {
+			got, err := evaluateExprProgram(expr, map[string]interface{}{})
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", expr, err)
+			}
+			if num, ok := toFloat64(got); !ok || num != 3 {
+				t.Fatalf("expected 3 for %q, got %#v", expr, got)
+			}
+		}
+	})
+
+	t.Run("map shorthand abs", func(t *testing.T) {
+		got, err := evaluateExprProgram("[-1, 2] | map(abs)", map[string]interface{}{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertNumericSliceEqual(t, "map(abs)", got, []float64{1, 2})
+	})
+}
+
+// Phase 1 — Non-goals & rejections: things that must stay blocked or return errors.
+//
+// STATUS: 9 of 11 subtests currently PASS and guard existing rejection contracts.
+// The 2 skipped subtests currently fail for the wrong error reason:
+//   - "reduce empty without initial value": fails with "unknown name itemacc" instead of
+//     expr-lang's "reduce of empty array with no initial value" until '#acc' is preserved.
+//   - "pipe inside parens rejected": currently fails with "unknown name item" on len(item > 1)
+//     instead of the enriched pipe-inside-parens error.
+//     OPEN DECISION FOR PHASE 2 (see docs/phase2-native-predicates.md): once 2-arg count()
+//     and '#' are preserved, expr-lang natively allows '|' inside parentheses when the RHS is
+//     a call. Confirm whether Phase 2 should explicitly reject '|' inside parens before
+//     expr.Compile OR update this test to allow native call pipes while keeping bare-stage
+//     pipes (e.g. "0.9 * (a | count)" in TestEvaluateExprProgram_EnrichedErrors) rejected.
+func TestEvaluateExprProgram_PredicateNonGoalsAndRejections(t *testing.T) {
+	tests := []struct {
+		name       string
+		expr       string
+		wantMsg    string
+		skipReason string
+	}{
+		{"groupBy direct blocked", "groupBy([1, 2, 3], # % 2 == 0)", "not available", ""},
+		{"groupBy pipeline blocked", "[1, 2, 3] | groupBy(# % 2 == 0)", "unsupported pipeline stage", ""},
+		{"reduce empty without initial value", "reduce([], #acc + #)", "empty array", "due to be implemented: preserve '#acc'/'#' so expr-lang returns 'reduce of empty array with no initial value' instead of 'unknown name itemacc'"},
+		{"reassign all blocked", "all = 5", "cannot reassign internal name", ""},
+		{"reassign reduce blocked", "reduce = 5", "cannot reassign internal name", ""},
+		{"reassign findIndex blocked", "findIndex = 5", "cannot reassign internal name", ""},
+		{"reassign sortBy blocked", "sortBy = 5", "cannot reassign internal name", ""},
+		{"bare findIndex rejected", "findIndex", "", ""},
+		{"count zero args rejected", "count()", "", ""},
+		{"pipe inside parens rejected", "0.9 * ([1, 2, 3] | count(# > 1))", "pipe operator inside parentheses is not supported", "due to be implemented: resolve Phase 2 pipe-in-parens policy (currently fails with 'unknown name item' on len(item > 1))"},
+		{"non-bool predicate rejected", "all([1, 2, 3], 'yes')", "", ""},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.skipReason != "" {
+				t.Skip(tc.skipReason)
+			}
+			got, err := evaluateExprProgram(tc.expr, map[string]interface{}{})
+			if err == nil {
+				t.Fatalf("expected error for %q, got %#v", tc.expr, got)
+			}
+			if tc.wantMsg != "" && !strings.Contains(strings.ToLower(err.Error()), tc.wantMsg) {
+				t.Fatalf("expected error containing %q for %q, got: %v", tc.wantMsg, tc.expr, err)
+			}
+		})
+	}
+}

@@ -4,7 +4,7 @@ title: "AI Assistant & BYOK Configuration"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T22:26:36.979Z
+    at: 2026-12-22T18:34:09.880Z
 sources:
   - id: openwiki-source-81269f35a2f12bcd9d9e44af
     resource: repo://ai_stub.go

@@ -9,6 +9,7 @@ import { OverviewPage } from './pages/OverviewPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ShortcutsPage } from './pages/ShortcutsPage';
 import { ThemesPage } from './pages/ThemesPage';
+import { TipsPage } from './pages/TipsPage';
 import { WhatsNewPage } from './pages/WhatsNewPage';
 import { WorksheetsPage } from './pages/WorksheetsPage';
 
@@ -37,6 +38,12 @@ export const staticPages: StaticPage[] = [
         title: 'Run-Calc Operations Help',
         description: 'Learn Run-Calc operations, inline evaluation, variables, comments, pipelines, and practical calculator workflows.',
         Component: OperationsPage,
+    },
+    {
+        fileName: 'tips.html',
+        title: 'Run-Calc Tips & Tricks',
+        description: 'Copy-and-paste Run-Calc tips, tricks, and recipes for hex, binary, and octal formatting, bitwise functions, readable numbers, and pipelines.',
+        Component: TipsPage,
     },
     {
         fileName: 'shortcuts.html',

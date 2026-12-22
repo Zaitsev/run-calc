@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e4639bebf49aac64f2330f90d8345671af72dcfeed8ab37e92a25df28addd8a1",
+  "pageVersion": "sha256:97779790c64ee93f63f0f35994ce9fb9279ac02047529c8ab7c82c6ea55dbc7d",
   "claims": [
     {
       "id": "claim_aea7482a7c914d3591a97a99b871f040",
@@ -74,25 +74,47 @@
         },
         {
           "resource": "repo://expr_eval_test.go",
-          "version": "repo-file-v1:sha256:402c3f74e1585dd36dbf71ae974d6d67e247078bf924c0d6443bcbbba124e8a3"
+          "version": "repo-file-v1:sha256:dad025708aa39c373fc8454b1058430dbaadd973d2ffae2e0c12657d7ddbe50e"
         },
         {
           "resource": "repo://frontend/src/lineExpression.ts",
-          "version": "repo-file-v1:sha256:c5946d8f965c15a74ac0c710496e2ac9536bea1b2a3746893839c2a712e8feaf"
+          "version": "repo-file-v1:sha256:7700b679929ee0347c5be8868d23c6883dc20cab9503329344c7f1ca8a905a14"
         },
         {
           "resource": "repo://frontend/src/utils/identifierUtils.ts",
-          "version": "repo-file-v1:sha256:996d61f5daa6c4672eea5baad2b9be48622ecdaa93ba7ed9e4a8c7cb511bf3a1"
+          "version": "repo-file-v1:sha256:7917b85c872158f427fbda2cd5acb8c9c564687c5b69aee3a4df69d4720cd8a3"
         },
         {
           "resource": "repo://site/src/content/functionReference.ts",
           "version": "repo-file-v1:sha256:84b71058190043d3bab2e32acea7be237f4760bc2a19f0758fb92f630dd86b27"
         }
       ]
+    },
+    {
+      "id": "claim_7eec3f4934b9446f82fd66373c1e7957",
+      "statement": "Bitwise built-in functions (bitand, bitnand, bitnot, bitor, bitshl, bitshr, bitushr, bitxor) are registered in BUILTIN_FUNCTION_NAMES and MATH_FUNCTION_NAMES so they are recognized for editor autocomplete suggestions, syntax highlighting, and variable dependency extraction.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/lineExpression.test.ts",
+          "version": "repo-file-v1:sha256:74f8cb0af586cdd1db3c801ab3565f4c58083c1ed535eecce87574160a6cba1d"
+        },
+        {
+          "resource": "repo://frontend/src/lineExpression.ts",
+          "version": "repo-file-v1:sha256:7700b679929ee0347c5be8868d23c6883dc20cab9503329344c7f1ca8a905a14"
+        },
+        {
+          "resource": "repo://frontend/src/utils/editorIntelligence.test.ts",
+          "version": "repo-file-v1:sha256:459bb5f42c27b7891e661dc452abfe9ab4ae3a98726b3fd822694b6c7f8023b8"
+        },
+        {
+          "resource": "repo://frontend/src/utils/identifierUtils.ts",
+          "version": "repo-file-v1:sha256:7917b85c872158f427fbda2cd5acb8c9c564687c5b69aee3a4df69d4720cd8a3"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-21T22:26:36.979Z"
+    "at": "2026-12-22T18:34:09.880Z"
   }
 }

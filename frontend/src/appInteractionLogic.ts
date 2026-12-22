@@ -4,6 +4,7 @@ import { parseDeclaredVariable } from './utils/worksheetEditing';
 type DecimalDelimiter = '.' | ',';
 type PrecisionMode = 'auto' | 'full' | number;
 const NUMERIC_TEXT_REGEX = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+const BASE_INTEGER_REGEX = /^[+-]?(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+)$/;
 export const SHADOW_STALE_MARKER = '__shadow_verification__';
 export const UNEVALUATED_STALE_MARKER = '__unevaluated__';
 
@@ -55,6 +56,25 @@ export function isLineEmptyAfterRemovingSelection(
 export function parseNumericText(text: string): string | null {
     const trimmed = text.trim();
     return NUMERIC_TEXT_REGEX.test(trimmed) ? trimmed : null;
+}
+
+function parseBaseIntegerLiteral(text: string): { value: number; rawText: string } | null {
+    const trimmed = text.trim();
+    if (!BASE_INTEGER_REGEX.test(trimmed)) {
+        return null;
+    }
+
+    const sign = trimmed.startsWith('-') ? -1 : 1;
+    const unsigned = trimmed.startsWith('-') || trimmed.startsWith('+') ? trimmed.slice(1) : trimmed;
+    const prefix = unsigned.slice(0, 2).toLowerCase();
+    const radix = prefix === '0x' ? 16 : prefix === '0b' ? 2 : 8;
+    const magnitude = Number.parseInt(unsigned.slice(2), radix);
+    if (!Number.isFinite(magnitude)) {
+        return null;
+    }
+
+    const value = magnitude === 0 ? 0 : sign * magnitude;
+    return Number.isFinite(value) ? {value, rawText: trimmed} : null;
 }
 
 export function isAITriggerSourceLine(lineText: string): boolean {
@@ -117,8 +137,13 @@ export function buildEvaluationExpression(
     formatNumber: (value: number, decimalDelimiter: DecimalDelimiter) => string,
     declaredLabel?: string | null,
     variableFirstInlining?: boolean,
+    lastResultLiteral?: string | null,
 ): string {
-    if (!trimmedLine.match(/^[+\-*/]/) || lastResult === null) {
+    if (!trimmedLine.match(/^[+\-*/]/)) {
+        return editableLine;
+    }
+
+    if (lastResult === null && !lastResultLiteral) {
         return editableLine;
     }
 
@@ -128,6 +153,15 @@ export function buildEvaluationExpression(
         return `${declaredLabel}${trimmedLine}`;
     }
 
+    // Preserve base-formatted literal notation (e.g. 0x16, 0b110, 0o22) when carrying over.
+    if (lastResultLiteral) {
+        return `${lastResultLiteral}${trimmedLine}`;
+    }
+
+    if (lastResult === null) {
+        return editableLine;
+    }
+
     // Otherwise, use the original behavior: inject the last result
     return `${formatNumber(lastResult, decimalDelimiter)}${trimmedLine}`;
 }
@@ -135,16 +169,20 @@ export function buildEvaluationExpression(
 export interface LastEvaluatedLineInfo {
     /** The numeric result carried over from the nearest evaluated line above the cursor. */
     value: number;
-    /** The variable label (e.g. "a" or "@arr") if that line was a declaration, otherwise null. */
+    /** Raw base-formatted integer literal (e.g. "0x16", "0b110", "0o22") to preserve when carrying over. */
+    rawText?: string;
+    /** The variable label (e.g. "a" or "@arr") if that line was a numeric declaration, otherwise null. */
     declaredLabel: string | null;
 }
 
 /**
  * Scans upward from `currentLineStart` for the nearest line with a finite evaluated
- * result (an ` = <number>` suffix), skipping empty lines, comment/AI-only lines, and
- * unevaluated declarations. Returns both the numeric value and — in a single pass —
- * whether that line was a variable declaration, so callers never have to reconcile
- * two independently-scanned answers for the same cursor position.
+ * result (an ` = <number>` suffix, including `0x`/`0b`/`0o` integer literals), skipping
+ * empty lines, comment/AI-only lines, and unevaluated declarations. Returns both the
+ * numeric value (plus `rawText` for base-formatted literals so carry-over keeps the
+ * original notation) and — in a single pass — whether that line was a numeric variable
+ * declaration, so callers never have to reconcile two independently-scanned answers for
+ * the same cursor position.
  */
 export function getLastEvaluatedLineInfo(content: string, currentLineStart: number): LastEvaluatedLineInfo | null {
     let searchEnd = currentLineStart;
@@ -171,6 +209,11 @@ export function getLastEvaluatedLineInfo(content: string, currentLineStart: numb
             continue;
         }
         const resultText = trimmedBody.slice(equalsIndex + 3).trim();
+        const baseLiteral = parseBaseIntegerLiteral(resultText);
+        if (baseLiteral) {
+            // Base formatter variables store strings, so do not inline the variable name into arithmetic.
+            return {value: baseLiteral.value, rawText: baseLiteral.rawText, declaredLabel: null};
+        }
         if (!parseNumericText(resultText)) {
             searchEnd = prevLineStart;
             continue;

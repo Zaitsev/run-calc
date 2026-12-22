@@ -4,7 +4,7 @@ title: "Editor, Inline Evaluation & Line Behaviors"
 openwiki_generated: true
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-21T22:26:36.979Z
+    at: 2026-12-22T18:34:09.880Z
 sources:
   - id: openwiki-source-454c9bcdde0b77b35e0fc994
     resource: repo://frontend/src/App.tsx
@@ -26,7 +26,7 @@ sources:
     resource: repo://frontend/src/utils/evalHelpers.ts
   - id: openwiki-source-8f7f86ce1428379d3b43ddcf
     resource: repo://frontend/src/utils/formatting.ts
-generated: { by: "antigravity", at: "2026-12-21T22:26:36.979Z" }
+generated: { by: "antigravity", at: "2026-12-22T18:34:09.880Z" }
 ---
 
 # Editor, Inline Evaluation & Line Behaviors
@@ -49,10 +49,10 @@ When the user presses **Enter** on a line:
 
 ## Operator Chaining (Carry-Over From Previous Line)
 
-Starting a line—or replacing a full single-line selection (or leaving only whitespace after removing the selection)—with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite numeric result above the cursor (skipping blank lines, comment/AI-only lines, unevaluated declarations, and non-numeric results such as `hex(255) = 0xff`, `bin(6) = 0b110`, or `oct(18) = 0o22`). Partial-line selections that leave non-whitespace text on the line and multi-line selections insert the literal operator instead without merging lines or discarding unselected text:
+Starting a line—or replacing a full single-line selection (or leaving only whitespace after removing the selection)—with a binary arithmetic operator (`+`, `-`, `*`, `/`) automatically carries over the nearest finite evaluated numeric result above the cursor—including base-formatted integer literals (`0x`, `0b`, `0o`, such as `hex(255) = 0xff`, `bin(6) = 0b110`, or `oct(18) = 0o22`)—while skipping blank lines, comment/AI-only lines, unevaluated declarations, and other non-numeric results (such as plain strings). Partial-line selections that leave non-whitespace text on the line and multi-line selections insert the literal operator instead without merging lines or discarding unselected text:
 
-- **Default mode:** Inserts the previous numeric result before the operator (for example, typing `* 2` below `10 + 5 = 15` evaluates `15* 2`).
-- **Variable-first inlining (optional setting):** When enabled and the nearest evaluated line above is a variable declaration (e.g., `tax = 100 * 0.2 = 20`), Run-Calc inserts the variable name (`tax`) instead of the raw number (`20`) so future edits to that variable stay linked.
+- **Default mode:** Inserts the previous numeric result before the operator (for example, typing `* 2` below `10 + 5 = 15` evaluates `15* 2`). When the previous evaluated result is a base-formatted integer literal (`0x`, `0b`, or `0o`), Run-Calc preserves its raw literal notation (for example, typing `+ 1` below `hex(22) = 0x16` evaluates `0x16+ 1`).
+- **Variable-first inlining (optional setting):** When enabled and the nearest evaluated line above is a numeric variable declaration (e.g., `tax = 100 * 0.2 = 20`), Run-Calc inserts the variable name (`tax`) instead of the raw number (`20`) so future edits to that variable stay linked. Because base-formatter variables store formatted strings rather than numbers, declarations producing `0x`/`0b`/`0o` results carry over the raw base literal instead of the variable name.
 
 ## Variables & Marked Lines
 
