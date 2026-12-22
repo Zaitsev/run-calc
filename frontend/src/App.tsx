@@ -9,6 +9,7 @@ import './App.css';
 import {
     buildEvaluationExpression,
     buildStaleLineDetails,
+    computeResultCopyButtonLayout,
     getCopyableNumericResultText,
     getLastEvaluatedLineInfo,
     isAITriggerSourceLine,
@@ -1274,6 +1275,36 @@ function App() {
         );
     };
 
+    const measureOverlayCharRect = (rowEl: Element, charIndex: number): DOMRect | null => {
+        if (charIndex < 0) return null;
+        try {
+            const walker = document.createTreeWalker(rowEl, NodeFilter.SHOW_TEXT);
+            let offset = 0;
+            let node: Node | null = walker.nextNode();
+            while (node) {
+                const text = node.textContent ?? '';
+                const nextOffset = offset + text.length;
+                if (charIndex < nextOffset) {
+                    const localOffset = charIndex - offset;
+                    const range = document.createRange();
+                    range.setStart(node, localOffset);
+                    range.setEnd(node, localOffset + 1);
+                    const rects = range.getClientRects();
+                    if (rects.length > 0) {
+                        return rects[rects.length - 1];
+                    }
+                    const bounding = range.getBoundingClientRect();
+                    return bounding.width > 0 || bounding.height > 0 ? bounding : null;
+                }
+                offset = nextOffset;
+                node = walker.nextNode();
+            }
+        } catch {
+            return null;
+        }
+        return null;
+    };
+
     const renderResultActionsLayer = () => {
         const i = hoveredLineIndex;
         if (i === null) return null;
@@ -1283,10 +1314,25 @@ function App() {
         const isVariableLine = declarationLines.has(i);
         const resultText = getCopyableNumericResultText(line, isVariableLine);
         if (!resultText) return null;
-        const top = EDITOR_TOP_PADDING_PX + getLineTop(i) - editorScrollTop;
-        const height = lineRowHeights[i] ?? lineHeightPx;
-        const textWidth = measureLineWidth(lineBody.trimEnd());
-        const left = Math.max(EDITOR_SIDE_PADDING_PX, EDITOR_SIDE_PADDING_PX + textWidth - editorScrollLeft + 6);
+        const trimmedBody = lineBody.trimEnd();
+        const fallbackTop = EDITOR_TOP_PADDING_PX + getLineTop(i) - editorScrollTop;
+        const fallbackLeft = EDITOR_SIDE_PADDING_PX + measureLineWidth(trimmedBody) - editorScrollLeft + 6;
+        const overlayEl = overlayRef.current;
+        const rowEl = overlayEl?.children[i] ?? null;
+        const overlayRect = overlayEl ? overlayEl.getBoundingClientRect() : null;
+        const anchorCharRect = rowEl && rowEl.textContent === line && trimmedBody.length > 0
+            ? measureOverlayCharRect(rowEl, trimmedBody.length - 1)
+            : null;
+        const {top, left, height} = computeResultCopyButtonLayout({
+            anchorCharRect,
+            overlayRect,
+            lineHeightPx,
+            fallbackTop,
+            fallbackLeft,
+            minLeft: EDITOR_SIDE_PADDING_PX,
+            scrollbarWidthPx: editorScrollbarWidth,
+            clampToViewport: wordWrap,
+        });
         return renderLineActionButton({
             top,
             left,

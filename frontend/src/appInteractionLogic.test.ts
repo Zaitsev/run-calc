@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {
     buildEvaluationExpression,
     buildStaleLineDetails,
+    computeResultCopyButtonLayout,
     getCopyableNumericResultText,
     getLastEvaluatedLineInfo,
     isLineEmptyAfterRemovingSelection,
@@ -41,6 +42,10 @@ describe('app interaction helpers', () => {
     it('accepts only numeric text for clipboard-compatible copy and paste flows', () => {
         expect(parseNumericText('  12.5 ')).toBe('12.5');
         expect(parseNumericText('-1,25e3')).toBe('-1,25e3');
+        expect(parseNumericText(' 0x2d ')).toBe('0x2d');
+        expect(parseNumericText('-0xff')).toBe('-0xff');
+        expect(parseNumericText('0b101101')).toBe('0b101101');
+        expect(parseNumericText('0o55')).toBe('0o55');
         expect(parseNumericText('true')).toBeNull();
         expect(parseNumericText('[1, 2]')).toBeNull();
     });
@@ -181,6 +186,11 @@ describe('app interaction helpers', () => {
     it('only exposes evaluated numeric results for result-copy actions', () => {
         expect(getCopyableNumericResultText('2 + 3 = 5', false)).toBe('5');
         expect(getCopyableNumericResultText('total = 2 + 3 = 5', true)).toBe('5');
+        expect(getCopyableNumericResultText('45| hex = 0x2d', false)).toBe('0x2d');
+        expect(getCopyableNumericResultText('45 | bin = 0b101101', false)).toBe('0b101101');
+        expect(getCopyableNumericResultText('45 | oct = 0o55', false)).toBe('0o55');
+        expect(getCopyableNumericResultText('h = 45 | hex = 0x2d', true)).toBe('0x2d');
+        expect(getCopyableNumericResultText('h = 0x2d', true)).toBeNull();
         expect(getCopyableNumericResultText('total = 5', true)).toBeNull();
         expect(getCopyableNumericResultText('label = "ok" = ok', true)).toBeNull();
         expect(getCopyableNumericResultText('status = true', false)).toBeNull();
@@ -269,5 +279,68 @@ describe('app interaction helpers', () => {
         expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 0, 3)).toBe(false);
         expect(isLineEmptyAfterRemovingSelection(line, 0, line.length, 6, 7)).toBe(false);
         expect(isLineEmptyAfterRemovingSelection(`${line}\n3+3 = 6`, 0, line.length, 0, line.length + 1)).toBe(false);
+    });
+
+    it('positions result copy button next to the last wrapped character at single-line height', () => {
+        const layout = computeResultCopyButtonLayout({
+            anchorCharRect: {top: 150, bottom: 170, right: 260},
+            overlayRect: {top: 40, left: 50, width: 400},
+            lineHeightPx: 28,
+            fallbackTop: 80,
+            fallbackLeft: 650,
+            minLeft: 20,
+            scrollbarWidthPx: 10,
+            clampToViewport: true,
+        });
+
+        // charCenterY = (150 + 170) / 2 - 40 = 120; top = 120 - 14 = 106
+        // left = 260 - 50 + 6 = 216
+        expect(layout).toEqual({top: 106, left: 216, height: 28});
+    });
+
+    it('clamps wrapped result copy button inside the visible viewport when the result reaches the right edge', () => {
+        const layout = computeResultCopyButtonLayout({
+            anchorCharRect: {top: 150, bottom: 170, right: 445},
+            overlayRect: {top: 40, left: 50, width: 400},
+            lineHeightPx: 28,
+            fallbackTop: 80,
+            fallbackLeft: 650,
+            minLeft: 20,
+            buttonWidthPx: 28,
+            scrollbarWidthPx: 10,
+            clampToViewport: true,
+        });
+
+        // maxLeft = 400 - 10 - 28 - 4 = 358
+        expect(layout).toEqual({top: 106, left: 358, height: 28});
+    });
+
+    it('does not clamp result copy button horizontally when word wrap is disabled', () => {
+        const layout = computeResultCopyButtonLayout({
+            anchorCharRect: {top: 100, bottom: 120, right: 520},
+            overlayRect: {top: 40, left: 50, width: 400},
+            lineHeightPx: 28,
+            fallbackTop: 56,
+            fallbackLeft: 476,
+            minLeft: 20,
+            scrollbarWidthPx: 10,
+            clampToViewport: false,
+        });
+
+        expect(layout).toEqual({top: 56, left: 476, height: 28});
+    });
+
+    it('falls back to measured line coordinates when overlay DOM rect is unavailable', () => {
+        const layout = computeResultCopyButtonLayout({
+            anchorCharRect: null,
+            overlayRect: null,
+            lineHeightPx: 28,
+            fallbackTop: 92,
+            fallbackLeft: 140,
+            minLeft: 20,
+            clampToViewport: true,
+        });
+
+        expect(layout).toEqual({top: 92, left: 140, height: 28});
     });
 });

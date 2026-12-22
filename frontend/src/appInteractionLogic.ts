@@ -55,7 +55,7 @@ export function isLineEmptyAfterRemovingSelection(
 
 export function parseNumericText(text: string): string | null {
     const trimmed = text.trim();
-    return NUMERIC_TEXT_REGEX.test(trimmed) ? trimmed : null;
+    return NUMERIC_TEXT_REGEX.test(trimmed) || BASE_INTEGER_REGEX.test(trimmed) ? trimmed : null;
 }
 
 function parseBaseIntegerLiteral(text: string): { value: number; rawText: string } | null {
@@ -241,7 +241,7 @@ export function reformatComputedLineResult(
     }
 
     const resultText = body.slice(equalsIndex + 3).trim();
-    if (resultText.length === 0 || resultText === 'error' || !parseNumericText(resultText)) {
+    if (resultText.length === 0 || resultText === 'error' || !NUMERIC_TEXT_REGEX.test(resultText)) {
         return lineText;
     }
 
@@ -370,4 +370,65 @@ export function buildStaleLineDetails(
     });
 
     return details;
+}
+
+export interface VisualRect {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+    width: number;
+    height: number;
+}
+
+export interface ResultCopyButtonLayout {
+    top: number;
+    left: number;
+    height: number;
+}
+
+export function computeResultCopyButtonLayout(params: {
+    anchorCharRect: Pick<VisualRect, 'top' | 'bottom' | 'right'> | null;
+    overlayRect: Pick<VisualRect, 'top' | 'left' | 'width'> | null;
+    lineHeightPx: number;
+    fallbackTop: number;
+    fallbackLeft: number;
+    minLeft: number;
+    gapPx?: number;
+    buttonWidthPx?: number;
+    scrollbarWidthPx?: number;
+    clampToViewport: boolean;
+}): ResultCopyButtonLayout {
+    const {
+        anchorCharRect,
+        overlayRect,
+        lineHeightPx,
+        fallbackTop,
+        fallbackLeft,
+        minLeft,
+        gapPx = 6,
+        buttonWidthPx = 28,
+        scrollbarWidthPx = 0,
+        clampToViewport,
+    } = params;
+
+    const height = lineHeightPx;
+    let top = fallbackTop;
+    let left = Math.max(minLeft, fallbackLeft);
+
+    if (anchorCharRect && overlayRect) {
+        const charCenterY = (anchorCharRect.top + anchorCharRect.bottom) / 2 - overlayRect.top;
+        top = charCenterY - height / 2;
+        left = Math.max(minLeft, anchorCharRect.right - overlayRect.left + gapPx);
+    }
+
+    if (clampToViewport && overlayRect && overlayRect.width > 0) {
+        const rightMarginPx = 4;
+        const maxLeft = overlayRect.width - scrollbarWidthPx - buttonWidthPx - rightMarginPx;
+        if (maxLeft >= minLeft) {
+            left = Math.min(left, maxLeft);
+        }
+    }
+
+    return {top, left, height};
 }
