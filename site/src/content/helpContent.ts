@@ -4,7 +4,7 @@ export const helpContent: HelpContentMap = {
     basics: [
         '## Basic usage',
         'Type expressions like 2 + 2 * 4 on any line and press Enter to see the answer on the same line.',
-        'Start a new line with +, -, *, or / to continue calculating from your previous result.',
+        'Start a new line with +, -, *, /, or | to continue calculating or piping from your previous result.',
         'Save numbers in variables (tax = 0.21) to reuse them later, and add notes anywhere using " (for example, total = 50 * 2 " estimate).',
         '## Precision & formatting',
         'Change decimal places from the status bar or Settings → Calculation: pick Auto, Full, Financial (2), Intermediate (4), or 0–15 digits.',
@@ -25,7 +25,7 @@ export const helpContent: HelpContentMap = {
     operations: [
         'Type a formula in plain text, for example: 2 + 2 * 4.',
         'Press Enter to calculate the current line. Run-Calc adds the result right on the same line: 2 + 2 * 4 = 10.',
-        'Start a new line with +, -, *, or / to continue calculating from your previous result (or turn on Use variables for new lines in Settings → Editor).',
+        'Start a new line with +, -, *, /, or | to continue calculating or piping from your previous result (or turn on Use variables for new lines in Settings → Editor).',
         'Save values in variables so you can reuse them later: total = 120 or @prices = [19, 35, 42] (@ is optional on list names).',
         'Chain multiple statements on one line with ; (for example, a = 10; b = 20; a + b = 30), or wrap multi-statement expressions in backticks (`...`).',
         'As you type a variable, function, or constant, an inline suggestion list appears — press Tab to accept the top match (or Enter to calculate and dismiss it).',
@@ -33,6 +33,8 @@ export const helpContent: HelpContentMap = {
         'Inside filter, map, or each, # refers to the current item in the list.',
         'Format whole numbers as hexadecimal, binary, or octal with hex(255) = 0xff, bin(6) = 0b110, or oct(18) = 0o22 (or pipe them like 255 | hex). You can also type 0x, 0b, and 0o numbers directly and continue from them with +, -, *, or /.',
         'Use bitwise functions (bitand, bitor, bitxor, bitnand, bitnot, bitshl, bitshr, bitushr) with integer literals — for example, bitand(0b1010, 0b1100) | bin = 0b1000.',
+        'Switch trig functions (sin, cos, tan, asin, acos, atan, atan2) between degrees and radians with the DEG / RAD button in the status bar. Choose the default for new worksheets in Settings → Calculation → Default angle unit (defaults to Degrees).',
+        'Use toDeg(x) to convert radians to degrees and toRad(x) to convert degrees to radians (also with pipes: PI | toDeg or 180 | toRad). Hyperbolic functions are not affected by the angle mode.',
         'Need help from AI? Start a line with ? for a quick answer, or ?? for a step-by-step explanation.',
         'AI can return ready-to-run calculation lines with named variables, an explanation, or a direct numeric result that you can reuse in later lines.',
         'Set up AI in Settings → AI. Your changes are saved once Test and Save succeeds.',
@@ -83,9 +85,11 @@ export const helpContent: HelpContentMap = {
         'Save a worksheet to an encrypted file: right-click the tab → Save to file (or Export plain text for an unencrypted .rcalc.json copy).',
         'Open a saved worksheet file: right-click the tab → Load from file.',
         'Variables and results stay separate: a variable defined in one worksheet is not visible in another.',
+        'Each worksheet saves its own DEG / RAD angle mode independently, including when saved to or loaded from a file.',
     ],
     new: [
         '## Version 7.0.0',
+        'Per-worksheet DEG / RAD angle mode toggle in the status bar, with a global default setting (Degrees by default) in Settings → Calculation and unambiguous toDeg(x) / toRad(x) conversion helpers.',
         'macOS menu bar tray support: closing the window can now hide Run-Calc to the menu bar on macOS just like the system tray on Windows, with quick Show and Quit actions.',
         'Faster line insertion: press Ctrl/Cmd + Enter at the start of a line to insert a blank line above (or anywhere else to insert below), or use the new hover + buttons in the gutter.',
         'Smarter continuation lines: starting a new line with +, -, *, or / now picks up your latest calculated result or variable more reliably.',

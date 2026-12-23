@@ -139,7 +139,7 @@ export function buildEvaluationExpression(
     variableFirstInlining?: boolean,
     lastResultLiteral?: string | null,
 ): string {
-    if (!trimmedLine.match(/^[+\-*/]/)) {
+    if (!trimmedLine.match(/^[+\-*/|]/)) {
         return editableLine;
     }
 
@@ -147,15 +147,17 @@ export function buildEvaluationExpression(
         return editableLine;
     }
 
+    const separator = trimmedLine.startsWith('|') ? ' ' : '';
+
     // If variable-first inlining is enabled and the carried-over value came from
     // a variable declaration line, use the variable name instead of the result.
     if (variableFirstInlining && declaredLabel) {
-        return `${declaredLabel}${trimmedLine}`;
+        return `${declaredLabel}${separator}${trimmedLine}`;
     }
 
-    // Preserve base-formatted literal notation (e.g. 0x16, 0b110, 0o22) when carrying over.
+    // Preserve base-formatted literal or list notation (e.g. 0x16, 0b110, [1, 2, 3]) when carrying over.
     if (lastResultLiteral) {
-        return `${lastResultLiteral}${trimmedLine}`;
+        return `${lastResultLiteral}${separator}${trimmedLine}`;
     }
 
     if (lastResult === null) {
@@ -163,28 +165,34 @@ export function buildEvaluationExpression(
     }
 
     // Otherwise, use the original behavior: inject the last result
-    return `${formatNumber(lastResult, decimalDelimiter)}${trimmedLine}`;
+    return `${formatNumber(lastResult, decimalDelimiter)}${separator}${trimmedLine}`;
 }
 
 export interface LastEvaluatedLineInfo {
-    /** The numeric result carried over from the nearest evaluated line above the cursor. */
-    value: number;
-    /** Raw base-formatted integer literal (e.g. "0x16", "0b110", "0o22") to preserve when carrying over. */
+    /** The numeric result carried over from the nearest evaluated line above the cursor, or null for list results. */
+    value: number | null;
+    /** Raw base-formatted integer literal (e.g. "0x16", "0b110", "0o22") or list literal to preserve when carrying over. */
     rawText?: string;
-    /** The variable label (e.g. "a" or "@arr") if that line was a numeric declaration, otherwise null. */
+    /** The variable label (e.g. "a" or "@arr") if that line was a declaration, otherwise null. */
     declaredLabel: string | null;
 }
 
 /**
  * Scans upward from `currentLineStart` for the nearest line with a finite evaluated
- * result (an ` = <number>` suffix, including `0x`/`0b`/`0o` integer literals), skipping
- * empty lines, comment/AI-only lines, and unevaluated declarations. Returns both the
- * numeric value (plus `rawText` for base-formatted literals so carry-over keeps the
- * original notation) and — in a single pass — whether that line was a numeric variable
- * declaration, so callers never have to reconcile two independently-scanned answers for
- * the same cursor position.
+ * result (an ` = <number>` suffix, including `0x`/`0b`/`0o` integer literals, and
+ * optionally `[...]` list results when `allowList` is true), skipping empty lines,
+ * comment/AI-only lines, and unevaluated declarations. Returns both the numeric value
+ * (plus `rawText` for base-formatted/list literals so carry-over keeps the original
+ * notation) and — in a single pass — whether that line was a variable declaration,
+ * so callers never have to reconcile two independently-scanned answers for the same
+ * cursor position.
  */
-export function getLastEvaluatedLineInfo(content: string, currentLineStart: number): LastEvaluatedLineInfo | null {
+export function getLastEvaluatedLineInfo(
+    content: string,
+    currentLineStart: number,
+    options?: { allowList?: boolean },
+): LastEvaluatedLineInfo | null {
+    const allowList = options?.allowList === true;
     let searchEnd = currentLineStart;
     let maxIterations = content.length;
     while (searchEnd > 0 && maxIterations > 0) {
@@ -214,6 +222,9 @@ export function getLastEvaluatedLineInfo(content: string, currentLineStart: numb
             // Base formatter variables store strings, so do not inline the variable name into arithmetic.
             return {value: baseLiteral.value, rawText: baseLiteral.rawText, declaredLabel: null};
         }
+        if (allowList && resultText.startsWith('[') && resultText.endsWith(']')) {
+            return {value: null, rawText: resultText, declaredLabel: decl ? decl.label : null};
+        }
         if (!parseNumericText(resultText)) {
             searchEnd = prevLineStart;
             continue;
@@ -225,6 +236,24 @@ export function getLastEvaluatedLineInfo(content: string, currentLineStart: numb
         searchEnd = prevLineStart;
     }
     return null;
+}
+
+function formatParsedArrayForReformat(
+    items: unknown[],
+    precision: PrecisionMode,
+    useScientific: boolean,
+    formatNumber: FormatNumberFn,
+): string {
+    return `[${items.map((item) => {
+        if (typeof item === 'number' && Number.isFinite(item)) {
+            return formatNumber(item, '.', precision, useScientific);
+        }
+        if (Array.isArray(item)) {
+            return formatParsedArrayForReformat(item, precision, useScientific, formatNumber);
+        }
+        const serialized = JSON.stringify(item);
+        return serialized !== undefined ? serialized : String(item);
+    }).join(', ')}]`;
 }
 
 export function reformatComputedLineResult(
@@ -241,16 +270,31 @@ export function reformatComputedLineResult(
     }
 
     const resultText = body.slice(equalsIndex + 3).trim();
-    if (resultText.length === 0 || resultText === 'error' || !NUMERIC_TEXT_REGEX.test(resultText)) {
+    if (resultText.length === 0 || resultText === 'error') {
         return lineText;
     }
 
-    const numericResult = Number(resultText.replace(',', '.'));
-    if (!Number.isFinite(numericResult)) {
+    let formattedResult: string | null = null;
+    if (NUMERIC_TEXT_REGEX.test(resultText)) {
+        const numericResult = Number(resultText.replace(',', '.'));
+        if (!Number.isFinite(numericResult)) {
+            return lineText;
+        }
+        formattedResult = formatNumber(numericResult, decimalDelimiter, precision, useScientific);
+    } else if (resultText.startsWith('[') && resultText.endsWith(']')) {
+        try {
+            const parsed: unknown = JSON.parse(resultText);
+            if (!Array.isArray(parsed)) {
+                return lineText;
+            }
+            formattedResult = formatParsedArrayForReformat(parsed, precision, useScientific, formatNumber);
+        } catch {
+            return lineText;
+        }
+    } else {
         return lineText;
     }
 
-    const formattedResult = formatNumber(numericResult, decimalDelimiter, precision, useScientific);
     const nextBody = `${body.slice(0, equalsIndex + 3)}${formattedResult}`;
     if (!comment) {
         return nextBody;

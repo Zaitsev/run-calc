@@ -7,6 +7,7 @@ export type { PrecisionMode };
 export type SavedThemeEntry = AcceptedThemeEntry;
 export type DecimalDelimiter = '.' | ',';
 export type DecimalDelimiterMode = 'dot' | 'comma' | 'system';
+export type AngleUnit = 'rad' | 'deg';
 export type HelpPage = 'basics' | 'operations' | 'shortcuts' | 'worksheets' | 'new';
 export type WorksheetTabPosition = 'top' | 'bottom' | 'left';
 export type SuggestionKind = 'variable' | 'function' | 'constant';
@@ -24,9 +25,16 @@ export type WorksheetSnapshot = {
     lastResult: number | null;
     markedLines: number[];
     variableValues: Record<string, unknown>;
+    angleUnit: AngleUnit;
     isLocked: boolean;
     lockPasswordHash?: string;
 };
+
+export function normalizeAngleUnit(value: unknown, fallback: AngleUnit = 'rad'): AngleUnit {
+    if (value === 'deg') return 'deg';
+    if (value === 'rad') return 'rad';
+    return fallback;
+}
 
 export type IdentifierContext = {
     start: number;

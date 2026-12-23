@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { PrecisionMode, DecimalDelimiterMode } from '../types/app';
+import type { AngleUnit, PrecisionMode, DecimalDelimiterMode } from '../types/app';
+import { normalizeAngleUnit } from '../types/app';
 import {
     formatNumber,
     getPrecisionScale,
@@ -14,6 +15,8 @@ import {
     AUTO_LOCK_TIMEOUT_MINUTES_STORAGE_KEY,
     COPY_MODE_STORAGE_KEY,
     CLIPBOARD_PREVIEW_ENABLED_STORAGE_KEY,
+    DEFAULT_ANGLE_UNIT_STORAGE_KEY,
+    DEFAULT_ANGLE_UNIT,
     AUTO_EVAL_STORAGE_KEY,
     VARIABLE_FIRST_INLINING_STORAGE_KEY,
     DEFAULT_AUTO_LOCK_ON_WINDOW_HIDE,
@@ -71,6 +74,8 @@ type DisplaySettingsContextValue = {
     setClipboardPreviewEnabled: (value: boolean) => void;
     variableFirstInlining: boolean;
     setVariableFirstInlining: (v: boolean) => void;
+    defaultAngleUnit: AngleUnit;
+    setDefaultAngleUnit: (unit: AngleUnit) => void;
     formatNumber: (value: number, delimiter?: '.' | ',', prec?: PrecisionMode, sci?: boolean) => string;
     /** Call this to trigger a re-format pass on worksheet content when precision/delimiter changes.
      *  Accepts a setContent-like updater from WorksheetContext. */
@@ -83,6 +88,10 @@ const DisplaySettingsContext = createContext<DisplaySettingsContextValue | null>
 
 export function parseClipboardPreviewEnabled(raw: string | null): boolean {
     return raw === 'true';
+}
+
+export function parseDefaultAngleUnit(raw: string | null): AngleUnit {
+    return normalizeAngleUnit(raw, DEFAULT_ANGLE_UNIT);
 }
 
 export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
@@ -172,6 +181,10 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
         return raw === 'true';
     });
 
+    const [defaultAngleUnit, setDefaultAngleUnitState] = useState<AngleUnit>(() =>
+        parseDefaultAngleUnit(localStorage.getItem(DEFAULT_ANGLE_UNIT_STORAGE_KEY))
+    );
+
     const precisionIncreasedRef = useRef(false);
     const previousPrecisionRef = useRef<PrecisionMode>(precision);
 
@@ -231,10 +244,15 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(VARIABLE_FIRST_INLINING_STORAGE_KEY, String(variableFirstInlining));
     }, [variableFirstInlining]);
 
+    useEffect(() => {
+        localStorage.setItem(DEFAULT_ANGLE_UNIT_STORAGE_KEY, defaultAngleUnit);
+    }, [defaultAngleUnit]);
+
     const setCopyMode = (mode: 'as-is' | 'expressions-only') => setCopyModeState(mode);
     const setAutoEval = (value: boolean) => setAutoEvalState(value);
     const setClipboardPreviewEnabled = (value: boolean) => setClipboardPreviewEnabledState(value);
     const setVariableFirstInlining = (v: boolean) => setVariableFirstInliningState(v);
+    const setDefaultAngleUnit = (unit: AngleUnit) => setDefaultAngleUnitState(unit);
 
     const setDecimalDelimiterMode = (mode: DecimalDelimiterMode) => setDecimalDelimiterModeState(mode);
     const setScientificNotation = (v: boolean) => setScientificNotationState(v);
@@ -333,6 +351,8 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
             setClipboardPreviewEnabled,
             variableFirstInlining,
             setVariableFirstInlining,
+            defaultAngleUnit,
+            setDefaultAngleUnit,
             formatNumber: fmtNumber,
             reformatContent,
             precisionIncreasedRef,

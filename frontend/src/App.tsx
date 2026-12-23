@@ -68,6 +68,8 @@ function App() {
         setMarkedLines,
         variableValues,
         setVariableValues,
+        angleUnit,
+        angleUnitToggleSeq,
         staleLineMarkers,
         setStaleLineMarkers,
         clearWorksheet: clearWorksheetState,
@@ -167,10 +169,11 @@ function App() {
     const isActiveWorksheetLocked = !!activeWorksheet?.isLocked;
     const visibleContent = isActiveWorksheetLocked ? '' : content;
     const previousPrecisionRef = useRef<PrecisionMode>(precision);
+    const processedAngleUnitToggleSeqRef = useRef(angleUnitToggleSeq);
     const worksheetRevisionRef = useRef(0);
     const shadowVerifyTimerRef = useRef<number | null>(null);
     const verifyWorksheetShadowRef = useRef<() => Promise<number>>(async () => 0);
-    const reevaluateAllExpressionsRef = useRef<() => Promise<void>>(async () => {});
+    const reevaluateAllExpressionsRef = useRef<() => Promise<{ calculatedCount: number; failedCount: number }>>(async () => ({ calculatedCount: 0, failedCount: 0 }));
     const isReevaluatingAllRef = useRef(isReevaluatingAll);
     const isAIQueryPendingRef = useRef(isAIQueryPending);
     const isWindowHiddenRef = useRef(false);
@@ -865,7 +868,7 @@ function App() {
     const { evaluateCurrentLine, reevaluateAllExpressions, verifyWorksheetShadow } = buildEvaluationHooks({
         content, lastResult, variableValues,
         isReevaluatingAll, isAIQueryPending, aiContextMode, aiSettings,
-        decimalDelimiter, precision, scientificNotation, variableFirstInlining,
+        decimalDelimiter, precision, scientificNotation, variableFirstInlining, angleUnit,
         setContent, setCaretPos, setLastResult,
         setVariableValues,
         setStaleLineMarkers,
@@ -879,6 +882,58 @@ function App() {
         verifyWorksheetShadowRef.current = verifyWorksheetShadow;
         reevaluateAllExpressionsRef.current = reevaluateAllExpressions;
     }, [reevaluateAllExpressions, verifyWorksheetShadow]);
+
+    useEffect(() => {
+        if (angleUnitToggleSeq === 0 || angleUnitToggleSeq === processedAngleUnitToggleSeqRef.current) {
+            return;
+        }
+        processedAngleUnitToggleSeqRef.current = angleUnitToggleSeq;
+
+        if (isActiveWorksheetLocked) {
+            return;
+        }
+
+        const unitLabel = angleUnit === 'deg' ? 'DEG' : 'RAD';
+        let cancelled = false;
+
+        const handleAngleUnitChange = async () => {
+            if (autoEval) {
+                const { calculatedCount, failedCount } = await reevaluateAllExpressionsRef.current();
+                if (!cancelled) {
+                    if (failedCount > 0) {
+                        setStatusText(`Angle mode: ${unitLabel} — re-evaluated ${calculatedCount} line${calculatedCount === 1 ? '' : 's'}, ${failedCount} failed`);
+                        setIsStatusError(true);
+                    } else {
+                        setStatusText(
+                            calculatedCount > 0
+                                ? `Angle mode: ${unitLabel} — re-evaluated ${calculatedCount} line${calculatedCount === 1 ? '' : 's'}`
+                                : `Angle mode: ${unitLabel}`,
+                        );
+                        setIsStatusError(false);
+                    }
+                    setDevError('');
+                }
+                return;
+            }
+
+            const staleCount = await verifyWorksheetShadowRef.current();
+            if (!cancelled) {
+                setStatusText(
+                    staleCount > 0
+                        ? `Angle mode: ${unitLabel} (${staleCount} stale line${staleCount === 1 ? '' : 's'})`
+                        : `Angle mode: ${unitLabel}`,
+                );
+                setIsStatusError(false);
+                setDevError('');
+            }
+        };
+
+        void handleAngleUnitChange();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [angleUnit, angleUnitToggleSeq, autoEval, isActiveWorksheetLocked, setDevError, setIsStatusError, setStatusText]);
 
     useEffect(() => {
         isReevaluatingAllRef.current = isReevaluatingAll;
@@ -925,6 +980,7 @@ function App() {
         decimalDelimiter,
         precision,
         scientificNotation,
+        angleUnit,
         isActiveWorksheetLocked,
     ]);
 
@@ -1114,9 +1170,9 @@ function App() {
             return;
         }
 
-        const evaluatedInfo = getLastEvaluatedLineInfo(content, lineStart);
-        const effectiveLastResult = evaluatedInfo?.value ?? lastResult;
-        if (effectiveLastResult === null) {
+        const evaluatedInfo = getLastEvaluatedLineInfo(content, lineStart, { allowList: event.key === '|' });
+        const effectiveLastResult = evaluatedInfo?.value ?? (evaluatedInfo?.rawText ? null : lastResult);
+        if (effectiveLastResult === null && !evaluatedInfo?.rawText) {
             return;
         }
 

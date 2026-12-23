@@ -32,17 +32,17 @@ var (
 		// natively by expr-lang and used directly via pipeline stages.
 		// We only keep custom math functions that aren't in expr-lang.
 		"abs":    math.Abs,
-		"acos":   math.Acos,
+		"acos":   acosRadExpr,
 		"acosh":  math.Acosh,
-		"asin":   math.Asin,
+		"asin":   asinRadExpr,
 		"asinh":  math.Asinh,
-		"atan":   math.Atan,
-		"atan2":  math.Atan2,
+		"atan":   atanRadExpr,
+		"atan2":  atan2RadExpr,
 		"atanh":  math.Atanh,
 		"bin":    binExpr,
 		"cbrt":   math.Cbrt,
 		"ceil":   math.Ceil,
-		"cos":    math.Cos,
+		"cos":    cosRadExpr,
 		"cosh":   math.Cosh,
 		"exp":    math.Exp,
 		"floor":  math.Floor,
@@ -57,14 +57,16 @@ var (
 		"round":  math.Round,
 		"normal": normalExpr,
 		"sign":   signExpr,
-		"sin":    math.Sin,
+		"sin":    sinRadExpr,
 		"sinh":   math.Sinh,
 		"sqrt":   math.Sqrt,
-		"tan":    math.Tan,
-		"tanh":   math.Tanh,
-		"take":   takeExpr,
-		"trunc":  math.Trunc,
-		"uniform": uniformExpr,
+		"tan":     tanRadExpr,
+	"tanh":    math.Tanh,
+	"take":    takeExpr,
+	"todeg":   toDegExpr,
+	"torad":   toRadExpr,
+	"trunc":   math.Trunc,
+	"uniform": uniformExpr,
 	}
 	internalExprConstants = map[string]float64{
 		"e":       math.E,
@@ -104,8 +106,17 @@ var (
 		"sqrt":  {},
 		"tan":   {},
 		"tanh":  {},
+		"todeg": {},
+		"torad": {},
 		"trunc": {},
 		"sign":  {},
+	}
+	pipelineListMappableConverters = map[string]struct{}{
+		"hex":   {},
+		"bin":   {},
+		"oct":   {},
+		"todeg": {},
+		"torad": {},
 	}
 	pipelineItemFirstFunctions = map[string]struct{}{
 		"sum":           {},
@@ -206,10 +217,22 @@ type RandomStateSnapshot struct {
 	Seeded   bool    `json:"seeded"`
 }
 
-func (a *App) EvaluateExprProgram(input string, variables map[string]interface{}) ExprEvalResponse {
+const (
+	angleUnitRad = "rad"
+	angleUnitDeg = "deg"
+)
+
+func normalizeAngleUnit(raw string) string {
+	if strings.EqualFold(strings.TrimSpace(raw), angleUnitDeg) {
+		return angleUnitDeg
+	}
+	return angleUnitRad
+}
+
+func (a *App) EvaluateExprProgram(input string, variables map[string]interface{}, angleUnit string) ExprEvalResponse {
 	scope := cloneScope(variables)
 
-	value, err := evaluateExprProgram(input, scope)
+	value, err := evaluateExprProgramWithAngleUnit(input, scope, angleUnit)
 	if err != nil {
 		return ExprEvalResponse{
 			OK:        false,
@@ -261,6 +284,11 @@ func (a *App) RestoreRandomState(snapshot RandomStateSnapshot) {
 }
 
 func evaluateExprProgram(input string, scope map[string]interface{}) (interface{}, error) {
+	return evaluateExprProgramWithAngleUnit(input, scope, angleUnitRad)
+}
+
+func evaluateExprProgramWithAngleUnit(input string, scope map[string]interface{}, angleUnit string) (interface{}, error) {
+	normalizedAngleUnit := normalizeAngleUnit(angleUnit)
 	trimmed := strings.TrimSpace(input)
 	if trimmed == "" {
 		return nil, fmt.Errorf("expression is empty")
@@ -290,7 +318,7 @@ func evaluateExprProgram(input string, scope map[string]interface{}) (interface{
 			continue
 		}
 
-		value, err := evaluateExprStatement(part, scope)
+		value, err := evaluateExprStatement(part, scope, normalizedAngleUnit)
 		if err != nil {
 			return nil, err
 		}
@@ -301,16 +329,16 @@ func evaluateExprProgram(input string, scope map[string]interface{}) (interface{
 		return nil, nil
 	}
 
-	return last, nil
+	return unwrapFormattedBaseDisplay(last), nil
 }
 
-func evaluateExprStatement(statement string, scope map[string]interface{}) (interface{}, error) {
+func evaluateExprStatement(statement string, scope map[string]interface{}, angleUnit string) (interface{}, error) {
 	if name, rhs, ok := parseAssignment(statement); ok {
 		if _, isInternalName := internalExprReservedNames[name]; isInternalName {
 			return nil, fmt.Errorf("cannot reassign internal name %q", strings.ToUpper(name))
 		}
 
-		value, err := evaluateExprValue(rhs, scope)
+		value, err := evaluateExprValue(rhs, scope, angleUnit)
 		if err != nil {
 			return nil, err
 		}
@@ -320,11 +348,11 @@ func evaluateExprStatement(statement string, scope map[string]interface{}) (inte
 		if err := ensureNoInvalidFloats(value); err != nil {
 			return nil, err
 		}
-		scope[name] = value
+		scope[name] = unwrapFormattedBaseNumeric(value)
 		return value, nil
 	}
 
-	value, err := evaluateExprValue(statement, scope)
+	value, err := evaluateExprValue(statement, scope, angleUnit)
 	if err != nil {
 		return nil, err
 	}
@@ -338,21 +366,21 @@ func evaluateExprStatement(statement string, scope map[string]interface{}) (inte
 	return value, nil
 }
 
-func evaluateExprValue(expression string, scope map[string]interface{}) (interface{}, error) {
+func evaluateExprValue(expression string, scope map[string]interface{}, angleUnit string) (interface{}, error) {
 	// Pipeline stages are separated by top-level '|'.
 	stages := splitTopLevel(expression, '|', false)
 	if len(stages) == 0 {
 		return nil, fmt.Errorf("expression is empty")
 	}
 
-	current, err := evaluateExprExpression(stages[0], scope, nil)
+	current, err := evaluateExprExpression(stages[0], scope, nil, angleUnit)
 	if err != nil {
 		return nil, err
 	}
 
 	for _, stage := range stages[1:] {
 		// Each stage receives the previous stage result as input.
-		nextValue, stageErr := applyPipelineStage(current, stage, scope)
+		nextValue, stageErr := applyPipelineStage(current, stage, scope, angleUnit)
 		if stageErr != nil {
 			return nil, stageErr
 		}
@@ -362,34 +390,40 @@ func evaluateExprValue(expression string, scope map[string]interface{}) (interfa
 	return current, nil
 }
 
-func applyPipelineStage(current interface{}, stage string, scope map[string]interface{}) (interface{}, error) {
+func applyPipelineStage(current interface{}, stage string, scope map[string]interface{}, angleUnit string) (interface{}, error) {
 	trimmed := strings.TrimSpace(stage)
 	if trimmed == "" {
 		return nil, fmt.Errorf("invalid pipeline stage")
 	}
 	lowerTrimmed := strings.ToLower(trimmed)
 
+	if _, ok := pipelineListMappableConverters[lowerTrimmed]; ok {
+		if _, isList := toAnySlice(current); isList == nil {
+			return mapValue(current, lowerTrimmed, scope, angleUnit)
+		}
+	}
+
 	if _, ok := pipelineItemFirstFunctions[lowerTrimmed]; ok {
-		return evaluateExprExpression(lowerTrimmed+"(item)", scope, map[string]interface{}{"item": current})
+		return evaluateExprExpression(lowerTrimmed+"(item)", scope, map[string]interface{}{"item": current}, angleUnit)
 	}
 
 	if _, ok := pipelineShorthandFloatArgFunctions[lowerTrimmed]; ok {
-		return evaluateExprExpression(lowerTrimmed+"((item)*1.0)", scope, map[string]interface{}{"item": current})
+		return evaluateExprExpression(lowerTrimmed+"((item)*1.0)", scope, map[string]interface{}{"item": current}, angleUnit)
 	}
 
 	if strings.HasPrefix(lowerTrimmed, "filter(") && strings.HasSuffix(trimmed, ")") {
 		predicate := strings.TrimSpace(trimmed[len("filter(") : len(trimmed)-1])
-		return filterValue(current, predicate, scope)
+		return filterValue(current, predicate, scope, angleUnit)
 	}
 
 	if strings.HasPrefix(lowerTrimmed, "map(") && strings.HasSuffix(trimmed, ")") {
 		mapper := strings.TrimSpace(trimmed[len("map(") : len(trimmed)-1])
-		return mapValue(current, mapper, scope)
+		return mapValue(current, mapper, scope, angleUnit)
 	}
 
 	if strings.HasPrefix(lowerTrimmed, "each(") && strings.HasSuffix(trimmed, ")") {
 		mapper := strings.TrimSpace(trimmed[len("each(") : len(trimmed)-1])
-		return mapValue(current, mapper, scope)
+		return mapValue(current, mapper, scope, angleUnit)
 	}
 
 	if fnName, args, ok := parsePipelineFunctionCall(trimmed); ok {
@@ -398,7 +432,7 @@ func applyPipelineStage(current interface{}, stage string, scope map[string]inte
 			if args != "" {
 				expression = fnName + "(item, " + args + ")"
 			}
-			return evaluateExprExpression(expression, scope, map[string]interface{}{"item": current})
+			return evaluateExprExpression(expression, scope, map[string]interface{}{"item": current}, angleUnit)
 		}
 	}
 
@@ -425,7 +459,7 @@ func parsePipelineFunctionCall(stage string) (string, string, bool) {
 	return strings.ToLower(name), args, true
 }
 
-func filterValue(current interface{}, predicate string, scope map[string]interface{}) ([]interface{}, error) {
+func filterValue(current interface{}, predicate string, scope map[string]interface{}, angleUnit string) ([]interface{}, error) {
 	items, err := toAnySlice(current)
 	if err != nil {
 		return nil, err
@@ -434,7 +468,7 @@ func filterValue(current interface{}, predicate string, scope map[string]interfa
 
 	out := make([]interface{}, 0, len(items))
 	for _, item := range items {
-		okValue, predErr := evaluateExprExpression(predicateExpr, scope, map[string]interface{}{"item": item})
+		okValue, predErr := evaluateExprExpression(predicateExpr, scope, map[string]interface{}{"item": item}, angleUnit)
 		if predErr != nil {
 			return nil, predErr
 		}
@@ -452,7 +486,7 @@ func filterValue(current interface{}, predicate string, scope map[string]interfa
 	return out, nil
 }
 
-func mapValue(current interface{}, mapper string, scope map[string]interface{}) ([]interface{}, error) {
+func mapValue(current interface{}, mapper string, scope map[string]interface{}, angleUnit string) ([]interface{}, error) {
 	items, err := toAnySlice(current)
 	if err != nil {
 		return nil, err
@@ -461,7 +495,7 @@ func mapValue(current interface{}, mapper string, scope map[string]interface{}) 
 
 	out := make([]interface{}, 0, len(items))
 	for _, item := range items {
-		mapped, mapErr := evaluateExprExpression(mapperExpr, scope, map[string]interface{}{"item": item})
+		mapped, mapErr := evaluateExprExpression(mapperExpr, scope, map[string]interface{}{"item": item}, angleUnit)
 		if mapErr != nil {
 			return nil, mapErr
 		}
@@ -535,13 +569,13 @@ func hasPipeInsideParens(expression string) bool {
 	return false
 }
 
-func evaluateExprExpression(expression string, scope map[string]interface{}, extra map[string]interface{}) (interface{}, error) {
+func evaluateExprExpression(expression string, scope map[string]interface{}, extra map[string]interface{}, angleUnit string) (interface{}, error) {
 	if err := rejectDisallowedFunctionCalls(expression); err != nil {
 		return nil, err
 	}
 
 	prepared := preprocessExpr(expression)
-	env := buildExprEnv(scope, extra)
+	env := buildExprEnv(scope, extra, angleUnit)
 
 	program, err := expr.Compile(prepared, expr.Env(env), expr.AsAny())
 	if err != nil {
@@ -1239,11 +1273,21 @@ func cloneScope(input map[string]interface{}) map[string]interface{} {
 	return cloned
 }
 
-func buildExprEnv(scope map[string]interface{}, extra map[string]interface{}) map[string]interface{} {
+func buildExprEnv(scope map[string]interface{}, extra map[string]interface{}, angleUnit string) map[string]interface{} {
 	env := map[string]interface{}{}
 
 	for key, value := range internalExprFunctions {
 		env[key] = value
+	}
+
+	if normalizeAngleUnit(angleUnit) == angleUnitDeg {
+		env["sin"] = sinDegExpr
+		env["cos"] = cosDegExpr
+		env["tan"] = tanDegExpr
+		env["asin"] = asinDegExpr
+		env["acos"] = acosDegExpr
+		env["atan"] = atanDegExpr
+		env["atan2"] = atan2DegExpr
 	}
 
 	for key, value := range internalExprConstants {
@@ -1258,6 +1302,200 @@ func buildExprEnv(scope map[string]interface{}, extra map[string]interface{}) ma
 	}
 
 	return env
+}
+
+func sinRadExpr(value interface{}) (float64, error) {
+	radians, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("sin expects a numeric value")
+	}
+	return math.Sin(radians), nil
+}
+
+func cosRadExpr(value interface{}) (float64, error) {
+	radians, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("cos expects a numeric value")
+	}
+	return math.Cos(radians), nil
+}
+
+func tanRadExpr(value interface{}) (float64, error) {
+	radians, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("tan expects a numeric value")
+	}
+	return math.Tan(radians), nil
+}
+
+func asinRadExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("asin expects a numeric value")
+	}
+	return math.Asin(x), nil
+}
+
+func acosRadExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("acos expects a numeric value")
+	}
+	return math.Acos(x), nil
+}
+
+func atanRadExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("atan expects a numeric value")
+	}
+	return math.Atan(x), nil
+}
+
+func atan2RadExpr(yValue interface{}, xValue interface{}) (float64, error) {
+	y, ok := toFloat64(yValue)
+	if !ok {
+		return 0, fmt.Errorf("atan2 expects numeric values")
+	}
+	x, ok := toFloat64(xValue)
+	if !ok {
+		return 0, fmt.Errorf("atan2 expects numeric values")
+	}
+	return math.Atan2(y, x), nil
+}
+
+func toDegExpr(value interface{}) (float64, error) {
+	radians, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("toDeg expects a numeric value")
+	}
+	return radians * 180 / math.Pi, nil
+}
+
+func toRadExpr(value interface{}) (float64, error) {
+	degrees, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("toRad expects a numeric value")
+	}
+	return degrees * math.Pi / 180, nil
+}
+
+func normalizeDegMod360(degrees float64) float64 {
+	r := math.Mod(degrees, 360)
+	if r < 0 {
+		r += 360
+	}
+	if r == 0 {
+		return 0
+	}
+	return r
+}
+
+func sinDegExpr(value interface{}) (float64, error) {
+	degrees, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("sin expects a numeric value")
+	}
+	if math.IsNaN(degrees) || math.IsInf(degrees, 0) {
+		return math.NaN(), nil
+	}
+	switch normalizeDegMod360(degrees) {
+	case 0, 180:
+		return 0, nil
+	case 90:
+		return 1, nil
+	case 270:
+		return -1, nil
+	}
+	result := math.Sin(degrees * math.Pi / 180)
+	if result == 0 {
+		return 0, nil
+	}
+	return result, nil
+}
+
+func cosDegExpr(value interface{}) (float64, error) {
+	degrees, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("cos expects a numeric value")
+	}
+	if math.IsNaN(degrees) || math.IsInf(degrees, 0) {
+		return math.NaN(), nil
+	}
+	switch normalizeDegMod360(degrees) {
+	case 0:
+		return 1, nil
+	case 90, 270:
+		return 0, nil
+	case 180:
+		return -1, nil
+	}
+	result := math.Cos(degrees * math.Pi / 180)
+	if result == 0 {
+		return 0, nil
+	}
+	return result, nil
+}
+
+func tanDegExpr(value interface{}) (float64, error) {
+	degrees, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("tan expects a numeric value")
+	}
+	if math.IsNaN(degrees) || math.IsInf(degrees, 0) {
+		return math.NaN(), nil
+	}
+	switch normalizeDegMod360(degrees) {
+	case 0, 180:
+		return 0, nil
+	case 45, 225:
+		return 1, nil
+	case 135, 315:
+		return -1, nil
+	case 90, 270:
+		return 0, fmt.Errorf("tangent is undefined at %g degrees", degrees)
+	}
+	result := math.Tan(degrees * math.Pi / 180)
+	if result == 0 {
+		return 0, nil
+	}
+	return result, nil
+}
+
+func asinDegExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("asin expects a numeric value")
+	}
+	return math.Asin(x) * 180 / math.Pi, nil
+}
+
+func acosDegExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("acos expects a numeric value")
+	}
+	return math.Acos(x) * 180 / math.Pi, nil
+}
+
+func atanDegExpr(value interface{}) (float64, error) {
+	x, ok := toFloat64(value)
+	if !ok {
+		return 0, fmt.Errorf("atan expects a numeric value")
+	}
+	return math.Atan(x) * 180 / math.Pi, nil
+}
+
+func atan2DegExpr(yValue interface{}, xValue interface{}) (float64, error) {
+	y, ok := toFloat64(yValue)
+	if !ok {
+		return 0, fmt.Errorf("atan2 expects numeric values")
+	}
+	x, ok := toFloat64(xValue)
+	if !ok {
+		return 0, fmt.Errorf("atan2 expects numeric values")
+	}
+	return math.Atan2(y, x) * 180 / math.Pi, nil
 }
 
 
@@ -1422,16 +1660,63 @@ func mod64Expr(left interface{}, right interface{}) (int64, error) {
 	return l % r, nil
 }
 
-func hexExpr(value interface{}) (string, error) {
-	return formatIntBase("hex", value, "0x", 16)
+type formattedBaseInt struct {
+	value int64
+	text  string
 }
 
-func binExpr(value interface{}) (string, error) {
-	return formatIntBase("bin", value, "0b", 2)
+func unwrapFormattedBaseNumeric(value interface{}) interface{} {
+	switch v := value.(type) {
+	case formattedBaseInt:
+		return v.value
+	case []interface{}:
+		out := make([]interface{}, len(v))
+		for i, item := range v {
+			out[i] = unwrapFormattedBaseNumeric(item)
+		}
+		return out
+	default:
+		return value
+	}
 }
 
-func octExpr(value interface{}) (string, error) {
-	return formatIntBase("oct", value, "0o", 8)
+func unwrapFormattedBaseDisplay(value interface{}) interface{} {
+	switch v := value.(type) {
+	case formattedBaseInt:
+		return v.text
+	case []interface{}:
+		out := make([]interface{}, len(v))
+		for i, item := range v {
+			out[i] = unwrapFormattedBaseDisplay(item)
+		}
+		return out
+	default:
+		return value
+	}
+}
+
+func hexExpr(value interface{}) (formattedBaseInt, error) {
+	return formatBaseExpr("hex", value, "0x", 16)
+}
+
+func binExpr(value interface{}) (formattedBaseInt, error) {
+	return formatBaseExpr("bin", value, "0b", 2)
+}
+
+func octExpr(value interface{}) (formattedBaseInt, error) {
+	return formatBaseExpr("oct", value, "0o", 8)
+}
+
+func formatBaseExpr(name string, value interface{}, prefix string, base int) (formattedBaseInt, error) {
+	n, err := coerceIntegralInt64(value)
+	if err != nil {
+		return formattedBaseInt{}, fmt.Errorf("%s expects an integer value", name)
+	}
+	text, err := formatIntBase(name, n, prefix, base)
+	if err != nil {
+		return formattedBaseInt{}, err
+	}
+	return formattedBaseInt{value: n, text: text}, nil
 }
 
 func formatIntBase(name string, value interface{}, prefix string, base int) (string, error) {
@@ -1448,6 +1733,8 @@ func formatIntBase(name string, value interface{}, prefix string, base int) (str
 
 func coerceIntegralInt64(value interface{}) (int64, error) {
 	switch v := value.(type) {
+	case formattedBaseInt:
+		return v.value, nil
 	case int:
 		return int64(v), nil
 	case int8:
@@ -1491,6 +1778,32 @@ func coerceIntegralInt64(value interface{}) (int64, error) {
 			return 0, fmt.Errorf("out of range")
 		}
 		return int64(v), nil
+	case string:
+		return parsePrefixedBaseInt64(v)
+	default:
+		return 0, fmt.Errorf("unsupported type")
+	}
+}
+
+func parsePrefixedBaseInt64(raw string) (int64, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return 0, fmt.Errorf("unsupported type")
+	}
+	unsigned := trimmed
+	if unsigned[0] == '+' || unsigned[0] == '-' {
+		unsigned = unsigned[1:]
+	}
+	if len(unsigned) < 3 || unsigned[0] != '0' {
+		return 0, fmt.Errorf("unsupported type")
+	}
+	switch unsigned[1] {
+	case 'x', 'X', 'b', 'B', 'o', 'O':
+		parsed, err := strconv.ParseInt(trimmed, 0, 64)
+		if err != nil {
+			return 0, err
+		}
+		return parsed, nil
 	default:
 		return 0, fmt.Errorf("unsupported type")
 	}
@@ -1717,6 +2030,8 @@ func containsInvalidFloat(v reflect.Value) bool {
 
 func toFloat64(input interface{}) (float64, bool) {
 	switch v := input.(type) {
+	case formattedBaseInt:
+		return float64(v.value), true
 	case float64:
 		return v, true
 	case float32:

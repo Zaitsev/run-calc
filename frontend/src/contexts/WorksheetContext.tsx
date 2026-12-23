@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { WorksheetSnapshot } from '../types/app';
+import type { AngleUnit, WorksheetSnapshot } from '../types/app';
+import { normalizeAngleUnit } from '../types/app';
 import { useWorksheetManager } from './WorksheetManagerContext';
 
 type WorksheetContextValue = {
@@ -12,6 +13,9 @@ type WorksheetContextValue = {
     setMarkedLines: React.Dispatch<React.SetStateAction<ReadonlySet<number>>>;
     variableValues: Record<string, unknown>;
     setVariableValues: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
+    angleUnit: AngleUnit;
+    setAngleUnit: (unit: AngleUnit) => void;
+    angleUnitToggleSeq: number;
     staleLineMarkers: Record<number, Record<string, number>>;
     setStaleLineMarkers: React.Dispatch<React.SetStateAction<Record<number, Record<string, number>>>>;
     clearWorksheet: (editorFocusCb?: () => void) => void;
@@ -94,6 +98,7 @@ export function shouldResetSessionEvaluationMetadata(params: {
     lastResult: number | null;
     markedLines: ReadonlySet<number>;
     variableValues: Record<string, unknown>;
+    angleUnit: AngleUnit;
 }): boolean {
     const {
         activeWorksheet,
@@ -103,6 +108,7 @@ export function shouldResetSessionEvaluationMetadata(params: {
         lastResult,
         markedLines,
         variableValues,
+        angleUnit,
     } = params;
 
     if (syncedWorksheetId !== activeWorksheet.id) {
@@ -115,6 +121,7 @@ export function shouldResetSessionEvaluationMetadata(params: {
 
     return activeWorksheet.content !== content
         || activeWorksheet.lastResult !== lastResult
+        || activeWorksheet.angleUnit !== angleUnit
         || !sameMarkedLines(activeWorksheet.markedLines, markedLines)
         || !sameVariableValues(activeWorksheet.variableValues, variableValues);
 }
@@ -133,6 +140,7 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
         lastResult: null,
         markedLines: [],
         variableValues: {},
+        angleUnit: 'deg',
         isLocked: false,
         lockPasswordHash: undefined,
     };
@@ -141,6 +149,8 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
     const [content, setContentState] = useState(fallbackWorksheet.content);
     const [markedLines, setMarkedLines] = useState<ReadonlySet<number>>(new Set(fallbackWorksheet.markedLines));
     const [variableValues, setVariableValues] = useState<Record<string, unknown>>(fallbackWorksheet.variableValues);
+    const [angleUnit, setAngleUnitState] = useState<AngleUnit>(normalizeAngleUnit(fallbackWorksheet.angleUnit, 'rad'));
+    const [angleUnitToggleSeq, setAngleUnitToggleSeq] = useState(0);
 
     // Session-only state (not persisted)
     const [staleLineMarkers, setStaleLineMarkers] = useState<Record<number, Record<string, number>>>({});
@@ -150,13 +160,15 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
     const lastResultRef = useRef(lastResult);
     const markedLinesRef = useRef(markedLines);
     const variableValuesRef = useRef(variableValues);
+    const angleUnitRef = useRef(angleUnit);
 
     useEffect(() => {
         contentRef.current = content;
         lastResultRef.current = lastResult;
         markedLinesRef.current = markedLines;
         variableValuesRef.current = variableValues;
-    }, [content, lastResult, markedLines, variableValues]);
+        angleUnitRef.current = angleUnit;
+    }, [content, lastResult, markedLines, variableValues, angleUnit]);
 
     // Sync local state from active worksheet when it changes
     useEffect(() => {
@@ -170,6 +182,7 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
             lastResult: lastResultRef.current,
             markedLines: markedLinesRef.current,
             variableValues: variableValuesRef.current,
+            angleUnit: angleUnitRef.current,
         });
         syncedWorksheetIdRef.current = activeWorksheet.id;
         if (isWorksheetSwitch || !hasPendingContentSyncRef.current) {
@@ -178,6 +191,7 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
         setLastResultState(activeWorksheet.lastResult);
         setMarkedLines(new Set(activeWorksheet.markedLines));
         setVariableValues(activeWorksheet.variableValues);
+        setAngleUnitState(normalizeAngleUnit(activeWorksheet.angleUnit, 'rad'));
         hasPendingContentSyncRef.current = false;
 
         if (shouldResetMetadata) {
@@ -197,6 +211,7 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
                 lastResult,
                 markedLines: [...markedLines],
                 variableValues,
+                angleUnit,
             });
             hasPendingContentSyncRef.current = false;
         }, 200);
@@ -204,7 +219,7 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
         return () => {
             if (persistTimerRef.current !== null) window.clearTimeout(persistTimerRef.current);
         };
-    }, [content, lastResult, markedLines, variableValues, updateActiveWorksheet]);
+    }, [content, lastResult, markedLines, variableValues, angleUnit, updateActiveWorksheet]);
 
     const setContent = (next: React.SetStateAction<string>) => {
         const currentContent = content;
@@ -214,6 +229,16 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
     };
 
     const setLastResult = (v: number | null) => setLastResultState(v);
+
+    const setAngleUnit = (unit: AngleUnit) => {
+        const normalized = normalizeAngleUnit(unit, 'rad');
+        if (normalized === angleUnitRef.current) {
+            return;
+        }
+        setAngleUnitState(normalized);
+        setAngleUnitToggleSeq((seq) => seq + 1);
+        updateActiveWorksheet({ angleUnit: normalized });
+    };
 
     const clearWorksheet = (editorFocusCb?: () => void) => {
         setContent('');
@@ -275,6 +300,9 @@ export function WorksheetProvider({ children }: { children: ReactNode }) {
             setMarkedLines,
             variableValues,
             setVariableValues,
+            angleUnit,
+            setAngleUnit,
+            angleUnitToggleSeq,
             staleLineMarkers,
             setStaleLineMarkers,
             clearWorksheet,

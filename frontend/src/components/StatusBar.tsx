@@ -11,7 +11,7 @@ import {
     PRECISION_MAX,
     PRECISION_MIN,
 } from '../constants';
-import { useAI, useDisplaySettings, useEditorUI, useStatus, useThemeContext, useThemeStore, useUIState, useWindow } from '../contexts';
+import { useAI, useDisplaySettings, useEditorUI, useStatus, useThemeContext, useThemeStore, useUIState, useWindow, useWorksheet, useWorksheetManager } from '../contexts';
 import { PrecisionPopover } from './PrecisionPopover';
 import { BurgerMenu } from './BurgerMenu';
 
@@ -19,6 +19,9 @@ export function StatusBar() {
     const { statusText, isStatusError, devError, setStatusText, setIsStatusError, setDevError } = useStatus();
     const { isAIQueryPending, aiDebugLog } = useAI();
     const { wordWrap, setWordWrap, precision, setPrecision, scientificNotation, setScientificNotation, copyMode, setCopyMode, autoEval, setAutoEval } = useDisplaySettings();
+    const { worksheets, activeId } = useWorksheetManager();
+    const { angleUnit, setAngleUnit } = useWorksheet();
+    const isActiveWorksheetLocked = !!worksheets.find((w) => w.id === activeId)?.isLocked;
     const { setFontScale, precisionMenuRef, burgerMenuRef } = useEditorUI();
     const {
         showSettings,
@@ -236,6 +239,20 @@ export function StatusBar() {
                 onClick={() => setAutoEval(!autoEval)}
             >
                 auto-eval: {autoEval ? 'on' : 'off'}
+            </button>
+            <button
+                type="button"
+                className={`status-chip status-chip-btn${angleUnit === 'deg' ? ' status-chip-btn--active' : ''}`}
+                title={isActiveWorksheetLocked
+                    ? `Angle mode: ${angleUnit === 'deg' ? 'Degrees' : 'Radians'} (unlock worksheet to change)`
+                    : (angleUnit === 'deg' ? 'Angle mode: Degrees (click to switch to Radians)' : 'Angle mode: Radians (click to switch to Degrees)')}
+                aria-label={`Angle mode: ${angleUnit === 'deg' ? 'degrees' : 'radians'}${isActiveWorksheetLocked ? ' (locked)' : '. Click to switch.'}`}
+                aria-pressed={angleUnit === 'deg'}
+                disabled={isActiveWorksheetLocked}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setAngleUnit(angleUnit === 'deg' ? 'rad' : 'deg')}
+            >
+                {angleUnit === 'deg' ? 'DEG' : 'RAD'}
             </button>
             <div className="status-chip-wrap" ref={precisionMenuRef}>
                 <button

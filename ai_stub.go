@@ -85,10 +85,15 @@ Run-Calc syntax is a practical subset of expr-lang syntax.
 ## Built-in functions
 Math:      abs  ceil  floor  round  trunc  sqrt  cbrt  pow(x,n)  sign exp log log2 log10 hypot
 Format:    hex(n)  bin(n)  oct(n)
-Trig:      sin  cos  tan  asin  acos  atan  atan2 sinh cosh tanh asinh acosh atanh
+Trig:      sin  cos  tan  asin  acos  atan  atan2  toDeg  toRad  sinh cosh tanh asinh acosh atanh
 Aggregate: sum  avg  mean  median  min  max  count all any one none filter map find sort reverse flatten uniq first last take
 Random:    uniform()  normal()
 Constants: pi  e  tau  phi  ln2  ln10  sqrt2  sqrt1_2
+
+Angle unit rules:
+- Circular trig functions (sin, cos, tan, asin, acos, atan, atan2) follow the active worksheet angle unit (DEG or RAD) provided in the prompt.
+- Hyperbolic functions (sinh, cosh, tanh, asinh, acosh, atanh) do NOT depend on the angle unit.
+- Use toDeg(x) to convert radians to degrees, and toRad(x) to convert degrees to radians (also usable via pipes: pi | toDeg, 180 | toRad).
 
 Random function rules:
 - Use only uniform() and normal() with empty parentheses.
@@ -166,6 +171,7 @@ type AIRunRequest struct {
 	ContextMode      string      `json:"contextMode,omitempty"`
 	LinesAbove       []string    `json:"linesAbove,omitempty"`
 	FullContent      string      `json:"fullContent,omitempty"`
+	AngleUnit        string      `json:"angleUnit,omitempty"`
 	SettingsOverride *AISettings `json:"settingsOverride,omitempty"`
 }
 
@@ -270,7 +276,7 @@ var calcEvalTool = openAITool{
 	Type: "function",
 	Function: openAIToolFn{
 		Name:        "evaluate_expression",
-		Description: "Evaluate a Run-Calc expression and return the result. Use this to verify that code lines you plan to suggest are valid and produce the expected output before including them in your response.",
+		Description: "Evaluate a Run-Calc expression in the worksheet's active angle unit (DEG or RAD) and return the result. Use this to verify that code lines you plan to suggest are valid and produce the expected output before including them in your response.",
 		Parameters: map[string]interface{}{
 			"type": "object",
 			"properties": map[string]interface{}{
@@ -494,9 +500,12 @@ func (a *App) RunAIQuery(request AIRunRequest) AIRunResponse {
 		contextText = "(empty worksheet context)"
 	}
 
+	angleUnit := normalizeAngleUnit(request.AngleUnit)
+	userMessage := buildAIUserMessageWithAngleUnit(prompt, contextMode, contextText, angleUnit)
+
 	preview := AIRequestPreview{
 		SystemPrompt:     systemPrompt,
-		UserPrompt:       buildAIUserMessage(prompt, contextMode, contextText),
+		UserPrompt:       userMessage,
 		ContextMode:      contextMode,
 		ContextLineCount: contextLineCount,
 		Endpoint:         settings.Endpoint,
@@ -510,7 +519,7 @@ func (a *App) RunAIQuery(request AIRunRequest) AIRunResponse {
 		Model: settings.ModelID,
 		Messages: []openAIMessage{
 			{Role: "system", Content: systemPrompt},
-			{Role: "user", Content: buildAIUserMessage(prompt, contextMode, contextText)},
+			{Role: "user", Content: userMessage},
 		},
 		Tools:       []openAITool{calcEvalTool},
 		Temperature: 0.2,
@@ -597,7 +606,7 @@ func (a *App) RunAIQuery(request AIRunRequest) AIRunResponse {
 				}
 				if jsonErr := json.Unmarshal([]byte(tc.Function.Arguments), &args); jsonErr == nil && strings.TrimSpace(args.Expression) != "" {
 					scope := map[string]interface{}{}
-					val, evalErr := evaluateExprProgram(args.Expression, scope)
+					val, evalErr := evaluateExprProgramWithAngleUnit(args.Expression, scope, angleUnit)
 					if evalErr != nil {
 						result = fmt.Sprintf("error: %v", evalErr)
 					} else {
@@ -970,7 +979,12 @@ func validateCustomEndpointKeyReuse(settings AISettings) error {
 }
 
 func buildAIUserMessage(prompt string, contextMode string, contextText string) string {
-	return fmt.Sprintf("Prompt:\n%s\n\nWorksheet context mode: %s\nWorksheet context:\n%s\n\nReturn only a JSON object.", prompt, contextMode, contextText)
+	return buildAIUserMessageWithAngleUnit(prompt, contextMode, contextText, angleUnitRad)
+}
+
+func buildAIUserMessageWithAngleUnit(prompt string, contextMode string, contextText string, angleUnit string) string {
+	normalized := strings.ToUpper(normalizeAngleUnit(angleUnit))
+	return fmt.Sprintf("Prompt:\n%s\n\nActive angle unit: %s\nWorksheet context mode: %s\nWorksheet context:\n%s\n\nReturn only a JSON object.", prompt, normalized, contextMode, contextText)
 }
 
 func parseAIPromptMode(rawPrompt string) (string, bool) {

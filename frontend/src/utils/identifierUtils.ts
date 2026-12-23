@@ -5,7 +5,7 @@ export const MATH_FUNCTION_NAMES = new Set([
     'AVG', 'BIN', 'BITAND', 'BITNAND', 'BITNOT', 'BITOR', 'BITSHL', 'BITSHR', 'BITUSHR', 'BITXOR',
     'CBRT', 'CEIL', 'COS', 'COSH', 'COUNT', 'EACH', 'EXP', 'FILTER', 'FIND', 'FIRST', 'FLATTEN', 'FLOOR',
     'HEX', 'HYPOT', 'LEN', 'LAST', 'LOG', 'LOG10', 'LOG2', 'MAP', 'MAX', 'MEAN', 'MEDIAN', 'MIN', 'NONE', 'OCT', 'ONE', 'POW',
-    'REDUCE', 'REVERSE', 'ROUND', 'SIGN', 'SIN', 'SINH', 'SORT', 'SQRT', 'SUM', 'TAN', 'TANH', 'TAKE', 'TRUNC', 'UNIQ',
+    'REDUCE', 'REVERSE', 'ROUND', 'SIGN', 'SIN', 'SINH', 'SORT', 'SQRT', 'SUM', 'TAN', 'TANH', 'TAKE', 'TODEG', 'TORAD', 'TRUNC', 'UNIQ',
 ]);
 
 export const MATH_CONSTANT_NAMES = new Set([

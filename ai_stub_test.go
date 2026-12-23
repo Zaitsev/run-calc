@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNormalizeToolCallThoughtSignatures_FromExtraContentGoogle(t *testing.T) {
 	msg := openAIMessage{
@@ -69,5 +72,17 @@ func TestIsGeminiOpenAICompatibleEndpoint(t *testing.T) {
 	}
 	if isGeminiOpenAICompatibleEndpoint(AISettings{ProviderPreset: defaultAIProviderPreset, Endpoint: "https://api.openai.com/v1"}) {
 		t.Fatalf("did not expect OpenAI endpoint to be detected as gemini-compatible")
+	}
+}
+
+func TestBuildAIUserMessageWithAngleUnit(t *testing.T) {
+	degMsg := buildAIUserMessageWithAngleUnit("sin(30)", "above", "", "deg")
+	if !strings.Contains(degMsg, "Active angle unit: DEG") {
+		t.Fatalf("expected DEG angle unit in user message, got: %s", degMsg)
+	}
+
+	radMsg := buildAIUserMessageWithAngleUnit("sin(PI/2)", "above", "", "")
+	if !strings.Contains(radMsg, "Active angle unit: RAD") {
+		t.Fatalf("expected default RAD angle unit in user message, got: %s", radMsg)
 	}
 }

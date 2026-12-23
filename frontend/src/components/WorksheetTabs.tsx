@@ -145,6 +145,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                 lastResult: worksheet.lastResult ?? null,
                 markedLines: worksheet.markedLines,
                 variableValues: worksheet.variableValues,
+                angleUnit: worksheet.angleUnit,
             };
 
             const canProceed = await verifyForLockedWorksheetIfNeeded(
@@ -194,6 +195,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                 lastResult: worksheet.lastResult ?? null,
                 markedLines: worksheet.markedLines,
                 variableValues: worksheet.variableValues,
+                angleUnit: worksheet.angleUnit,
                 isLocked: worksheet.isLocked,
                 lockPasswordHash: worksheet.lockPasswordHash,
             };
@@ -262,6 +264,7 @@ export function WorksheetTabs({ placement }: WorksheetTabsProps) {
                     lastResult: result.payload.lastResult,
                     markedLines: result.payload.markedLines ?? undefined,
                     variableValues: (result.payload.variableValues as Record<string, unknown>) ?? undefined,
+                    angleUnit: result.payload.angleUnit === 'deg' ? 'deg' : 'rad',
                     isLocked: !!result.payload.isLocked,
                     lockPasswordHash: result.payload.lockPasswordHash,
                 });

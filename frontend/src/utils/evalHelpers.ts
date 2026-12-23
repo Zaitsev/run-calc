@@ -41,6 +41,38 @@ export function formatEvaluatedLine(lineSource: string, resultText: string): str
     return appendLineComment(base, comment);
 }
 
+const BASE_INTEGER_LITERAL_RE = /^[+-]?(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+)$/;
+
+function formatArrayItem(
+    item: unknown,
+    precision: PrecisionMode,
+    scientificNotation: boolean,
+): string {
+    if (typeof item === 'number' && Number.isFinite(item)) {
+        return formatNumber(item, '.', precision, scientificNotation);
+    }
+    if (typeof item === 'string' && BASE_INTEGER_LITERAL_RE.test(item)) {
+        return item;
+    }
+    if (Array.isArray(item)) {
+        return formatArrayValue(item, precision, scientificNotation);
+    }
+    try {
+        const serialized = JSON.stringify(item);
+        return serialized !== undefined ? serialized : String(item);
+    } catch {
+        return String(item);
+    }
+}
+
+function formatArrayValue(
+    items: unknown[],
+    precision: PrecisionMode,
+    scientificNotation: boolean,
+): string {
+    return `[${items.map((item) => formatArrayItem(item, precision, scientificNotation)).join(', ')}]`;
+}
+
 export function formatExprValue(
     value: unknown,
     isNumber: boolean,
@@ -53,5 +85,6 @@ export function formatExprValue(
     if (typeof value === 'string') return value;
     if (typeof value === 'number') return formatNumber(value, decimalDelimiter, precision, scientificNotation);
     if (typeof value === 'boolean' || value === null) return String(value);
+    if (Array.isArray(value)) return formatArrayValue(value, precision, scientificNotation);
     try { return JSON.stringify(value); } catch { return String(value); }
 }

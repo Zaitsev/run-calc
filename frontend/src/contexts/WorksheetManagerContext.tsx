@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { WorksheetSnapshot } from '../types/app';
+import type { AngleUnit, WorksheetSnapshot } from '../types/app';
+import { normalizeAngleUnit } from '../types/app';
+import { useDisplaySettings } from './DisplaySettingsContext';
 import {
     WORKSHEETS_LIST_STORAGE_KEY,
     WORKSHEETS_ACTIVE_ID_STORAGE_KEY,
@@ -70,6 +72,7 @@ function worksheetSnapshotEqual(left: WorksheetSnapshot, right: WorksheetSnapsho
         left.name === right.name &&
         left.content === right.content &&
         left.lastResult === right.lastResult &&
+        left.angleUnit === right.angleUnit &&
         left.isLocked === right.isLocked &&
         left.lockPasswordHash === right.lockPasswordHash &&
         numberArraysEqual(left.markedLines, right.markedLines) &&
@@ -112,6 +115,7 @@ function migrateFromLegacyStorage(): WorksheetSnapshot | null {
         lastResult,
         markedLines,
         variableValues,
+        angleUnit: 'rad',
         isLocked: false,
         lockPasswordHash: undefined,
     };
@@ -125,7 +129,7 @@ function migrateFromLegacyStorage(): WorksheetSnapshot | null {
     return worksheet;
 }
 
-function loadWorksheets(): { worksheets: WorksheetSnapshot[]; activeId: string } {
+function loadWorksheets(defaultAngleUnit: AngleUnit): { worksheets: WorksheetSnapshot[]; activeId: string } {
     const listRaw = localStorage.getItem(WORKSHEETS_LIST_STORAGE_KEY);
     const activeIdRaw = localStorage.getItem(WORKSHEETS_ACTIVE_ID_STORAGE_KEY);
 
@@ -149,6 +153,7 @@ function loadWorksheets(): { worksheets: WorksheetSnapshot[]; activeId: string }
                     const lockPasswordHash = typeof (w as any).lockPasswordHash === 'string' ? (w as any).lockPasswordHash : undefined;
                     return {
                         ...w,
+                        angleUnit: normalizeAngleUnit((w as any).angleUnit, 'rad'),
                         isLocked: !!lockPasswordHash,
                         lockPasswordHash,
                     };
@@ -172,6 +177,7 @@ function loadWorksheets(): { worksheets: WorksheetSnapshot[]; activeId: string }
             lastResult: null,
             markedLines: [],
             variableValues: {},
+            angleUnit: defaultAngleUnit,
             isLocked: false,
             lockPasswordHash: undefined,
         }];
@@ -188,11 +194,12 @@ function loadWorksheets(): { worksheets: WorksheetSnapshot[]; activeId: string }
 }
 
 export function WorksheetManagerProvider({ children }: { children: ReactNode }) {
-    // Use lazy initialization to load from localStorage synchronously
-    const { worksheets: initialWorksheets, activeId: initialActiveId } = loadWorksheets();
-    
-    const [worksheets, setWorksheets] = useState<WorksheetSnapshot[]>(initialWorksheets);
-    const [activeId, setActiveId] = useState<string>(initialActiveId);
+    const { defaultAngleUnit } = useDisplaySettings();
+    // Use lazy initialization to load from localStorage synchronously once on mount
+    const [initialState] = useState(() => loadWorksheets(defaultAngleUnit));
+
+    const [worksheets, setWorksheets] = useState<WorksheetSnapshot[]>(initialState.worksheets);
+    const [activeId, setActiveId] = useState<string>(initialState.activeId);
     const persistTimerRef = useRef<number | null>(null);
 
     // Persist worksheets to localStorage (debounced)
@@ -234,13 +241,14 @@ export function WorksheetManagerProvider({ children }: { children: ReactNode }) 
                 lastResult: null,
                 markedLines: [],
                 variableValues: {},
+                angleUnit: defaultAngleUnit,
                 isLocked: false,
                 lockPasswordHash: undefined,
             };
             return [...prev, newWorksheet];
         });
         setActiveId(newId);
-    }, []);
+    }, [defaultAngleUnit]);
 
     const deleteWorksheet = useCallback((id: string) => {
         setWorksheets((prev) => {

@@ -492,6 +492,28 @@ export function SettingsPanel({
                     </div>
                     <div className="settings-card">
                         <div className="settings-card-header">
+                            <div className="settings-card-title">Default angle unit</div>
+                            <div className="settings-card-desc">Angle mode used for new worksheets (each tab can override this in the status bar)</div>
+                        </div>
+                        <div className="settings-options">
+                            {(['deg', 'rad'] as const).map((unit) => (
+                                <label key={unit} className="settings-option">
+                                    <input
+                                        type="radio"
+                                        name="default-angle-unit"
+                                        value={unit}
+                                        checked={display.defaultAngleUnit === unit}
+                                        onChange={() => display.setDefaultAngleUnit(unit)}
+                                    />
+                                    <span>
+                                        {unit === 'deg' ? 'Degrees (DEG)' : 'Radians (RAD)'}
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="settings-card">
+                        <div className="settings-card-header">
                             <div className="settings-card-title">Decimal delimiter</div>
                             <div className="settings-card-desc">Choose how decimal values are typed and displayed</div>
                         </div>

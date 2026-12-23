@@ -105,6 +105,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -158,6 +159,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -218,6 +220,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -280,6 +283,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -343,6 +347,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -407,6 +412,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -431,7 +437,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
         await expect(hooks.verifyWorksheetShadow()).resolves.toBe(1);
 
         expect(evaluateExprMock).toHaveBeenCalledTimes(1);
-        expect(evaluateExprMock).toHaveBeenCalledWith('b = 2', {});
+        expect(evaluateExprMock).toHaveBeenCalledWith('b = 2', {}, 'rad');
         expect(staleLineMarkers).toEqual({ 0: { __unevaluated__: -1 } });
     });
 
@@ -464,6 +470,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -488,7 +495,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
         await expect(hooks.verifyWorksheetShadow()).resolves.toBe(2);
 
         expect(evaluateExprMock).toHaveBeenCalledTimes(1);
-        expect(evaluateExprMock).toHaveBeenCalledWith('b = a + 1', {});
+        expect(evaluateExprMock).toHaveBeenCalledWith('b = a + 1', {}, 'rad');
         expect(staleLineMarkers).toEqual({
             0: { __unevaluated__: -1 },
             1: { __shadow_verification__: -1 },
@@ -530,6 +537,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: (next) => {
                 content = next;
             },
@@ -638,6 +646,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                 },
@@ -715,6 +724,7 @@ describe('buildEvaluationHooks reevaluateAllExpressions', () => {
             precision: 'auto',
             scientificNotation: false,
             variableFirstInlining: true,
+            angleUnit: 'rad',
             setContent: () => {},
             setCaretPos: () => {},
             setLastResult: () => {},
@@ -826,6 +836,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                     editorRef.current!.value = next;
@@ -850,7 +861,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
             await hooks.evaluateCurrentLine();
 
             expect(runAIQueryMock).toHaveBeenCalled();
-            expect(evaluateExprMock).toHaveBeenCalledWith('ai0 = 7', expect.any(Object));
+            expect(evaluateExprMock).toHaveBeenCalledWith('ai0 = 7', expect.any(Object), 'rad');
             expect(content).toContain('ai0 = 7 = 7');
             expect(setStatusText).toHaveBeenLastCalledWith('Re-evaluated 1 line');
         } finally {
@@ -945,6 +956,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                     editorRef.current!.value = next;
@@ -969,8 +981,8 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
             await hooks.evaluateCurrentLine();
 
             expect(runAIQueryMock).toHaveBeenCalled();
-            expect(evaluateExprMock).toHaveBeenCalledWith('a_val = 1', expect.any(Object));
-            expect(evaluateExprMock).toHaveBeenCalledWith('discriminant_val = b_val^2 - 4 * a_val * c_val', expect.any(Object));
+            expect(evaluateExprMock).toHaveBeenCalledWith('a_val = 1', expect.any(Object), 'rad');
+            expect(evaluateExprMock).toHaveBeenCalledWith('discriminant_val = b_val^2 - 4 * a_val * c_val', expect.any(Object), 'rad');
             expect(content).toContain('a_val = 1 = 1');
             expect(content).toContain('discriminant_val = b_val^2 - 4 * a_val * c_val = 1');
             expect(content).toContain('" Define the coefficients');
@@ -1049,6 +1061,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                     editorRef.current!.value = next;
@@ -1158,6 +1171,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                 },
@@ -1266,6 +1280,7 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
                 precision: 'auto',
                 scientificNotation: false,
                 variableFirstInlining: true,
+            angleUnit: 'rad',
                 setContent: (next) => {
                     content = next;
                     editorRef.current!.value = next;
@@ -1296,6 +1311,186 @@ describe('buildEvaluationHooks evaluateCurrentLine', () => {
             expect(editorRef.current!.selectionStart).toBe(content.length);
             expect(editorRef.current!.selectionEnd).toBe(content.length);
 
+        } finally {
+            globalThis.requestAnimationFrame = originalRAF;
+        }
+    });
+
+    it('forwards worksheet angleUnit to EvaluateExprProgram and RunAIQuery', async () => {
+        const evaluateExprMock = vi.mocked(EvaluateExprProgram);
+        const runAIQueryMock = vi.mocked(RunAIQuery);
+        const captureRandomStateMock = vi.mocked(CaptureRandomState);
+        const restoreRandomStateMock = vi.mocked(RestoreRandomState);
+
+        evaluateExprMock.mockResolvedValue({
+            ok: true,
+            value: 0.5,
+            isNumber: true,
+            numberValue: 0.5,
+            variables: {},
+        } as EvalResult);
+        captureRandomStateMock.mockResolvedValue({ state: '1', hasSpare: false, spare: 0, seeded: true });
+        restoreRandomStateMock.mockResolvedValue();
+        runAIQueryMock.mockResolvedValue({
+            ok: true,
+            output: { answer: '0.5' },
+            preview: {
+                systemPrompt: '',
+                userPrompt: '',
+                contextMode: 'above',
+                contextLineCount: 0,
+            },
+        } as any);
+
+        const editor = {
+            value: 'sin(30)',
+            selectionStart: 7,
+            selectionEnd: 7,
+        } as HTMLTextAreaElement;
+        const editorRef = { current: editor };
+        const originalRAF = globalThis.requestAnimationFrame;
+        globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+            cb(0);
+            return 1;
+        }) as typeof requestAnimationFrame;
+
+        try {
+
+        const hooks = buildEvaluationHooks({
+            content: 'sin(30)',
+            lastResult: null,
+            variableValues: {},
+            isReevaluatingAll: false,
+            isAIQueryPending: false,
+            aiContextMode: 'above',
+            aiSettings: {
+                providerPreset: 'openai',
+                endpoint: '',
+                modelId: '',
+                defaultContextMode: 'above',
+                allowInsecureKeyFallback: false,
+                allowCustomEndpointKeyReuse: false,
+                requestTimeoutSeconds: 30,
+            },
+            decimalDelimiter: '.',
+            precision: 'auto',
+            scientificNotation: false,
+            variableFirstInlining: true,
+            angleUnit: 'deg',
+            setContent: () => {},
+            setCaretPos: () => {},
+            setLastResult: () => {},
+            setVariableValues: () => {},
+            setStaleLineMarkers: () => ({}),
+            setIsReevaluatingAll: () => {},
+            setIsAIQueryPending: () => {},
+            setAIPendingLineIndex: () => {},
+            setAIProgressMessage: () => {},
+            setAIDebugLog: () => [],
+            setStatusText: () => {},
+            setIsStatusError: () => {},
+            setDevError: () => {},
+            clearLineEvaluationMetadata: () => {},
+            editorRef,
+            aiDebugIdRef: { current: 0 },
+        });
+
+        await hooks.evaluateCurrentLine();
+        expect(evaluateExprMock).toHaveBeenCalledWith('sin(30)', {}, 'deg');
+
+        evaluateExprMock.mockClear();
+        await hooks.reevaluateAllExpressions('sin(30) = 0.5');
+        expect(evaluateExprMock).toHaveBeenCalledWith('sin(30)', {}, 'deg');
+
+        const shadowHooks = buildEvaluationHooks({
+            content: 'sin(30) = 0.5',
+            lastResult: null,
+            variableValues: {},
+            isReevaluatingAll: false,
+            isAIQueryPending: false,
+            aiContextMode: 'above',
+            aiSettings: {
+                providerPreset: 'openai',
+                endpoint: '',
+                modelId: '',
+                defaultContextMode: 'above',
+                allowInsecureKeyFallback: false,
+                allowCustomEndpointKeyReuse: false,
+                requestTimeoutSeconds: 30,
+            },
+            decimalDelimiter: '.',
+            precision: 'auto',
+            scientificNotation: false,
+            variableFirstInlining: true,
+            angleUnit: 'deg',
+            setContent: () => {},
+            setCaretPos: () => {},
+            setLastResult: () => {},
+            setVariableValues: () => {},
+            setStaleLineMarkers: () => ({}),
+            setIsReevaluatingAll: () => {},
+            setIsAIQueryPending: () => {},
+            setAIPendingLineIndex: () => {},
+            setAIProgressMessage: () => {},
+            setAIDebugLog: () => [],
+            setStatusText: () => {},
+            setIsStatusError: () => {},
+            setDevError: () => {},
+            clearLineEvaluationMetadata: () => {},
+            editorRef,
+            aiDebugIdRef: { current: 0 },
+        });
+
+        evaluateExprMock.mockClear();
+        await shadowHooks.verifyWorksheetShadow();
+        expect(evaluateExprMock).toHaveBeenCalledWith('sin(30)', {}, 'deg');
+
+        editor.value = '? sin(30)';
+        editor.selectionStart = 9;
+        editor.selectionEnd = 9;
+        const aiHooks = buildEvaluationHooks({
+            content: '? sin(30)',
+            lastResult: null,
+            variableValues: {},
+            isReevaluatingAll: false,
+            isAIQueryPending: false,
+            aiContextMode: 'above',
+            aiSettings: {
+                providerPreset: 'openai',
+                endpoint: '',
+                modelId: '',
+                defaultContextMode: 'above',
+                allowInsecureKeyFallback: false,
+                allowCustomEndpointKeyReuse: false,
+                requestTimeoutSeconds: 30,
+            },
+            decimalDelimiter: '.',
+            precision: 'auto',
+            scientificNotation: false,
+            variableFirstInlining: true,
+            angleUnit: 'deg',
+            setContent: () => {},
+            setCaretPos: () => {},
+            setLastResult: () => {},
+            setVariableValues: () => {},
+            setStaleLineMarkers: () => ({}),
+            setIsReevaluatingAll: () => {},
+            setIsAIQueryPending: () => {},
+            setAIPendingLineIndex: () => {},
+            setAIProgressMessage: () => {},
+            setAIDebugLog: () => [],
+            setStatusText: () => {},
+            setIsStatusError: () => {},
+            setDevError: () => {},
+            clearLineEvaluationMetadata: () => {},
+            editorRef,
+            aiDebugIdRef: { current: 0 },
+        });
+
+        await aiHooks.evaluateCurrentLine();
+        expect(runAIQueryMock).toHaveBeenCalledWith(expect.objectContaining({
+            angleUnit: 'deg',
+        }));
         } finally {
             globalThis.requestAnimationFrame = originalRAF;
         }

@@ -917,7 +917,7 @@ func TestEvaluateExprProgram_BaseFormattersMapAndResponse(t *testing.T) {
 	}
 
 	app := NewApp()
-	resp := app.EvaluateExprProgram("hex(255)", map[string]interface{}{})
+	resp := app.EvaluateExprProgram("hex(255)", map[string]interface{}{}, angleUnitRad)
 	if !resp.OK {
 		t.Fatalf("expected OK response, got error: %s", resp.Error)
 	}
@@ -990,7 +990,7 @@ func TestEvaluateExprProgram_BaseLiteralCarryOverArithmetic(t *testing.T) {
 	app := NewApp()
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			resp := app.EvaluateExprProgram(tc.expr, map[string]interface{}{})
+			resp := app.EvaluateExprProgram(tc.expr, map[string]interface{}{}, angleUnitRad)
 			if !resp.OK {
 				t.Fatalf("expected OK for %q, got error: %s", tc.expr, resp.Error)
 			}
@@ -1394,4 +1394,324 @@ func TestEvaluateExprProgram_PredicateNonGoalsAndRejections(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEvaluateExprProgram_ToDegAndToRad(t *testing.T) {
+	tests := []struct {
+		name string
+		expr string
+		want float64
+	}{
+		{"toDeg PI", "toDeg(PI)", 180},
+		{"toDeg lowercase", "todeg(PI / 2)", 90},
+		{"toDeg uppercase", "TODEG(0)", 0},
+		{"toDeg negative", "toDeg(-PI)", -180},
+		{"toDeg pipeline", "PI | toDeg", 180},
+		{"toRad 180", "toRad(180)", math.Pi},
+		{"toRad lowercase", "torad(90)", math.Pi / 2},
+		{"toRad zero", "toRad(0)", 0},
+		{"toRad negative", "toRad(-45)", -math.Pi / 4},
+		{"toRad pipeline", "180 | toRad", math.Pi},
+		{"sin of toRad in rad mode", "sin(toRad(30))", 0.5},
+		{"prior expr arg", "a = 90 + 90; toRad(a)", math.Pi},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := evaluateExprProgramWithAngleUnit(tc.expr, map[string]interface{}{}, angleUnitRad)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", tc.expr, err)
+			}
+			f, ok := toFloat64(got)
+			if !ok {
+				t.Fatalf("expected numeric result for %q, got %#v", tc.expr, got)
+			}
+			if math.Abs(f-tc.want) > 1e-12 {
+				t.Fatalf("for %q got %.15g, want %.15g", tc.expr, f, tc.want)
+			}
+		})
+	}
+
+	t.Run("map shorthand toRad", func(t *testing.T) {
+		got, err := evaluateExprProgramWithAngleUnit("[0, 90, 180] | map(toRad)", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		items, ok := got.([]interface{})
+		if !ok || len(items) != 3 {
+			t.Fatalf("expected 3 items, got %#v", got)
+		}
+		expected := []float64{0, math.Pi / 2, math.Pi}
+		for i, want := range expected {
+			f, ok := toFloat64(items[i])
+			if !ok || math.Abs(f-want) > 1e-12 {
+				t.Fatalf("item %d: got %#v, want %.15g", i, items[i], want)
+			}
+		}
+	})
+
+	t.Run("direct list pipe on converters", func(t *testing.T) {
+		gotHex, err := evaluateExprProgramWithAngleUnit("1..3 | hex", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("1..3 | hex failed: %v", err)
+		}
+		hexItems, ok := gotHex.([]interface{})
+		if !ok || len(hexItems) != 3 || hexItems[0] != "0x1" || hexItems[1] != "0x2" || hexItems[2] != "0x3" {
+			t.Fatalf("unexpected 1..3 | hex result: %#v", gotHex)
+		}
+
+		gotBin, err := evaluateExprProgramWithAngleUnit("1..3 | bin", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("1..3 | bin failed: %v", err)
+		}
+		binItems, ok := gotBin.([]interface{})
+		if !ok || len(binItems) != 3 || binItems[0] != "0b1" || binItems[1] != "0b10" || binItems[2] != "0b11" {
+			t.Fatalf("unexpected 1..3 | bin result: %#v", gotBin)
+		}
+
+		gotOct, err := evaluateExprProgramWithAngleUnit("[8, 16] | oct", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("[8, 16] | oct failed: %v", err)
+		}
+		octItems, ok := gotOct.([]interface{})
+		if !ok || len(octItems) != 2 || octItems[0] != "0o10" || octItems[1] != "0o20" {
+			t.Fatalf("unexpected [8, 16] | oct result: %#v", gotOct)
+		}
+
+		gotRad, err := evaluateExprProgramWithAngleUnit("[0, 90, 180] | toRad", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("[0, 90, 180] | toRad failed: %v", err)
+		}
+		radItems, ok := gotRad.([]interface{})
+		if !ok || len(radItems) != 3 {
+			t.Fatalf("unexpected [0, 90, 180] | toRad result: %#v", gotRad)
+		}
+		for i, want := range []float64{0, math.Pi / 2, math.Pi} {
+			f, ok := toFloat64(radItems[i])
+			if !ok || math.Abs(f-want) > 1e-12 {
+				t.Fatalf("toRad item %d: got %#v, want %.15g", i, radItems[i], want)
+			}
+		}
+
+		gotDeg, err := evaluateExprProgramWithAngleUnit("[0, PI] | toDeg", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("[0, PI] | toDeg failed: %v", err)
+		}
+		degItems, ok := gotDeg.([]interface{})
+		if !ok || len(degItems) != 2 {
+			t.Fatalf("unexpected [0, PI] | toDeg result: %#v", gotDeg)
+		}
+		for i, want := range []float64{0, 180} {
+			f, ok := toFloat64(degItems[i])
+			if !ok || math.Abs(f-want) > 1e-12 {
+				t.Fatalf("toDeg item %d: got %#v, want %.15g", i, degItems[i], want)
+			}
+		}
+
+		if _, err := evaluateExprProgramWithAngleUnit("[1, 1.5] | hex", map[string]interface{}{}, angleUnitRad); err == nil {
+			t.Fatalf("expected error for non-integral float in list pipe [1, 1.5] | hex")
+		}
+
+		chainedList, err := evaluateExprProgramWithAngleUnit("1..3 | hex | bin", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("1..3 | hex | bin failed: %v", err)
+		}
+		chainedItems, ok := chainedList.([]interface{})
+		if !ok || len(chainedItems) != 3 || chainedItems[0] != "0b1" || chainedItems[1] != "0b10" || chainedItems[2] != "0b11" {
+			t.Fatalf("unexpected 1..3 | hex | bin result: %#v", chainedList)
+		}
+
+		chainedNeg, err := evaluateExprProgramWithAngleUnit("-255 | hex | bin", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("-255 | hex | bin failed: %v", err)
+		}
+		if chainedNeg != "-0b11111111" {
+			t.Fatalf("expected -0b11111111, got %#v", chainedNeg)
+		}
+
+		// Assigned base-formatted values remain numeric in scope while displaying in base format.
+		scope := map[string]interface{}{}
+		assignedDisplay, err := evaluateExprProgramWithAngleUnit("a = hex(10)", scope, angleUnitRad)
+		if err != nil {
+			t.Fatalf("a = hex(10) failed: %v", err)
+		}
+		if assignedDisplay != "0xa" {
+			t.Fatalf("expected display value \"0xa\", got %#v", assignedDisplay)
+		}
+		added, err := evaluateExprProgramWithAngleUnit("a + 1", scope, angleUnitRad)
+		if err != nil {
+			t.Fatalf("a + 1 after a = hex(10) failed: %v", err)
+		}
+		if f, ok := toFloat64(added); !ok || f != 11 {
+			t.Fatalf("expected 11, got %#v", added)
+		}
+
+		inlineSum, err := evaluateExprProgramWithAngleUnit("a = hex(10); a + 1", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("a = hex(10); a + 1 failed: %v", err)
+		}
+		if f, ok := toFloat64(inlineSum); !ok || f != 11 {
+			t.Fatalf("expected 11, got %#v", inlineSum)
+		}
+
+		listSum, err := evaluateExprProgramWithAngleUnit("a = 1..3 | hex; a | sum", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("a = 1..3 | hex; a | sum failed: %v", err)
+		}
+		if f, ok := toFloat64(listSum); !ok || f != 6 {
+			t.Fatalf("expected 6, got %#v", listSum)
+		}
+	})
+
+	t.Run("reserved names cannot be reassigned", func(t *testing.T) {
+		for _, expr := range []string{"toDeg = 5", "toRad = 5"} {
+			if _, err := evaluateExprProgramWithAngleUnit(expr, map[string]interface{}{}, angleUnitDeg); err == nil {
+				t.Fatalf("expected error reassigning reserved name in %q", expr)
+			}
+		}
+	})
+}
+
+func TestEvaluateExprProgram_AngleUnitModes(t *testing.T) {
+	degTests := []struct {
+		name string
+		expr string
+		want float64
+	}{
+		{"sin 0 exact", "sin(0)", 0},
+		{"sin 30", "sin(30)", 0.5},
+		{"sin 90 exact", "sin(90)", 1},
+		{"sin 180 exact", "sin(180)", 0},
+		{"sin 270 exact", "sin(270)", -1},
+		{"sin 360 exact", "sin(360)", 0},
+		{"sin -180 exact", "sin(-180)", 0},
+		{"cos 0 exact", "cos(0)", 1},
+		{"cos 60", "cos(60)", 0.5},
+		{"cos 90 exact", "cos(90)", 0},
+		{"cos 180 exact", "cos(180)", -1},
+		{"cos 270 exact", "cos(270)", 0},
+		{"tan 0 exact", "tan(0)", 0},
+		{"tan 45 exact", "tan(45)", 1},
+		{"tan 135 exact", "tan(135)", -1},
+		{"tan 180 exact", "tan(180)", 0},
+		{"asin 0.5", "asin(0.5)", 30},
+		{"acos 0.5", "acos(0.5)", 60},
+		{"atan 1", "atan(1)", 45},
+		{"atan2 1,1", "atan2(1, 1)", 45},
+		{"atan2 0,-1", "atan2(0, -1)", 180},
+		{"variable in deg mode", "a = 30; sin(a)", 0.5},
+	}
+
+	for _, tc := range degTests {
+		t.Run("deg "+tc.name, func(t *testing.T) {
+			got, err := evaluateExprProgramWithAngleUnit(tc.expr, map[string]interface{}{}, angleUnitDeg)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", tc.expr, err)
+			}
+			f, ok := toFloat64(got)
+			if !ok {
+				t.Fatalf("expected numeric result for %q, got %#v", tc.expr, got)
+			}
+			if math.Abs(f-tc.want) > 1e-12 {
+				t.Fatalf("for %q got %.15g, want %.15g", tc.expr, f, tc.want)
+			}
+		})
+	}
+
+	t.Run("deg exact zero has no negative sign bit", func(t *testing.T) {
+		got, err := evaluateExprProgramWithAngleUnit("sin(-180)", map[string]interface{}{}, angleUnitDeg)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		f, _ := toFloat64(got)
+		if f != 0 || math.Signbit(f) {
+			t.Fatalf("expected +0 for sin(-180), got %g (signbit=%v)", f, math.Signbit(f))
+		}
+	})
+
+	t.Run("deg tan undefined at 90 and 270", func(t *testing.T) {
+		for _, expr := range []string{"tan(90)", "tan(270)", "tan(-90)"} {
+			if _, err := evaluateExprProgramWithAngleUnit(expr, map[string]interface{}{}, angleUnitDeg); err == nil {
+				t.Fatalf("expected error for %q in deg mode", expr)
+			} else if !strings.Contains(strings.ToLower(err.Error()), "undefined") {
+				t.Fatalf("expected undefined tangent error for %q, got: %v", expr, err)
+			}
+		}
+	})
+
+	t.Run("deg pipeline shorthand and explicit map", func(t *testing.T) {
+		for _, expr := range []string{"[0, 90, 180] | map(sin)", "[0, 90, 180] | map(sin(#))"} {
+			got, err := evaluateExprProgramWithAngleUnit(expr, map[string]interface{}{}, angleUnitDeg)
+			if err != nil {
+				t.Fatalf("unexpected error for %q: %v", expr, err)
+			}
+			items, ok := got.([]interface{})
+			if !ok || len(items) != 3 {
+				t.Fatalf("expected 3 items for %q, got %#v", expr, got)
+			}
+			expected := []float64{0, 1, 0}
+			for i, want := range expected {
+				f, ok := toFloat64(items[i])
+				if !ok || math.Abs(f-want) > 1e-12 {
+					t.Fatalf("%q item %d: got %#v, want %g", expr, i, items[i], want)
+				}
+			}
+		}
+	})
+
+	t.Run("hyperbolic functions unaffected by deg mode", func(t *testing.T) {
+		for _, expr := range []string{"sinh(1)", "cosh(1)", "tanh(1)", "asinh(1)", "acosh(2)", "atanh(0.5)"} {
+			radVal, err := evaluateExprProgramWithAngleUnit(expr, map[string]interface{}{}, angleUnitRad)
+			if err != nil {
+				t.Fatalf("rad error for %q: %v", expr, err)
+			}
+			degVal, err := evaluateExprProgramWithAngleUnit(expr, map[string]interface{}{}, angleUnitDeg)
+			if err != nil {
+				t.Fatalf("deg error for %q: %v", expr, err)
+			}
+			rf, _ := toFloat64(radVal)
+			df, _ := toFloat64(degVal)
+			if rf != df {
+				t.Fatalf("expected %q to match across modes: rad=%.15g deg=%.15g", expr, rf, df)
+			}
+		}
+	})
+
+	t.Run("empty or unknown angle unit defaults to rad", func(t *testing.T) {
+		for _, unit := range []string{"", "grad", "RAD"} {
+			got, err := evaluateExprProgramWithAngleUnit("sin(PI / 2)", map[string]interface{}{}, unit)
+			if err != nil {
+				t.Fatalf("unexpected error for unit %q: %v", unit, err)
+			}
+			f, _ := toFloat64(got)
+			if math.Abs(f-1) > 1e-12 {
+				t.Fatalf("for unit %q got %.15g, want 1", unit, f)
+			}
+		}
+	})
+
+	t.Run("rad mode accepts integer variables and map(#)", func(t *testing.T) {
+		got, err := evaluateExprProgramWithAngleUnit("a = 0; sin(a) + cos(a)", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		f, _ := toFloat64(got)
+		if math.Abs(f-1) > 1e-12 {
+			t.Fatalf("expected 1, got %.15g", f)
+		}
+
+		mapped, err := evaluateExprProgramWithAngleUnit("[0, 1] | map(atan2(#, 1))", map[string]interface{}{}, angleUnitRad)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		items, ok := mapped.([]interface{})
+		if !ok || len(items) != 2 {
+			t.Fatalf("expected 2 items, got %#v", mapped)
+		}
+		f0, _ := toFloat64(items[0])
+		f1, _ := toFloat64(items[1])
+		if math.Abs(f0) > 1e-12 || math.Abs(f1-math.Pi/4) > 1e-12 {
+			t.Fatalf("unexpected mapped values: %v, %v", f0, f1)
+		}
+	})
 }

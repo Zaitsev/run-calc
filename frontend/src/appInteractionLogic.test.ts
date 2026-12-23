@@ -86,6 +86,14 @@ describe('app interaction helpers', () => {
         expect(buildEvaluationExpression('-3', '-3', 18, '.', format, null, false, '0o22')).toBe('0o22-3');
         expect(buildEvaluationExpression('+', '+', null, '.', format, null, false, '0x16')).toBe('0x16+');
         expect(buildEvaluationExpression('2+3', '2+3', 22, '.', format, null, false, '0x16')).toBe('2+3');
+
+        // Pipe carry-over inserts a space before | and supports numbers, variables, base literals, and lists
+        expect(buildEvaluationExpression('|', '|', 45, '.', format)).toBe('45 |');
+        expect(buildEvaluationExpression('| hex', '| hex', 45, '.', format)).toBe('45 | hex');
+        expect(buildEvaluationExpression('|', '|', 45, '.', format, 'a', true)).toBe('a |');
+        expect(buildEvaluationExpression('|', '|', 22, '.', format, null, false, '0x16')).toBe('0x16 |');
+        expect(buildEvaluationExpression('|', '|', null, '.', format, null, false, '[1, 2, 3]')).toBe('[1, 2, 3] |');
+        expect(buildEvaluationExpression('|', '|', null, '.', format, '@arr', true, '[1, 2, 3]')).toBe('@arr |');
     });
 
     it('maps syntax and math failures to user-friendly messages', () => {
@@ -215,6 +223,20 @@ describe('app interaction helpers', () => {
 
     it('returns null when only non-numeric results exist above', () => {
         expect(getLastEvaluatedLineInfo('label = "ok" = ok\n', 18)).toBeNull();
+    });
+
+    it('carries over evaluated list results only when allowList is enabled', () => {
+        expect(getLastEvaluatedLineInfo('1..3 = [1, 2, 3]\n', 17)).toBeNull();
+        expect(getLastEvaluatedLineInfo('1..3 = [1, 2, 3]\n', 17, {allowList: true})).toEqual({
+            value: null,
+            rawText: '[1, 2, 3]',
+            declaredLabel: null,
+        });
+        expect(getLastEvaluatedLineInfo('a = 1..3 = [1, 2, 3]\n', 21, {allowList: true})).toEqual({
+            value: null,
+            rawText: '[1, 2, 3]',
+            declaredLabel: 'a',
+        });
     });
 
     it('carries over hex, bin, and oct formatted integer results with their raw literal text', () => {

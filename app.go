@@ -315,6 +315,7 @@ type WorksheetExportPayload struct {
 	LastResult       *float64               `json:"lastResult"`
 	MarkedLines      []int                  `json:"markedLines"`
 	VariableValues   map[string]interface{} `json:"variableValues"`
+	AngleUnit        string                 `json:"angleUnit,omitempty"`
 	IsLocked         bool                   `json:"isLocked,omitempty"`
 	LockPasswordHash string                 `json:"lockPasswordHash,omitempty"`
 }

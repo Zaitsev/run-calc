@@ -10,6 +10,7 @@ function createWorksheet(overrides: Partial<WorksheetSnapshot> = {}): WorksheetS
         lastResult: 1,
         markedLines: [0],
         variableValues: { a: 1 },
+        angleUnit: 'rad',
         isLocked: false,
         ...overrides,
     };
@@ -25,6 +26,7 @@ describe('shouldResetSessionEvaluationMetadata', () => {
             lastResult: 1,
             markedLines: new Set([0]),
             variableValues: { a: 1 },
+            angleUnit: 'rad',
         })).toBe(true);
     });
 
@@ -37,6 +39,7 @@ describe('shouldResetSessionEvaluationMetadata', () => {
             lastResult: 1,
             markedLines: new Set([0]),
             variableValues: { a: 1 },
+            angleUnit: 'rad',
         })).toBe(false);
     });
 
@@ -54,6 +57,7 @@ describe('shouldResetSessionEvaluationMetadata', () => {
             lastResult: 1,
             markedLines: new Set([0]),
             variableValues: { a: 1 },
+            angleUnit: 'rad',
         })).toBe(true);
     });
 
@@ -66,6 +70,20 @@ describe('shouldResetSessionEvaluationMetadata', () => {
             lastResult: 1,
             markedLines: new Set([0]),
             variableValues: { a: 1 },
+            angleUnit: 'rad',
         })).toBe(false);
+    });
+
+    it('resets metadata when the active worksheet angle unit changes externally', () => {
+        expect(shouldResetSessionEvaluationMetadata({
+            activeWorksheet: createWorksheet({ angleUnit: 'deg' }),
+            syncedWorksheetId: 'ws-1',
+            hasPendingContentSync: false,
+            content: 'a = 1 = 1',
+            lastResult: 1,
+            markedLines: new Set([0]),
+            variableValues: { a: 1 },
+            angleUnit: 'rad',
+        })).toBe(true);
     });
 });

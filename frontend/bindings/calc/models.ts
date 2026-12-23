@@ -35,6 +35,7 @@ export interface AIRunRequest {
     "contextMode"?: string;
     "linesAbove"?: string[] | null;
     "fullContent"?: string;
+    "angleUnit"?: string;
     "settingsOverride"?: AISettings | null;
 }
 
@@ -158,6 +159,7 @@ export interface WorksheetExportPayload {
     "lastResult": number | null;
     "markedLines": number[] | null;
     "variableValues": { [_ in string]?: any } | null;
+    "angleUnit"?: string;
     "isLocked"?: boolean;
     "lockPasswordHash"?: string;
 }

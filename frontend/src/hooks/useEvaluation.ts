@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import type { AIContextMode, AISettingsState } from '../AISettings';
 import type { AIDebugEntry } from '../AIDebugDrawer';
 import type { AIRunResponse } from '../types/app';
-import type { DecimalDelimiter, PrecisionMode } from '../types/app';
+import type { AngleUnit, DecimalDelimiter, PrecisionMode } from '../types/app';
 import { CaptureRandomState, EvaluateExprProgram, RestoreRandomState, RunAIQuery } from '../../bindings/calc/app';
 import {
     getExpressionSource,
@@ -43,6 +43,7 @@ type EvalDeps = {
     precision: PrecisionMode;
     scientificNotation: boolean;
     variableFirstInlining: boolean;
+    angleUnit: AngleUnit;
     // setters
     setContent: (v: string) => void;
     setCaretPos: (v: number) => void;
@@ -90,7 +91,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
     const {
         content, lastResult, variableValues,
         isReevaluatingAll, isAIQueryPending, aiContextMode, aiSettings,
-        decimalDelimiter, precision, scientificNotation, variableFirstInlining,
+        decimalDelimiter, precision, scientificNotation, variableFirstInlining, angleUnit,
         setContent, setCaretPos, setLastResult,
         setVariableValues, setStaleLineMarkers,
         setIsReevaluatingAll, setIsAIQueryPending, setAIPendingLineIndex, setAIProgressMessage,
@@ -158,7 +159,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
                 }
 
                 try {
-                    const evalResult = await EvaluateExprProgram(editableLine, shadowVariables as Record<string, any>);
+                    const evalResult = await EvaluateExprProgram(editableLine, shadowVariables as Record<string, any>, angleUnit);
                     if (!evalResult.ok) throw new Error(evalResult.error || 'Evaluation failed');
                     if (revisionChanged()) return 0;
 
@@ -278,6 +279,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
                     contextMode: aiContextMode,
                     linesAbove,
                     fullContent: content,
+                    angleUnit,
                     settingsOverride: aiSettings,
                 } as any) as AIRunResponse;
 
@@ -395,9 +397,9 @@ export function buildEvaluationHooks(deps: EvalDeps) {
         const trimmed = editableLine.trim();
 
         // Find the nearest evaluated line above the cursor in a single scan, so the
-        // carried-over numeric value and its variable label (if any) always agree.
-        const evaluatedInfo = getLastEvaluatedLineInfo(content, lineStart);
-        const effectiveLastResult = evaluatedInfo?.value ?? lastResult;
+        // carried-over numeric/list value and its variable label (if any) always agree.
+        const evaluatedInfo = getLastEvaluatedLineInfo(content, lineStart, { allowList: trimmed.startsWith('|') });
+        const effectiveLastResult = evaluatedInfo?.value ?? (evaluatedInfo?.rawText ? null : lastResult);
 
         const expression = buildEvaluationExpression(
             editableLine, trimmed, effectiveLastResult, decimalDelimiter,
@@ -408,7 +410,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
         );
 
         try {
-            const evalResult = await EvaluateExprProgram(expression, variableValues as Record<string, any>);
+            const evalResult = await EvaluateExprProgram(expression, variableValues as Record<string, any>, angleUnit);
             if (!evalResult.ok) throw new Error(evalResult.error || 'Evaluation failed');
 
             const numberValue = evalResult.numberValue ?? 0;
@@ -447,8 +449,8 @@ export function buildEvaluationHooks(deps: EvalDeps) {
         }
     };
 
-    const reevaluateAllExpressions = async (contentOverride?: string) => {
-        if (isReevaluatingAllRef?.current || (!isReevaluatingAllRef && isReevaluatingAll)) return;
+    const reevaluateAllExpressions = async (contentOverride?: string): Promise<{ calculatedCount: number; failedCount: number }> => {
+        if (isReevaluatingAllRef?.current || (!isReevaluatingAllRef && isReevaluatingAll)) return { calculatedCount: 0, failedCount: 0 };
         // Synchronously mark reevaluation as active so the content useEffect in App.tsx
         // does not bump worksheetRevisionRef while we are mid-loop (avoids abort race).
         if (isReevaluatingAllRef) isReevaluatingAllRef.current = true;
@@ -479,14 +481,14 @@ export function buildEvaluationHooks(deps: EvalDeps) {
                 if (shouldSkipEvaluation(editableLine)) continue;
                 if (isAITriggerSourceLine(editableLine)) continue;
                 if ((worksheetRevisionRef?.current ?? 0) !== revisionAtStart) {
-                    return;
+                    return { calculatedCount: 0, failedCount: 0 };
                 }
 
                 try {
-                    const evalResult = await EvaluateExprProgram(editableLine, workingVariables as Record<string, any>);
+                    const evalResult = await EvaluateExprProgram(editableLine, workingVariables as Record<string, any>, angleUnit);
                     if (!evalResult.ok) throw new Error(evalResult.error || 'Evaluation failed');
                     if ((worksheetRevisionRef?.current ?? 0) !== revisionAtStart) {
-                        return;
+                        return { calculatedCount: 0, failedCount: 0 };
                     }
 
                     const numberValue = evalResult.numberValue ?? 0;
@@ -539,6 +541,7 @@ export function buildEvaluationHooks(deps: EvalDeps) {
             } else {
                 applyCaret();
             }
+            return { calculatedCount, failedCount };
         } finally {
             setIsReevaluatingAll(false);
             if (isReevaluatingAllRef) isReevaluatingAllRef.current = false;

@@ -29,8 +29,8 @@ export function CloseHelpWindow(): $CancellablePromise<void> {
     return $Call.ByID(280189092);
 }
 
-export function EvaluateExprProgram(input: string, variables: { [_ in string]?: any } | null): $CancellablePromise<$models.ExprEvalResponse> {
-    return $Call.ByID(186931979, input, variables);
+export function EvaluateExprProgram(input: string, variables: { [_ in string]?: any } | null, angleUnit: string): $CancellablePromise<$models.ExprEvalResponse> {
+    return $Call.ByID(186931979, input, variables, angleUnit);
 }
 
 /**
